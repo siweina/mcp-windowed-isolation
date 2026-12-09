@@ -1,5 +1,30 @@
+# Third-party preprints, manuscripts, and VM disk images
 *.pdf
+*.docx
 *.vdi
 *.iso
+
+# Keys and local credentials (never commit)
+*.key
+*.pem
+*id_ed25519*
+.env
+
+# Logs, caches, and build artifacts
+*.log
+*.o
+*.so
 __pycache__/
 *.pyc
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Compiled Linux binaries
+stage_p/p1_unotify_dns/p1_unotify_connect
+stage_p/p2_fuse_suspend/p2_fuse_broker
+stage_0_3_e2e/s03_windowed_fuse
+stage_0_3_e2e/s03_landlock_exec
+
