@@ -1,0 +1,118 @@
+{
+  "stage": "P.1",
+  "kernel_primitives": {
+    "host_env": {
+      "kernel": "7.0.0-44-generic",
+      "uid": 1000,
+      "euid": 1000,
+      "cap_eff": "0000000000000000",
+      "yama_ptrace_scope": "1",
+      "apparmor_enabled": "Y",
+      "apparmor_profile": "unconfined",
+      "landlock_abi": 8
+    },
+    "parent_pidfd_getfd_connect": {
+      "pass": true,
+      "exit_code": 0,
+      "supervisor_errno": 0,
+      "saw_einprogress": 1,
+      "o_nonblock_ok": 1,
+      "tcp_nodelay_ok": 1,
+      "so_keepalive_ok": 1
+    },
+    "sibling_pidfd_getfd": {
+      "allowed": false,
+      "errno": 1
+    },
+    "addfd_setfd_fallback_connect": {
+      "pass": true,
+      "exit_code": 0,
+      "supervisor_errno": 0,
+      "saw_einprogress": 1,
+      "o_nonblock_ok": 1,
+      "tcp_nodelay_ok": 1,
+      "so_keepalive_ok": 1
+    },
+    "landlock_dst_ip_check": {
+      "landlock_blocks_other_port": true,
+      "landlock_alone_misses_non_loopback_same_port": true,
+      "landlock_plus_unotify_dst_ip_blocks_it": true,
+      "test4b_exit_code": 0,
+      "landlock_plus_unotify_allows_loopback_via_pidfd": true,
+      "test4c_exit_code": 0
+    },
+    "resolv_conf_addfd_inject": {
+      "pass": true
+    },
+    "prctl_dumpable_t1_defense": {
+      "unblocked_prctl_errno": 0,
+      "parent_vm_readv_errno_after_dumpable0": 1,
+      "parent_pidfd_getfd_errno_after_dumpable0": 1,
+      "fail_closed_child_connect_errno": 1,
+      "seccomp_blocked_prctl_errno": 1,
+      "after_block_vm_readv_errno": 0,
+      "after_block_pidfd_getfd_errno": 0,
+      "after_block_echo_ok": true
+    },
+    "udp_tfo_5syscall_audit": {
+      "connect_only_udp_sendto_rc": 8,
+      "connect_only_udp_bytes_leaked": 8,
+      "connect_only_tfo_other_port_errno": 13,
+      "connect_only_tfo_proxy_port_errno": 0,
+      "connect_only_tfo_proxy_port_echo_bypass": true,
+      "full_5syscall_udp_sendto_errno": 1,
+      "full_5syscall_udp_sendmsg_errno": 1,
+      "full_5syscall_tfo_errno": 1,
+      "full_5syscall_bind_errno": 1,
+      "full_5syscall_udp_bytes_leaked": 0,
+      "full_5syscall_connected_send_ok": true,
+      "full_5syscall_trapped_counts": {
+        "total": 5,
+        "connect": 1,
+        "sendto": 2,
+        "sendmsg": 1,
+        "bind": 1
+      }
+    }
+  },
+  "dns_runtime_matrix": {
+    "glibc_getent": {
+      "opens_resolv_conf": true,
+      "opens_nsswitch": true,
+      "dials_port_53": true,
+      "uses_systemd_resolved": true,
+      "note": "Needs unotify port-53 redirect (or systemd-resolved socket intercept), because /etc/resolv.conf syntax cannot specify a non-53 high port."
+    },
+    "python_socket": {
+      "opens_resolv_conf": true,
+      "opens_nsswitch": true,
+      "dials_port_53": true,
+      "uses_systemd_resolved": true,
+      "note": "Needs unotify port-53 redirect (or systemd-resolved socket intercept), because /etc/resolv.conf syntax cannot specify a non-53 high port."
+    },
+    "node_dns_lookup": {
+      "opens_resolv_conf": true,
+      "opens_nsswitch": true,
+      "dials_port_53": true,
+      "uses_systemd_resolved": true,
+      "note": "Needs unotify port-53 redirect (or systemd-resolved socket intercept), because /etc/resolv.conf syntax cannot specify a non-53 high port."
+    },
+    "node_cares_resolve4": {
+      "opens_resolv_conf": true,
+      "opens_nsswitch": true,
+      "dials_port_53": true,
+      "uses_systemd_resolved": true,
+      "note": "Needs unotify port-53 redirect (or systemd-resolved socket intercept), because /etc/resolv.conf syntax cannot specify a non-53 high port."
+    },
+    "go_native_resolver": {
+      "opens_resolv_conf": true,
+      "dials_port_53": true,
+      "uses_systemd_resolved": true
+    },
+    "doh_or_custom_resolver": {
+      "opens_resolv_conf": false,
+      "fake_ip_supported": false,
+      "verdict": "Explicitly excluded from Fake-IP domain recognition; direct outbound still blocked by static ceiling + proxy-only connect gate."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+*.pdf
+*.vdi
+*.iso
+__pycache__/
+*.pyc

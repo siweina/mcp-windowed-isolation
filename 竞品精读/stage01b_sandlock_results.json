@@ -1,0 +1,147 @@
+{
+  "sandlock_version": "0.9.2",
+  "uid": 1000,
+  "euid": 1000,
+  "kernel": "7.0.0-44-generic",
+  "exp1_and_2_fs_reversibility_and_live_fd": {
+    "exit_code": 0,
+    "child_result": {
+      "w1_initial_open_ok": true,
+      "w1_initial_read": "INITIAL_DATA_123456",
+      "w2_new_open_blocked": true,
+      "w2_new_open_errno": 13,
+      "w2_live_fd_pread_bypassed": true,
+      "w2_live_fd_pread_data": "INITIAL_DATA_123456",
+      "w2_live_fd_pwrite_bypassed": true,
+      "w3_reopen_after_allow_ok": true,
+      "w3_reopen_data": "BYPASS_W2_WRITE!456"
+    },
+    "policy_fn_applied": [
+      "deny_path",
+      "allow_path"
+    ],
+    "policy_event_attrs": [
+      "argv",
+      "argv_contains",
+      "category",
+      "denied",
+      "host",
+      "parent_pid",
+      "pid",
+      "port",
+      "syscall"
+    ],
+    "policy_event_has_path": false,
+    "policy_event_has_flags": false,
+    "stderr_tail": ""
+  },
+  "exp3_sqlite_ordwr_dilemma": {
+    "when_path_allowed": {
+      "select_ok": true,
+      "rows": [
+        [
+          "original"
+        ]
+      ],
+      "unauth_write_succeeded": true
+    },
+    "when_path_denied": {
+      "select_ok": false,
+      "select_err": "unable to open database file"
+    }
+  },
+  "exp4_network_toggling_live_tcp_and_permanence": {
+    "exp4ab_toggle_and_live_tcp": {
+      "exit_code": 0,
+      "child_result": {
+        "w1_connect_and_echo_ok": true,
+        "w2_new_connect_blocked": true,
+        "w2_new_connect_errno": 1,
+        "w2_live_tcp_os_write_bypassed": true,
+        "w2_live_tcp_os_write_reply": "W2_WRITE_BYPASS",
+        "w2_live_tcp_sendall_bypassed": true,
+        "w2_live_tcp_sendall_reply": "W2_SEND_BYPASS",
+        "w3_reallow_new_connect_ok": true
+      },
+      "events_seen": [
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 42945,
+          "denied": false
+        },
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": false
+        },
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 42945,
+          "denied": false
+        },
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": false
+        },
+        {
+          "syscall": "sendto",
+          "host": null,
+          "port": 0,
+          "denied": false
+        },
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 42945,
+          "denied": false
+        },
+        {
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": false
+        }
+      ],
+      "stderr_tail": ""
+    },
+    "exp4c_grant_and_restrict_permanence": {
+      "exit_code": 0,
+      "child_result": {
+        "conn_1_ok": true,
+        "conn_2_ok": false,
+        "conn_2_errno": 1,
+        "conn_3_ok": false,
+        "conn_3_errno": 1
+      },
+      "events_seen": [
+        {
+          "idx": 1,
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": false
+        },
+        {
+          "idx": 2,
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": false
+        },
+        {
+          "idx": 3,
+          "syscall": "connect",
+          "host": "127.0.0.1",
+          "port": 41505,
+          "denied": true
+        }
+      ],
+      "stderr_tail": ""
+    }
+  }
+}

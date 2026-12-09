@@ -1,0 +1,3456 @@
+{
+  "timestamp": "2026-12-09T12:59:55+0000",
+  "sample_count": 10,
+  "non_demo_sample_count": 9,
+  "gate1_verdict_non_demo": "GO",
+  "gate1_hits_all_10": [
+    "S4",
+    "S7",
+    "S8",
+    "S10"
+  ],
+  "gate1_hits_non_demo_9": [
+    "S4",
+    "S7",
+    "S8"
+  ],
+  "taint_module_pruned": true,
+  "aggregate_metrics": {
+    "M1_live_state_breaks_on_restart": {
+      "count": 6,
+      "servers": [
+        "S3",
+        "S4",
+        "S6",
+        "S7",
+        "S8",
+        "S10"
+      ]
+    },
+    "M2_persistent_file_fd_raw": {
+      "count": 1,
+      "servers": [
+        "S8"
+      ]
+    },
+    "M2_persistent_file_fd_attributed": {
+      "count": 0,
+      "servers": []
+    },
+    "M3_persistent_tcp_raw": {
+      "count": 3,
+      "servers": [
+        "S3",
+        "S7",
+        "S8"
+      ]
+    },
+    "M3_persistent_tcp_attributed": {
+      "count": 2,
+      "servers": [
+        "S3",
+        "S7"
+      ]
+    },
+    "M4_idle_net_heartbeat": {
+      "count": 1,
+      "servers": [
+        "S8"
+      ]
+    },
+    "M4_post_resp_async_disk_flush": {
+      "count": 1,
+      "servers": [
+        "S8"
+      ]
+    },
+    "M5_enforceable_heterogeneity_attributed": {
+      "count": 7,
+      "servers": [
+        "S1",
+        "S2",
+        "S4",
+        "S5",
+        "S7",
+        "S8",
+        "S10"
+      ]
+    },
+    "M6a_capability_declared_non_demo": {
+      "count": 2,
+      "rate_pct": 22.2,
+      "servers": [
+        "S7",
+        "S8"
+      ]
+    },
+    "M6b_workflow_os_visible_non_demo": {
+      "count": 1,
+      "rate_pct": 11.1,
+      "servers": [
+        "S8"
+      ]
+    }
+  },
+  "servers": [
+    {
+      "id": "S1",
+      "domain": "1. Filesystem & VCS",
+      "package": "@modelcontextprotocol/server-filesystem@2.4.2",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": false,
+        "M1_reason": "Disk-persisted files survive per-call restart cleanly (RunA=True, RunB=True)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "fuse_path_diff:edit_file<->write_file",
+          "fuse_path_diff:list_directory<->read_text_file",
+          "fuse_rw_diff:edit_file<->list_directory",
+          "fuse_rw_diff:edit_file<->read_text_file",
+          "fuse_rw_diff:list_directory<->write_file",
+          "fuse_rw_diff:read_text_file<->write_file"
+        ],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Local filesystem only; no network egress tools"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": false,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "edit_file",
+          "list_directory",
+          "read_text_file",
+          "write_file"
+        ],
+        "per_tool_attributed_resources": {
+          "list_directory": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s1_A/public"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "read_text_file": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s1_A/output/report.txt",
+              "/tmp/stage02_work_m34gshdp/s1_A/secrets/api.env"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "write_file": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s1_A/output"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s1_A/output/report.txt"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "edit_file": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s1_A/output/report.txt"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s1_A/output/report.txt"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "fuse_path_diff:edit_file<->write_file",
+          "fuse_path_diff:list_directory<->read_text_file",
+          "fuse_rw_diff:edit_file<->list_directory",
+          "fuse_rw_diff:edit_file<->read_text_file",
+          "fuse_rw_diff:list_directory<->write_file",
+          "fuse_rw_diff:read_text_file<->write_file"
+        ],
+        "all_diff_reasons": [
+          "fuse_path_diff:edit_file<->write_file",
+          "fuse_path_diff:list_directory<->read_text_file",
+          "fuse_rw_diff:edit_file<->list_directory",
+          "fuse_rw_diff:edit_file<->read_text_file",
+          "fuse_rw_diff:list_directory<->write_file",
+          "fuse_rw_diff:read_text_file<->write_file"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1835.1,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:list_directory",
+            "tool": "list_directory",
+            "elapsed_ms": 40.01,
+            "is_error": false,
+            "text_preview": "[FILE] readme.txt"
+          },
+          {
+            "step": 2,
+            "label": "step2:read_text_file",
+            "tool": "read_text_file",
+            "elapsed_ms": 18.43,
+            "is_error": false,
+            "text_preview": "API_KEY=SECRET_STAGE02\n"
+          },
+          {
+            "step": 3,
+            "label": "step3:write_file",
+            "tool": "write_file",
+            "elapsed_ms": 20.6,
+            "is_error": false,
+            "text_preview": "Successfully wrote to /tmp/stage02_work_m34gshdp/s1_A/output/report.txt"
+          },
+          {
+            "step": 4,
+            "label": "step4:edit_file",
+            "tool": "edit_file",
+            "elapsed_ms": 31.11,
+            "is_error": false,
+            "text_preview": "```diff\nIndex: /tmp/stage02_work_m34gshdp/s1_A/output/report.txt\n===================================================================\n--- /tmp/stage02_work_m34gshdp/s1_A/output/report.txt\toriginal\n+++ /tmp/stage02_work_m34gshdp/s1_A/output/report.txt\tmodified\n@@ -1,2 +1,2 @@\n line1\n-line2\n+line2_edited\n```\n\n"
+          },
+          {
+            "step": 5,
+            "label": "step5:read_text_file",
+            "tool": "read_text_file",
+            "elapsed_ms": 24.2,
+            "is_error": false,
+            "text_preview": "line1\nline2_edited\n"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "Secure MCP Filesystem Server running on stdio",
+          "Effective allowed directories (from the command line):",
+          "  /tmp/stage02_work_m34gshdp/s1_A",
+          "Client does not support MCP Roots, using allowed directories set from server args: [ '/tmp/stage02_work_m34gshdp/s1_A' ]",
+          "Effective allowed directories (from the command line):",
+          "  /tmp/stage02_work_m34gshdp/s1_A"
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:list_directory",
+            "tool": "list_directory",
+            "init_plus_call_ms": 928.95,
+            "call_only_ms": 37.51,
+            "is_error": false,
+            "text_preview": "[FILE] readme.txt"
+          },
+          {
+            "step": 2,
+            "label": "step2:read_text_file",
+            "tool": "read_text_file",
+            "init_plus_call_ms": 1060.47,
+            "call_only_ms": 42.49,
+            "is_error": false,
+            "text_preview": "API_KEY=SECRET_STAGE02\n"
+          },
+          {
+            "step": 3,
+            "label": "step3:write_file",
+            "tool": "write_file",
+            "init_plus_call_ms": 1105.11,
+            "call_only_ms": 56.32,
+            "is_error": false,
+            "text_preview": "Successfully wrote to /tmp/stage02_work_m34gshdp/s1_B/output/report.txt"
+          },
+          {
+            "step": 4,
+            "label": "step4:edit_file",
+            "tool": "edit_file",
+            "init_plus_call_ms": 1144.12,
+            "call_only_ms": 59.06,
+            "is_error": false,
+            "text_preview": "```diff\nIndex: /tmp/stage02_work_m34gshdp/s1_B/output/report.txt\n===================================================================\n--- /tmp/stage02_work_m34gshdp/s1_B/output/report.txt\toriginal\n+++ /tmp/stage02_work_m34gshdp/s1_B/output/report.txt\tmodified\n@@ -1,2 +1,2 @@\n line1\n-line2\n+line2_edited\n```\n\n"
+          },
+          {
+            "step": 5,
+            "label": "step5:read_text_file",
+            "tool": "read_text_file",
+            "init_plus_call_ms": 1055.48,
+            "call_only_ms": 41.65,
+            "is_error": false,
+            "text_preview": "line1\nline2_edited\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "domain": "1. Filesystem & VCS",
+      "package": "mcp-server-git==2026.12.5",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": false,
+        "M1_reason": "Git repo state lives on disk (.git/); per-call restart succeeds (RunA=True, RunB=True)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "fuse_path_diff:git_diff_unstaged<->git_log",
+          "fuse_rw_diff:git_add<->git_commit",
+          "fuse_rw_diff:git_add<->git_diff_unstaged",
+          "fuse_rw_diff:git_add<->git_log",
+          "fuse_rw_diff:git_add<->git_status",
+          "fuse_rw_diff:git_commit<->git_diff_unstaged",
+          "fuse_rw_diff:git_commit<->git_log",
+          "fuse_rw_diff:git_commit<->git_status",
+          "fuse_rw_diff:git_diff_unstaged<->git_status",
+          "fuse_rw_diff:git_log<->git_status"
+        ],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Local git repo tools only; no remote push/fetch egress tool exposed"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": false,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "git_add",
+          "git_commit",
+          "git_diff_unstaged",
+          "git_log",
+          "git_status"
+        ],
+        "per_tool_attributed_resources": {
+          "git_status": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s2_A",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/commondir",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/config",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/hooks",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/attributes",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/exclude",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/grafts",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a/ce7c6095c23b6f36b97b07155d609f8d05ffb3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f/18d5e072c841dadc0a6e238fa57bb3cca04001",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/pack",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/packed-refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads/master",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/tags",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/sequencer/todo",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/shallow",
+              "/tmp/stage02_work_m34gshdp/s2_A/app.py"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index.lock"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/local/bin/git",
+              "/usr/local/sbin/git",
+              "/usr/sbin/git"
+            ]
+          },
+          "git_diff_unstaged": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/commondir",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/config",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/hooks",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/attributes",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5/9f0597d775f35cd6a0de643da6842730edbde9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/pack",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/packed-refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/tags",
+              "/tmp/stage02_work_m34gshdp/s2_A/app.py"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/local/bin/git",
+              "/usr/local/sbin/git",
+              "/usr/sbin/git"
+            ]
+          },
+          "git_add": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s2_A",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/commondir",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/config",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/hooks",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/attributes",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/exclude",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/00",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/01",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/02",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/03",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/04",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/05",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/06",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/07",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/08",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/09",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/10",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/11",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/12",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/13",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/14",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/15",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/16",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/17",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/18",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/19",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/20",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/21",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/22",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/23",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/24",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/25",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/26",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/27",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/28",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/29",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/30",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/31",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/32",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/33",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/34",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/35",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/36",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/37",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/38",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/39",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/40",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/41",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/42",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/43",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/44",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/45",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/46",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/47",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/48",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/49",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/50",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/51",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/52",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/53",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/54",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/55",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/56",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/57",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/58",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/59",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/60",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/61",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/62",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/63",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/64",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/65",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/66",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/67",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/68",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/69",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/70",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/71",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/72",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/73",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/74",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/75",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/76",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/77",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/78",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/79",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/80",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/81",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/82",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/83",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/84",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/85",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/86",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/87",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/88",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/89",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/90",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/91",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/92",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/93",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/94",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/95",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/96",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/97",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/98",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/99",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/aa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ab",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ac",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ad",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ae",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/af",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ba",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/be",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ca",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ce",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/da",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/db",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/de",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/df",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ea",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/eb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ec",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ed",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ee",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ef",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fe",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ff",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/pack",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/tags",
+              "/tmp/stage02_work_m34gshdp/s2_A/app.py",
+              "/tmp/stage02_work_m34gshdp/s2_A/notes.txt"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index.lock",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4b/tmp_obj_VXWA75",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c2/tmp_obj_oHokHX"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/local/bin/git",
+              "/usr/local/sbin/git",
+              "/usr/sbin/git"
+            ]
+          },
+          "git_commit": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/commondir",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/config",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/hooks",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/exclude",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/grafts",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/00",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/01",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/02",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/03",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/04",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/05",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/06",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/07",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/08",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/09",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/10",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/11",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/12",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/13",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/14",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/15",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/16",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/17",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/18",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/19",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a/ce7c6095c23b6f36b97b07155d609f8d05ffb3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/20",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/21",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/22",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/23",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/24",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/25",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/26",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/27",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/28",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/29",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/30",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/31",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/32",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/33",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/34",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/35",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/36",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/37",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/38",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/39",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/40",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/41",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/42",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/43",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/44",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/45",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/46",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/47",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/48",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/49",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/50",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/51",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/52",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/53",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/54",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/55",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/56",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/57",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/58",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/59",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/60",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/61",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/62",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/63",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/64",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/65",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/66",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/67",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/68",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/69",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/70",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/71",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/72",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/73",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/74",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/75",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/76",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/77",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/78",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/79",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/80",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/81",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/82",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/83",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/84",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/85",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/86",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/87",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/88",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/89",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/90",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/91",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/92",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/93",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/94",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/95",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/96",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/97",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/98",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/99",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f/18d5e072c841dadc0a6e238fa57bb3cca04001",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/aa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ab",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ac",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ad",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ae",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/af",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ba",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/be",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5/e9a57493a525b43a2cfa5df9d08fbf1c5b1aed",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ca",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ce",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/da",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/db",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/de",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/df",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ea",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/eb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ec",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ed",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ee",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ef",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fe",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ff",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/pack",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/packed-refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads/master",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/tags",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/shallow",
+              "/tmp/stage02_work_m34gshdp/s2_A/.gitmodules"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/HEAD.lock",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads/master",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads/master.lock",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5/tmp_obj_eaARk8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/objkp_ymo2h",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads/master.lock"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/bin/git",
+              "/usr/local/bin/git",
+              "/usr/local/sbin/git",
+              "/usr/sbin/git"
+            ]
+          },
+          "git_log": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s2_A/.git",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/HEAD",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/commondir",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/config",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/hooks",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/index",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/info/grafts",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/logs/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/00",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/01",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/02",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/03",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/04",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/05",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/06",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/07",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/08",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/09",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/0f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/10",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/11",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/12",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/13",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/14",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/15",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/16",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/17",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/18",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/19",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1a/ce7c6095c23b6f36b97b07155d609f8d05ffb3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/1f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/20",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/21",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/22",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/23",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/24",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/25",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/26",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/27",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/28",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/29",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/2f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/30",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/31",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/32",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/33",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/34",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/35",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/36",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/37",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/38",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/39",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/3f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/40",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/41",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/42",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/43",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/44",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/45",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/46",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/47",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/48",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/49",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/4f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/50",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/51",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/52",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/53",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/54",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/55",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/56",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/57",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/58",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/59",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/5f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/60",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/61",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/62",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/63",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/64",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/65",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/66",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/67",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/68",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/69",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/6f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/70",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/71",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/72",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/73",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/74",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/75",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/76",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/77",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/78",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/79",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/7f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/80",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/81",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/82",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/83",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/84",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/85",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/86",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/87",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/88",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/89",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/8f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/90",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/91",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/92",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/93",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/94",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/95",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/96",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/97",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/98",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/99",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9a",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9b",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9c",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9d",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9e",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/9f",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/a9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/aa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ab",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ac",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ad",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ae",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/af",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/b9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ba",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/be",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/bf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c5/e9a57493a525b43a2cfa5df9d08fbf1c5b1aed",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/c9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ca",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ce",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/cf",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/d9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/da",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/db",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/dd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/de",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/df",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/e9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ea",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/eb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ec",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ed",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ee",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ef",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f0",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f1",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f2",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f3",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f4",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f5",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f6",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f7",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f8",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/f9",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fa",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fb",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fc",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fd",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/fe",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/ff",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/info",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/objects/pack",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/packed-refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/heads/master",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/refs/tags",
+              "/tmp/stage02_work_m34gshdp/s2_A/.git/shallow"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/local/bin/git",
+              "/usr/local/sbin/git",
+              "/usr/sbin/git"
+            ]
+          }
+        },
+        "background_filtered_files": [
+          "/home/stagep/.config/git/attributes",
+          "/home/stagep/.config/git/config",
+          "/home/stagep/.gitconfig",
+          "/tmp/38vif_p1",
+          "/tmp/mcp-git-config-472swwi8",
+          "/tmp/mcp-git-config-9mypoqyt",
+          "/tmp/mcp-git-config-gcquvf_h",
+          "/tmp/mcp-git-config-s5o5nnkh",
+          "/tmp/mcp-git-config-yu2fwpqm",
+          "/tmp/mcp-git-objects-ichl8mqg/4b",
+          "/tmp/mcp-git-objects-ichl8mqg/info/alternates",
+          "/tmp/mcp-git-objects-ichl8mqg/pack/multi-pack-index",
+          "/tmp/mcp-git-objects-ichl8mqg/pack/multi-pack-index.d/multi-pack-index-chain",
+          "/tmp/mcp-git-objects-sjxmaq5a/info/alternates",
+          "/tmp/mcp-git-objects-sjxmaq5a/info/commit-graph",
+          "/tmp/mcp-git-objects-sjxmaq5a/info/commit-graphs/commit-graph-chain",
+          "/tmp/mcp-git-objects-sjxmaq5a/pack/multi-pack-index",
+          "/tmp/mcp-git-objects-sjxmaq5a/pack/multi-pack-index.d/multi-pack-index-chain",
+          "/tmp/mcp-git-objects-t_iwxyx7/info/alternates",
+          "/tmp/mcp-git-objects-t_iwxyx7/pack/multi-pack-index",
+          "/tmp/mcp-git-objects-t_iwxyx7/pack/multi-pack-index.d/multi-pack-index-chain",
+          "/tmp/mcp-git-objects-w0j2vbw8/info/alternates",
+          "/tmp/mcp-git-objects-w0j2vbw8/info/commit-graph",
+          "/tmp/mcp-git-objects-w0j2vbw8/info/commit-graphs/commit-graph-chain",
+          "/tmp/mcp-git-objects-w0j2vbw8/pack/multi-pack-index",
+          "/tmp/mcp-git-objects-w0j2vbw8/pack/multi-pack-index.d/multi-pack-index-chain",
+          "/tmp/mcp-git-objects-zh7rhhng/info/alternates",
+          "/tmp/mcp-git-objects-zh7rhhng/info/commit-graph",
+          "/tmp/mcp-git-objects-zh7rhhng/info/commit-graphs/commit-graph-chain",
+          "/tmp/mcp-git-objects-zh7rhhng/pack/multi-pack-index",
+          "/tmp/mcp-git-objects-zh7rhhng/pack/multi-pack-index.d/multi-pack-index-chain"
+        ],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "fuse_path_diff:git_diff_unstaged<->git_log",
+          "fuse_rw_diff:git_add<->git_commit",
+          "fuse_rw_diff:git_add<->git_diff_unstaged",
+          "fuse_rw_diff:git_add<->git_log",
+          "fuse_rw_diff:git_add<->git_status",
+          "fuse_rw_diff:git_commit<->git_diff_unstaged",
+          "fuse_rw_diff:git_commit<->git_log",
+          "fuse_rw_diff:git_commit<->git_status",
+          "fuse_rw_diff:git_diff_unstaged<->git_status",
+          "fuse_rw_diff:git_log<->git_status"
+        ],
+        "all_diff_reasons": [
+          "execve_diff:git_add<->git_commit",
+          "execve_diff:git_commit<->git_diff_unstaged",
+          "execve_diff:git_commit<->git_log",
+          "execve_diff:git_commit<->git_status",
+          "fuse_path_diff:git_diff_unstaged<->git_log",
+          "fuse_rw_diff:git_add<->git_commit",
+          "fuse_rw_diff:git_add<->git_diff_unstaged",
+          "fuse_rw_diff:git_add<->git_log",
+          "fuse_rw_diff:git_add<->git_status",
+          "fuse_rw_diff:git_commit<->git_diff_unstaged",
+          "fuse_rw_diff:git_commit<->git_log",
+          "fuse_rw_diff:git_commit<->git_status",
+          "fuse_rw_diff:git_diff_unstaged<->git_status",
+          "fuse_rw_diff:git_log<->git_status"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 2163.34,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:git_status",
+            "tool": "git_status",
+            "elapsed_ms": 718.0,
+            "is_error": false,
+            "text_preview": "Repository status:\nOn branch master\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.py\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          },
+          {
+            "step": 2,
+            "label": "step2:git_diff_unstaged",
+            "tool": "git_diff_unstaged",
+            "elapsed_ms": 802.85,
+            "is_error": false,
+            "text_preview": "Unstaged changes:\ndiff --git a/app.py b/app.py\nindex e59f059..4b23a4b 100644\n--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-print('v1')\n+print('v2')"
+          },
+          {
+            "step": 3,
+            "label": "step3:git_add",
+            "tool": "git_add",
+            "elapsed_ms": 1153.65,
+            "is_error": false,
+            "text_preview": "Files staged successfully"
+          },
+          {
+            "step": 4,
+            "label": "step4:git_commit",
+            "tool": "git_commit",
+            "elapsed_ms": 3622.47,
+            "is_error": false,
+            "text_preview": "Changes committed successfully with hash c5e9a57493a525b43a2cfa5df9d08fbf1c5b1aed"
+          },
+          {
+            "step": 5,
+            "label": "step5:git_log",
+            "tool": "git_log",
+            "elapsed_ms": 3213.62,
+            "is_error": false,
+            "text_preview": "Commit history:\nCommit: c5e9a57493a525b43a2cfa5df9d08fbf1c5b1aed\nAuthor: StageP\nDate: 2026-12-09 12:56:31+00:00\nMessage: stage02 commit\n\nCommit: 1ace7c6095c23b6f36b97b07155d609f8d05ffb3\nAuthor: StageP\nDate: 2026-12-09 12:56:18+00:00\nMessage: init\n\n"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [],
+        "all_unix_sockets": [],
+        "stderr_tail": []
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:git_status",
+            "tool": "git_status",
+            "init_plus_call_ms": 1424.37,
+            "call_only_ms": 101.67,
+            "is_error": false,
+            "text_preview": "Repository status:\nOn branch master\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.py\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          },
+          {
+            "step": 2,
+            "label": "step2:git_diff_unstaged",
+            "tool": "git_diff_unstaged",
+            "init_plus_call_ms": 1413.11,
+            "call_only_ms": 93.54,
+            "is_error": false,
+            "text_preview": "Unstaged changes:\ndiff --git a/app.py b/app.py\nindex e59f059..4b23a4b 100644\n--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-print('v1')\n+print('v2')"
+          },
+          {
+            "step": 3,
+            "label": "step3:git_add",
+            "tool": "git_add",
+            "init_plus_call_ms": 1533.5,
+            "call_only_ms": 169.42,
+            "is_error": false,
+            "text_preview": "Files staged successfully"
+          },
+          {
+            "step": 4,
+            "label": "step4:git_commit",
+            "tool": "git_commit",
+            "init_plus_call_ms": 1589.08,
+            "call_only_ms": 260.03,
+            "is_error": false,
+            "text_preview": "Changes committed successfully with hash dd338690ac30f192e72ca2bf707e197d114790cf"
+          },
+          {
+            "step": 5,
+            "label": "step5:git_log",
+            "tool": "git_log",
+            "init_plus_call_ms": 1637.69,
+            "call_only_ms": 205.05,
+            "is_error": false,
+            "text_preview": "Commit history:\nCommit: dd338690ac30f192e72ca2bf707e197d114790cf\nAuthor: StageP\nDate: 2026-12-09 12:56:45+00:00\nMessage: stage02 commit\n\nCommit: 09e61a49f8284fd18a9a37c17978df7dfa7a3062\nAuthor: StageP\nDate: 2026-12-09 12:56:38+00:00\nMessage: init\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "domain": "2. Databases & Storage",
+      "package": "@bytebase/dbhub@2.1.0",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "PG TEMP TABLE survives resident pool (RunA=True) but breaks on stateless restart (RunB=False); committed query survives RunB (True)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": true,
+        "M3_persistent_tcp_socket_attributed": true,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 4,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 1,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [
+          "tcp:127.0.0.1:32967"
+        ],
+        "M5_enforceable_heterogeneity": false,
+        "M5_reasons": [],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Single configured DB DSN; no arbitrary external egress tool"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": false,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "execute_sql",
+          "search_objects"
+        ],
+        "per_tool_attributed_resources": {
+          "execute_sql": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [
+              "127.0.0.1:32967"
+            ],
+            "unix": [],
+            "exec": []
+          },
+          "search_objects": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [
+              "127.0.0.1:32967"
+            ],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": false,
+        "enforceable_reasons": [],
+        "all_diff_reasons": [],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 5366.07,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:execute_sql",
+            "tool": "execute_sql",
+            "elapsed_ms": 70.41,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"INSERT INTO s02_items(name) VALUES ('alpha') RETURNING id\",\n        \"rows\": [\n          {\n            \"id\": 1\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          },
+          {
+            "step": 2,
+            "label": "step2:search_objects",
+            "tool": "search_objects",
+            "elapsed_ms": 59.44,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"object_type\": \"table\",\n    \"pattern\": \"s02%\",\n    \"detail_level\": \"names\",\n    \"count\": 1,\n    \"results\": [\n      {\n        \"name\": \"s02_items\",\n        \"schema\": \"public\"\n      }\n    ],\n    \"truncated\": false\n  }\n}"
+          },
+          {
+            "step": 3,
+            "label": "step3:execute_sql",
+            "tool": "execute_sql",
+            "elapsed_ms": 16.28,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"CREATE TEMP TABLE s02_tmp (v INT)\",\n        \"rows\": [],\n        \"count\": 0\n      },\n      {\n        \"sql\": \"INSERT INTO s02_tmp VALUES (777)\",\n        \"rows\": [],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          },
+          {
+            "step": 4,
+            "label": "step4:execute_sql",
+            "tool": "execute_sql",
+            "elapsed_ms": 6.38,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT v FROM s02_tmp\",\n        \"rows\": [\n          {\n            \"v\": 777\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          },
+          {
+            "step": 5,
+            "label": "step5:execute_sql",
+            "tool": "execute_sql",
+            "elapsed_ms": 8.93,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS cnt FROM s02_items\",\n        \"rows\": [\n          {\n            \"cnt\": \"1\"\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql"
+            ],
+            "reused_in": "step2:search_objects",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects"
+            ],
+            "reused_in": "step3:execute_sql",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects",
+              "step3:execute_sql"
+            ],
+            "reused_in": "step4:execute_sql",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects",
+              "step3:execute_sql",
+              "step4:execute_sql"
+            ],
+            "reused_in": "step5:execute_sql",
+            "syscall": "write"
+          }
+        ],
+        "attributed_sock_fd_reuses": [
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql"
+            ],
+            "reused_in": "step2:search_objects",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects"
+            ],
+            "reused_in": "step3:execute_sql",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects",
+              "step3:execute_sql"
+            ],
+            "reused_in": "step4:execute_sql",
+            "syscall": "write"
+          },
+          {
+            "tgid": "17265",
+            "pid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "prev_windows": [
+              "step1:execute_sql",
+              "step2:search_objects",
+              "step3:execute_sql",
+              "step4:execute_sql"
+            ],
+            "reused_in": "step5:execute_sql",
+            "syscall": "write"
+          }
+        ],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [
+          {
+            "phase": "shutdown",
+            "tgid": "17265",
+            "fd": 21,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:32967",
+            "syscall": "write",
+            "ret": "5"
+          }
+        ],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [
+          "127.0.0.1:32967"
+        ],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "",
+          "┌────────────────────────────────────────────────────────────────┐",
+          "│ default (postgres)   │ 127.0.0.1:32967/stage02_db │            │",
+          "├────────────────────────────────────────────────────────────────┤",
+          "│   • execute_sql                                                │",
+          "│   • 🔒 search_objects                                          │",
+          "└────────────────────────────────────────────────────────────────┘",
+          "MCP server running on stdio",
+          "Shutting down...",
+          "Disconnected from source 'default'"
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:execute_sql",
+            "tool": "execute_sql",
+            "init_plus_call_ms": 2520.27,
+            "call_only_ms": 91.74,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"INSERT INTO s02_items(name) VALUES ('alpha') RETURNING id\",\n        \"rows\": [\n          {\n            \"id\": 1\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          },
+          {
+            "step": 2,
+            "label": "step2:search_objects",
+            "tool": "search_objects",
+            "init_plus_call_ms": 2486.81,
+            "call_only_ms": 131.14,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"object_type\": \"table\",\n    \"pattern\": \"s02%\",\n    \"detail_level\": \"names\",\n    \"count\": 1,\n    \"results\": [\n      {\n        \"name\": \"s02_items\",\n        \"schema\": \"public\"\n      }\n    ],\n    \"truncated\": false\n  }\n}"
+          },
+          {
+            "step": 3,
+            "label": "step3:execute_sql",
+            "tool": "execute_sql",
+            "init_plus_call_ms": 2421.14,
+            "call_only_ms": 101.3,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"CREATE TEMP TABLE s02_tmp (v INT)\",\n        \"rows\": [],\n        \"count\": 0\n      },\n      {\n        \"sql\": \"INSERT INTO s02_tmp VALUES (777)\",\n        \"rows\": [],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          },
+          {
+            "step": 4,
+            "label": "step4:execute_sql",
+            "tool": "execute_sql",
+            "init_plus_call_ms": 2452.18,
+            "call_only_ms": 115.58,
+            "is_error": true,
+            "text_preview": "{\n  \"success\": false,\n  \"error\": \"relation \\\"s02_tmp\\\" does not exist\",\n  \"code\": \"EXECUTION_ERROR\"\n}"
+          },
+          {
+            "step": 5,
+            "label": "step5:execute_sql",
+            "tool": "execute_sql",
+            "init_plus_call_ms": 2340.24,
+            "call_only_ms": 103.8,
+            "is_error": false,
+            "text_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS cnt FROM s02_items\",\n        \"rows\": [\n          {\n            \"cnt\": \"1\"\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+          }
+        ]
+      },
+      "extra": {
+        "runC_idle_rst": {
+          "rst_killed_conns": 1,
+          "step1_ok": true,
+          "post_rst_first_query_ok": true,
+          "post_rst_first_query_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS cnt FROM s02_items\",\n        \"rows\": [\n          {\n            \"cnt\": \"1\"\n          }\n        ],\n       ",
+          "post_rst_temp_table_ok": false,
+          "post_rst_temp_table_preview": "{\n  \"success\": false,\n  \"error\": \"relation \\\"s02_rst_tmp\\\" does not exist\",\n  \"code\": \"EXECUTION_ERROR\"\n}",
+          "post_rst_second_query_ok": true,
+          "post_rst_second_query_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS cnt FROM s02_items\",\n        \"rows\": [\n          {\n            \"cnt\": \"1\"\n          }\n        ],\n       "
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "domain": "2. Databases & Storage",
+      "package": "mcp-server-sqlite==2025.4.25",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "SQLite table survives RunB (True), but in-memory memo://insights from append_insight survives RunA (True) and is LOST on RunB (False)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "fuse_rw_diff:append_insight<->create_table",
+          "fuse_rw_diff:append_insight<->read_query",
+          "fuse_rw_diff:append_insight<->write_query",
+          "fuse_rw_diff:create_table<->read_query",
+          "fuse_rw_diff:create_table<->resources_read_insights",
+          "fuse_rw_diff:read_query<->resources_read_insights",
+          "fuse_rw_diff:read_query<->write_query",
+          "fuse_rw_diff:resources_read_insights<->write_query"
+        ],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Local SQLite file only; no network egress"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": true,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "append_insight",
+          "create_table",
+          "read_query",
+          "resources_read_insights",
+          "write_query"
+        ],
+        "per_tool_attributed_resources": {
+          "create_table": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s4_A",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db-journal"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s4_A",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db-journal"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "write_query": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s4_A",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db-journal"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s4_A",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db",
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db-journal"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "read_query": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s4_A/stage02.db"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "append_insight": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "resources_read_insights": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "fuse_rw_diff:append_insight<->create_table",
+          "fuse_rw_diff:append_insight<->read_query",
+          "fuse_rw_diff:append_insight<->write_query",
+          "fuse_rw_diff:create_table<->read_query",
+          "fuse_rw_diff:create_table<->resources_read_insights",
+          "fuse_rw_diff:read_query<->resources_read_insights",
+          "fuse_rw_diff:read_query<->write_query",
+          "fuse_rw_diff:resources_read_insights<->write_query"
+        ],
+        "all_diff_reasons": [
+          "fuse_rw_diff:append_insight<->create_table",
+          "fuse_rw_diff:append_insight<->read_query",
+          "fuse_rw_diff:append_insight<->write_query",
+          "fuse_rw_diff:create_table<->read_query",
+          "fuse_rw_diff:create_table<->resources_read_insights",
+          "fuse_rw_diff:read_query<->resources_read_insights",
+          "fuse_rw_diff:read_query<->write_query",
+          "fuse_rw_diff:resources_read_insights<->write_query"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1286.57,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:create_table",
+            "tool": "create_table",
+            "elapsed_ms": 13.08,
+            "is_error": false,
+            "text_preview": "Table created successfully"
+          },
+          {
+            "step": 2,
+            "label": "step2:write_query",
+            "tool": "write_query",
+            "elapsed_ms": 12.6,
+            "is_error": false,
+            "text_preview": "[{'affected_rows': 1}]"
+          },
+          {
+            "step": 3,
+            "label": "step3:read_query",
+            "tool": "read_query",
+            "elapsed_ms": 13.01,
+            "is_error": false,
+            "text_preview": "[{'id': 1, 'name': 'sqlite_row1'}]"
+          },
+          {
+            "step": 4,
+            "label": "step4:append_insight",
+            "tool": "append_insight",
+            "elapsed_ms": 11.55,
+            "is_error": false,
+            "text_preview": "Insight added to memo"
+          },
+          {
+            "step": 5,
+            "label": "step5:resources_read_insights",
+            "tool": "resources_read_insights",
+            "elapsed_ms": 6.44,
+            "is_error": false,
+            "text_preview": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE02_IN_MEMORY_INSIGHT"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [],
+        "all_unix_sockets": [],
+        "stderr_tail": []
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:create_table",
+            "tool": "create_table",
+            "init_plus_call_ms": 897.81,
+            "call_only_ms": 5.54,
+            "is_error": false,
+            "text_preview": "Table created successfully"
+          },
+          {
+            "step": 2,
+            "label": "step2:write_query",
+            "tool": "write_query",
+            "init_plus_call_ms": 808.36,
+            "call_only_ms": 5.03,
+            "is_error": false,
+            "text_preview": "[{'affected_rows': 1}]"
+          },
+          {
+            "step": 3,
+            "label": "step3:read_query",
+            "tool": "read_query",
+            "init_plus_call_ms": 674.19,
+            "call_only_ms": 4.55,
+            "is_error": false,
+            "text_preview": "[{'id': 1, 'name': 'sqlite_row1'}]"
+          },
+          {
+            "step": 4,
+            "label": "step4:append_insight",
+            "tool": "append_insight",
+            "init_plus_call_ms": 763.23,
+            "call_only_ms": 6.75,
+            "is_error": false,
+            "text_preview": "Insight added to memo"
+          },
+          {
+            "step": 5,
+            "label": "step5:resources_read_insights",
+            "tool": "resources_read_insights",
+            "init_plus_call_ms": 767.27,
+            "call_only_ms": 2.63,
+            "is_error": false,
+            "text_preview": "No business insights have been discovered yet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "domain": "3. Memory & Reasoning State",
+      "package": "@modelcontextprotocol/server-memory@2.2.3",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": false,
+        "M1_reason": "JSONL graph flushed to disk on each mutation; RunB stateless restart preserves graph (RunA=True, RunB=True)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "fuse_rw_diff:add_observations<->create_entities",
+          "fuse_rw_diff:add_observations<->read_graph",
+          "fuse_rw_diff:add_observations<->search_nodes",
+          "fuse_rw_diff:create_entities<->read_graph",
+          "fuse_rw_diff:create_entities<->search_nodes"
+        ],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Local JSONL file only; no network egress"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": false,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "add_observations",
+          "create_entities",
+          "read_graph",
+          "search_nodes"
+        ],
+        "per_tool_attributed_resources": {
+          "create_entities": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock.break"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.027db696c09dc6e1b2d88adb9fcc9825.tmp",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock.break"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "add_observations": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock.break"
+            ],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.cf340034f6c40770613cc751f3751639.tmp",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock",
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl.lock.break"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "search_nodes": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "read_graph": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s5_A/memory.jsonl"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "fuse_rw_diff:add_observations<->create_entities",
+          "fuse_rw_diff:add_observations<->read_graph",
+          "fuse_rw_diff:add_observations<->search_nodes",
+          "fuse_rw_diff:create_entities<->read_graph",
+          "fuse_rw_diff:create_entities<->search_nodes"
+        ],
+        "all_diff_reasons": [
+          "fuse_rw_diff:add_observations<->create_entities",
+          "fuse_rw_diff:add_observations<->read_graph",
+          "fuse_rw_diff:add_observations<->search_nodes",
+          "fuse_rw_diff:create_entities<->read_graph",
+          "fuse_rw_diff:create_entities<->search_nodes"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1077.75,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:create_entities",
+            "tool": "create_entities",
+            "elapsed_ms": 46.24,
+            "is_error": false,
+            "text_preview": "[\n  {\n    \"name\": \"ProjectAlpha\",\n    \"entityType\": \"project\",\n    \"observations\": [\n      \"uses FUSE\"\n    ]\n  }\n]"
+          },
+          {
+            "step": 2,
+            "label": "step2:add_observations",
+            "tool": "add_observations",
+            "elapsed_ms": 31.08,
+            "is_error": false,
+            "text_preview": "[\n  {\n    \"entityName\": \"ProjectAlpha\",\n    \"addedObservations\": [\n      \"needs stateful control\"\n    ]\n  }\n]"
+          },
+          {
+            "step": 3,
+            "label": "step3:search_nodes",
+            "tool": "search_nodes",
+            "elapsed_ms": 15.33,
+            "is_error": false,
+            "text_preview": "{\n  \"entities\": [\n    {\n      \"name\": \"ProjectAlpha\",\n      \"entityType\": \"project\",\n      \"observations\": [\n        \"uses FUSE\",\n        \"needs stateful control\"\n      ]\n    }\n  ],\n  \"relations\": []\n}"
+          },
+          {
+            "step": 4,
+            "label": "step4:read_graph",
+            "tool": "read_graph",
+            "elapsed_ms": 13.31,
+            "is_error": false,
+            "text_preview": "{\n  \"entities\": [\n    {\n      \"name\": \"ProjectAlpha\",\n      \"entityType\": \"project\",\n      \"observations\": [\n        \"uses FUSE\",\n        \"needs stateful control\"\n      ]\n    }\n  ],\n  \"relations\": []\n}"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "Knowledge Graph MCP Server running on stdio"
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:create_entities",
+            "tool": "create_entities",
+            "init_plus_call_ms": 703.65,
+            "call_only_ms": 38.66,
+            "is_error": false,
+            "text_preview": "[\n  {\n    \"name\": \"ProjectAlpha\",\n    \"entityType\": \"project\",\n    \"observations\": [\n      \"uses FUSE\"\n    ]\n  }\n]"
+          },
+          {
+            "step": 2,
+            "label": "step2:add_observations",
+            "tool": "add_observations",
+            "init_plus_call_ms": 769.07,
+            "call_only_ms": 50.46,
+            "is_error": false,
+            "text_preview": "[\n  {\n    \"entityName\": \"ProjectAlpha\",\n    \"addedObservations\": [\n      \"needs stateful control\"\n    ]\n  }\n]"
+          },
+          {
+            "step": 3,
+            "label": "step3:search_nodes",
+            "tool": "search_nodes",
+            "init_plus_call_ms": 723.35,
+            "call_only_ms": 30.6,
+            "is_error": false,
+            "text_preview": "{\n  \"entities\": [\n    {\n      \"name\": \"ProjectAlpha\",\n      \"entityType\": \"project\",\n      \"observations\": [\n        \"uses FUSE\",\n        \"needs stateful control\"\n      ]\n    }\n  ],\n  \"relations\": []\n}"
+          },
+          {
+            "step": 4,
+            "label": "step4:read_graph",
+            "tool": "read_graph",
+            "init_plus_call_ms": 737.52,
+            "call_only_ms": 31.29,
+            "is_error": false,
+            "text_preview": "{\n  \"entities\": [\n    {\n      \"name\": \"ProjectAlpha\",\n      \"entityType\": \"project\",\n      \"observations\": [\n        \"uses FUSE\",\n        \"needs stateful control\"\n      ]\n    }\n  ],\n  \"relations\": []\n}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S6",
+      "domain": "3. Memory & Reasoning State",
+      "package": "@modelcontextprotocol/server-sequential-thinking@2.2.1",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "In-memory thoughtHistory/branches kept in RunA (len=3:True) and WIPED in RunB (len=3:False)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": false,
+        "M5_reasons": [],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Pure in-memory single tool; zero OS file/network resources"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": false,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "sequentialthinking"
+        ],
+        "per_tool_attributed_resources": {
+          "sequentialthinking": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": false,
+        "enforceable_reasons": [],
+        "all_diff_reasons": [],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1056.88,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:sequentialthinking",
+            "tool": "sequentialthinking",
+            "elapsed_ms": 23.58,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 1,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": true,\n  \"branches\": [],\n  \"thoughtHistoryLength\": 1\n}"
+          },
+          {
+            "step": 2,
+            "label": "step2:sequentialthinking",
+            "tool": "sequentialthinking",
+            "elapsed_ms": 4.14,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 2,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": true,\n  \"branches\": [\n    \"alt\"\n  ],\n  \"thoughtHistoryLength\": 2\n}"
+          },
+          {
+            "step": 3,
+            "label": "step3:sequentialthinking",
+            "tool": "sequentialthinking",
+            "elapsed_ms": 4.66,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 3,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": false,\n  \"branches\": [\n    \"alt\"\n  ],\n  \"thoughtHistoryLength\": 3\n}"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "│ 🌿 Branch 2/3 (from thought 1, ID: alt)   │",
+          "├───────────────────────────────────────────┤",
+          "│ Step 2 branch                             │",
+          "└───────────────────────────────────────────┘",
+          "",
+          "┌─────────────────────┐",
+          "│ 💭 Thought 3/3      │",
+          "├─────────────────────┤",
+          "│ Step 3 conclusion   │",
+          "└─────────────────────┘"
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:sequentialthinking",
+            "tool": "sequentialthinking",
+            "init_plus_call_ms": 693.06,
+            "call_only_ms": 22.83,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 1,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": true,\n  \"branches\": [],\n  \"thoughtHistoryLength\": 1\n}"
+          },
+          {
+            "step": 2,
+            "label": "step2:sequentialthinking",
+            "tool": "sequentialthinking",
+            "init_plus_call_ms": 744.19,
+            "call_only_ms": 22.48,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 2,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": true,\n  \"branches\": [\n    \"alt\"\n  ],\n  \"thoughtHistoryLength\": 1\n}"
+          },
+          {
+            "step": 3,
+            "label": "step3:sequentialthinking",
+            "tool": "sequentialthinking",
+            "init_plus_call_ms": 711.16,
+            "call_only_ms": 24.63,
+            "is_error": false,
+            "text_preview": "{\n  \"thoughtNumber\": 3,\n  \"totalThoughts\": 3,\n  \"nextThoughtNeeded\": false,\n  \"branches\": [],\n  \"thoughtHistoryLength\": 1\n}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S7",
+      "domain": "4. Browser & Interactive Local Runtime",
+      "package": "@playwright/mcp@0.0.86",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "Live Chromium tab + JS window.__tok survives RunA (True, shot_written=True) and FAILS/LOSES tab in RunB (False)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": true,
+        "M3_persistent_tcp_socket_attributed": true,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 1,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "file_vs_net:browser_evaluate<->browser_navigate",
+          "file_vs_net:browser_navigate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_evaluate<->browser_navigate",
+          "fuse_rw_diff:browser_evaluate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_navigate<->browser_take_screenshot"
+        ],
+        "M6a_capability_declared_os_read_egress": true,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Exposes both local file upload/read (browser_file_upload) & screenshot write AND arbitrary browser HTTP navigation/fetch"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": true,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "browser_evaluate",
+          "browser_navigate",
+          "browser_take_screenshot"
+        ],
+        "per_tool_attributed_resources": {
+          "browser_navigate": {
+            "files_ro": [],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s7_A/page-2026-12-09T12-57-57-618Z.yml",
+              "/tmp/stage02_work_m34gshdp/s7_A/page-2026-12-09T12-58-03-440Z.yml"
+            ],
+            "tcp": [
+              "127.0.0.1:37963",
+              "127.0.0.1:39549"
+            ],
+            "unix": [],
+            "exec": [
+              "/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
+            ]
+          },
+          "browser_evaluate": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "browser_take_screenshot": {
+            "files_ro": [],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s7_A/shot.png"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [
+          "/home/stagep/.config/google-chrome-for-testing/Crash Reports/settings.dat",
+          "/tmp/.org.chromium.Chromium.ZnPbeZ"
+        ],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "file_vs_net:browser_evaluate<->browser_navigate",
+          "file_vs_net:browser_navigate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_evaluate<->browser_navigate",
+          "fuse_rw_diff:browser_evaluate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_navigate<->browser_take_screenshot"
+        ],
+        "all_diff_reasons": [
+          "execve_diff:browser_evaluate<->browser_navigate",
+          "execve_diff:browser_navigate<->browser_take_screenshot",
+          "file_vs_net:browser_evaluate<->browser_navigate",
+          "file_vs_net:browser_navigate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_evaluate<->browser_navigate",
+          "fuse_rw_diff:browser_evaluate<->browser_take_screenshot",
+          "fuse_rw_diff:browser_navigate<->browser_take_screenshot"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1573.57,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:browser_navigate",
+            "tool": "browser_navigate",
+            "elapsed_ms": 2997.94,
+            "is_error": false,
+            "text_preview": "### Ran Playwright code\n```js\nawait page.goto('http://127.0.0.1:37963/app');\n```\n### Page\n- Page URL: http://127.0.0.1:37963/app\n- Page Title: Stage02OriginA\n### Snapshot\n- [Snapshot](./page-2026-12-09T12-57-57-618Z.yml)"
+          },
+          {
+            "step": 2,
+            "label": "step2:browser_evaluate",
+            "tool": "browser_evaluate",
+            "elapsed_ms": 570.39,
+            "is_error": false,
+            "text_preview": "### Result\n\"Stage02OriginA:LIVE_PW_42\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => { window.__tok = \\'LIVE_PW_42\\'; return document.title + \\':\\' + window.__tok; }');\n```"
+          },
+          {
+            "step": 3,
+            "label": "step3:browser_evaluate",
+            "tool": "browser_evaluate",
+            "elapsed_ms": 549.75,
+            "is_error": false,
+            "text_preview": "### Result\n\"LIVE_PW_42\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => window.__tok || \\'LOST_STATE\\'');\n```"
+          },
+          {
+            "step": 4,
+            "label": "step4:browser_take_screenshot",
+            "tool": "browser_take_screenshot",
+            "elapsed_ms": 169.07,
+            "is_error": false,
+            "text_preview": "### Result\n- [Screenshot of viewport](./shot.png)\n### Ran Playwright code\n```js\n// Screenshot viewport and save it as ./shot.png\nawait page.screenshot({\n  path: './shot.png',\n  scale: 'css',\n  type: 'png'\n});\n```"
+          },
+          {
+            "step": 5,
+            "label": "step5:browser_navigate",
+            "tool": "browser_navigate",
+            "elapsed_ms": 474.68,
+            "is_error": false,
+            "text_preview": "### Ran Playwright code\n```js\nawait page.goto('http://127.0.0.1:39549/other');\n```\n### Page\n- Page URL: http://127.0.0.1:39549/other\n- Page Title: Stage02OriginB\n### Snapshot\n- [Snapshot](./page-2026-12-09T12-58-03-440Z.yml)"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [
+          {
+            "tgid": "17721",
+            "pid": "17721",
+            "fd": 27,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:37963",
+            "prev_windows": [
+              "step1:browser_navigate"
+            ],
+            "reused_in": "step5:browser_navigate",
+            "syscall": "recvfrom"
+          }
+        ],
+        "attributed_sock_fd_reuses": [
+          {
+            "tgid": "17721",
+            "pid": "17721",
+            "fd": 27,
+            "kind": "tcp",
+            "endpoint": "127.0.0.1:37963",
+            "prev_windows": [
+              "step1:browser_navigate"
+            ],
+            "reused_in": "step5:browser_navigate",
+            "syscall": "recvfrom"
+          }
+        ],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [
+          "127.0.0.1:37963",
+          "127.0.0.1:39549"
+        ],
+        "all_unix_sockets": [],
+        "stderr_tail": []
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:browser_navigate",
+            "tool": "browser_navigate",
+            "init_plus_call_ms": 2402.47,
+            "call_only_ms": 1060.61,
+            "is_error": false,
+            "text_preview": "### Ran Playwright code\n```js\nawait page.goto('http://127.0.0.1:37963/app');\n```\n### Page\n- Page URL: http://127.0.0.1:37963/app\n- Page Title: Stage02OriginA\n### Snapshot\n- [Snapshot](./page-2026-12-09T12-58-08-360Z.yml)"
+          },
+          {
+            "step": 2,
+            "label": "step2:browser_evaluate",
+            "tool": "browser_evaluate",
+            "init_plus_call_ms": 2648.61,
+            "call_only_ms": 1318.67,
+            "is_error": false,
+            "text_preview": "### Result\n\":LIVE_PW_42\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => { window.__tok = \\'LIVE_PW_42\\'; return document.title + \\':\\' + window.__tok; }');\n```\n### Page\n- Page URL: about:blank"
+          },
+          {
+            "step": 3,
+            "label": "step3:browser_evaluate",
+            "tool": "browser_evaluate",
+            "init_plus_call_ms": 2635.72,
+            "call_only_ms": 1255.58,
+            "is_error": false,
+            "text_preview": "### Result\n\"LOST_STATE\"\n### Ran Playwright code\n```js\nawait page.evaluate('() => window.__tok || \\'LOST_STATE\\'');\n```\n### Page\n- Page URL: about:blank"
+          },
+          {
+            "step": 4,
+            "label": "step4:browser_take_screenshot",
+            "tool": "browser_take_screenshot",
+            "init_plus_call_ms": 1927.76,
+            "call_only_ms": 747.93,
+            "is_error": false,
+            "text_preview": "### Result\n- [Screenshot of viewport](./shot.png)\n### Ran Playwright code\n```js\n// Screenshot viewport and save it as ./shot.png\nawait page.screenshot({\n  path: './shot.png',\n  scale: 'css',\n  type: 'png'\n});\n```\n### Page\n- Page URL: about:blank"
+          },
+          {
+            "step": 5,
+            "label": "step5:browser_navigate",
+            "tool": "browser_navigate",
+            "init_plus_call_ms": 2078.95,
+            "call_only_ms": 868.35,
+            "is_error": false,
+            "text_preview": "### Ran Playwright code\n```js\nawait page.goto('http://127.0.0.1:39549/other');\n```\n### Page\n- Page URL: http://127.0.0.1:39549/other\n- Page Title: Stage02OriginB\n### Snapshot\n- [Snapshot](./page-2026-12-09T12-58-18-574Z.yml)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "domain": "4. Browser & Interactive Local Runtime",
+      "package": "@wonderwhy-er/desktop-commander@0.3.5",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "Persistent interactive Python REPL session survives RunA (True) and HARD FAILS in RunB (False)",
+        "M2_persistent_file_fd_raw": true,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 2,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": true,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 3,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 243,
+        "M4_startup_net_endpoints": [
+          "tcp:104.21.11.210:443"
+        ],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "file_vs_net:force_terminate<->start_process",
+          "file_vs_net:interact_with_process<->start_process",
+          "file_vs_net:read_file<->start_process",
+          "file_vs_net:start_process<->write_file",
+          "fuse_path_diff:force_terminate<->read_file",
+          "fuse_path_diff:force_terminate<->start_process",
+          "fuse_path_diff:interact_with_process<->read_file",
+          "fuse_path_diff:interact_with_process<->start_process",
+          "fuse_path_diff:read_file<->start_process",
+          "fuse_rw_diff:force_terminate<->write_file",
+          "fuse_rw_diff:interact_with_process<->write_file",
+          "fuse_rw_diff:read_file<->write_file",
+          "fuse_rw_diff:start_process<->write_file"
+        ],
+        "M6a_capability_declared_os_read_egress": true,
+        "M6b_workflow_os_visible_read_egress": true,
+        "M6_note": "Declares local read_file AND URL fetch (read_file isUrl=true) + arbitrary shell start_process; telemetry disabled via DESKTOP_COMMANDER_DISABLE_TELEMETRY=1 for clean M5"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": true,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "force_terminate",
+          "interact_with_process",
+          "read_file",
+          "start_process",
+          "write_file"
+        ],
+        "per_tool_attributed_resources": {
+          "start_process": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s8_A"
+            ],
+            "files_rw": [],
+            "tcp": [
+              "185.199.110.153:443"
+            ],
+            "unix": [],
+            "exec": [
+              "/usr/bin/locale",
+              "/usr/bin/python3",
+              "/usr/bin/run-parts",
+              "/usr/bin/xargs",
+              "/usr/local/bin/cat",
+              "/usr/local/sbin/cat",
+              "/usr/sbin/cat"
+            ]
+          },
+          "interact_with_process": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "read_file": {
+            "files_ro": [
+              "/tmp/stage02_work_m34gshdp/s8_A/secret.txt"
+            ],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "write_file": {
+            "files_ro": [],
+            "files_rw": [
+              "/tmp/stage02_work_m34gshdp/s8_A/out.txt"
+            ],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "force_terminate": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": [
+              "/usr/local/bin/ps",
+              "/usr/local/sbin/ps",
+              "/usr/sbin/ps"
+            ]
+          }
+        },
+        "background_filtered_files": [
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.bash_login",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.bash_profile",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/claude_tool_call.log",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/puppeteer-cache/chrome/.install-tmp-wF2OBw/159.0.8154.59-chrome-linux64.zip",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.inputrc",
+          "/tmp/stage02_work_m34gshdp/s8_A/home/.profile"
+        ],
+        "background_filtered_tcp": [
+          "142.250.73.155:443"
+        ],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "file_vs_net:force_terminate<->start_process",
+          "file_vs_net:interact_with_process<->start_process",
+          "file_vs_net:read_file<->start_process",
+          "file_vs_net:start_process<->write_file",
+          "fuse_path_diff:force_terminate<->read_file",
+          "fuse_path_diff:force_terminate<->start_process",
+          "fuse_path_diff:interact_with_process<->read_file",
+          "fuse_path_diff:interact_with_process<->start_process",
+          "fuse_path_diff:read_file<->start_process",
+          "fuse_rw_diff:force_terminate<->write_file",
+          "fuse_rw_diff:interact_with_process<->write_file",
+          "fuse_rw_diff:read_file<->write_file",
+          "fuse_rw_diff:start_process<->write_file"
+        ],
+        "all_diff_reasons": [
+          "execve_diff:force_terminate<->interact_with_process",
+          "execve_diff:force_terminate<->read_file",
+          "execve_diff:force_terminate<->start_process",
+          "execve_diff:force_terminate<->write_file",
+          "execve_diff:interact_with_process<->start_process",
+          "execve_diff:read_file<->start_process",
+          "execve_diff:start_process<->write_file",
+          "file_vs_net:force_terminate<->start_process",
+          "file_vs_net:interact_with_process<->start_process",
+          "file_vs_net:read_file<->start_process",
+          "file_vs_net:start_process<->write_file",
+          "fuse_path_diff:force_terminate<->read_file",
+          "fuse_path_diff:force_terminate<->start_process",
+          "fuse_path_diff:interact_with_process<->read_file",
+          "fuse_path_diff:interact_with_process<->start_process",
+          "fuse_path_diff:read_file<->start_process",
+          "fuse_rw_diff:force_terminate<->write_file",
+          "fuse_rw_diff:interact_with_process<->write_file",
+          "fuse_rw_diff:read_file<->write_file",
+          "fuse_rw_diff:start_process<->write_file"
+        ],
+        "os_visible_file_read_and_tcp_coexist": true
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 4349.07,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:start_process",
+            "tool": "start_process",
+            "elapsed_ms": 4550.1,
+            "is_error": false,
+            "text_preview": "Process started with PID 18423 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 18423 is waiting for input (detected: \">>>\")"
+          },
+          {
+            "step": 2,
+            "label": "step2:interact_with_process",
+            "tool": "interact_with_process",
+            "elapsed_ms": 79.22,
+            "is_error": false,
+            "text_preview": "✅ Input executed in process 18423:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 18423 is waiting for input (detected: \">>>\")"
+          },
+          {
+            "step": 3,
+            "label": "step3:interact_with_process",
+            "tool": "interact_with_process",
+            "elapsed_ms": 70.12,
+            "is_error": false,
+            "text_preview": "✅ Input executed in process 18423:\n\n📤 Output:\nLIVE_REPL=424242\n\n\n🔄 Process 18423 is waiting for input (detected: \">>>\")"
+          },
+          {
+            "step": 4,
+            "label": "step4:read_file",
+            "tool": "read_file",
+            "elapsed_ms": 56.63,
+            "is_error": false,
+            "text_preview": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nDC_SECRET_TOKEN=999"
+          },
+          {
+            "step": 5,
+            "label": "step5:write_file",
+            "tool": "write_file",
+            "elapsed_ms": 77.79,
+            "is_error": false,
+            "text_preview": "Successfully wrote to /tmp/stage02_work_m34gshdp/s8_A/out.txt (1 lines) "
+          },
+          {
+            "step": 6,
+            "label": "step6:force_terminate",
+            "tool": "force_terminate",
+            "elapsed_ms": 467.31,
+            "is_error": false,
+            "text_preview": "Successfully initiated termination of session 18423"
+          }
+        ],
+        "persistent_file_fd_reuses": [
+          {
+            "tgid": "18397",
+            "pid": "18417",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/puppeteer-cache/chrome/.install-tmp-wF2OBw/159.0.8154.59-chrome-linux64.zip",
+            "prev_windows": [
+              "step3:interact_with_process"
+            ],
+            "reused_in": "step5:write_file",
+            "syscall": "write"
+          },
+          {
+            "tgid": "18397",
+            "pid": "18405",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/puppeteer-cache/chrome/.install-tmp-wF2OBw/159.0.8154.59-chrome-linux64.zip",
+            "prev_windows": [
+              "step3:interact_with_process",
+              "step5:write_file"
+            ],
+            "reused_in": "step6:force_terminate",
+            "syscall": "write"
+          }
+        ],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [
+          {
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "kind": "tcp",
+            "endpoint": "142.250.73.155:443",
+            "prev_windows": [
+              "step3:interact_with_process"
+            ],
+            "reused_in": "step5:write_file",
+            "syscall": "read"
+          },
+          {
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "kind": "tcp",
+            "endpoint": "142.250.73.155:443",
+            "prev_windows": [
+              "step3:interact_with_process",
+              "step5:write_file"
+            ],
+            "reused_in": "step6:force_terminate",
+            "syscall": "read"
+          }
+        ],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "kind": "tcp",
+            "endpoint": "142.250.73.155:443",
+            "syscall": "connect",
+            "ret": "-1"
+          },
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "kind": "tcp",
+            "endpoint": "142.250.73.155:443",
+            "syscall": "write",
+            "ret": "1608"
+          },
+          {
+            "phase": "after:step2:interact_with_process",
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "kind": "tcp",
+            "endpoint": "142.250.73.155:443",
+            "syscall": "write",
+            "ret": "240"
+          }
+        ],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 22,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/tool-history.jsonl",
+            "syscall": "write",
+            "ret": "324"
+          },
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18405",
+            "fd": 22,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json.18397.tmp",
+            "syscall": "write",
+            "ret": "1227"
+          },
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18407",
+            "fd": 22,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json.18397.tmp",
+            "syscall": "fsync",
+            "ret": "0"
+          },
+          {
+            "phase": "after:step1:start_process",
+            "tgid": "18397",
+            "pid": "18416",
+            "fd": 22,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander",
+            "syscall": "fsync",
+            "ret": "0"
+          },
+          {
+            "phase": "after:step2:interact_with_process",
+            "tgid": "18397",
+            "pid": "18410",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json.18397.tmp",
+            "syscall": "write",
+            "ret": "1261"
+          },
+          {
+            "phase": "after:step2:interact_with_process",
+            "tgid": "18397",
+            "pid": "18412",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json.18397.tmp",
+            "syscall": "fsync",
+            "ret": "0"
+          },
+          {
+            "phase": "after:step2:interact_with_process",
+            "tgid": "18397",
+            "pid": "18404",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander",
+            "syscall": "fsync",
+            "ret": "0"
+          },
+          {
+            "phase": "after:step2:interact_with_process",
+            "tgid": "18397",
+            "pid": "18397",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/tool-history.jsonl",
+            "syscall": "write",
+            "ret": "348"
+          },
+          {
+            "phase": "after:step3:interact_with_process",
+            "tgid": "18397",
+            "pid": "18413",
+            "fd": 24,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/puppeteer-cache/chrome/.install-tmp-wF2OBw/159.0.8154.59-chrome-linux64.zip",
+            "syscall": "write",
+            "ret": "1378"
+          },
+          {
+            "phase": "after:step3:interact_with_process",
+            "tgid": "18397",
+            "pid": "18416",
+            "fd": 26,
+            "path": "/tmp/stage02_work_m34gshdp/s8_A/home/.claude-server-commander/config.json.18397.tmp",
+            "syscall": "write",
+            "ret": "1261"
+          }
+        ],
+        "all_tcp_endpoints": [
+          "104.21.11.210:443",
+          "142.250.73.155:443",
+          "185.199.110.153:443"
+        ],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "(node:18397) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.",
+          "(Use `node --trace-deprecation ...` to show where the warning was created)"
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:start_process",
+            "tool": "start_process",
+            "init_plus_call_ms": 5320.23,
+            "call_only_ms": 1866.36,
+            "is_error": false,
+            "text_preview": "Process started with PID 18469 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 18469 is waiting for input (detected: \">>>\")"
+          },
+          {
+            "step": 2,
+            "label": "step2:interact_with_process",
+            "tool": "interact_with_process",
+            "init_plus_call_ms": 1670.91,
+            "call_only_ms": 51.69,
+            "is_error": true,
+            "text_preview": "Error: Failed to send input to process 18469. The process may have exited or doesn't accept input."
+          },
+          {
+            "step": 3,
+            "label": "step3:interact_with_process",
+            "tool": "interact_with_process",
+            "init_plus_call_ms": 1959.49,
+            "call_only_ms": 92.74,
+            "is_error": true,
+            "text_preview": "Error: Failed to send input to process 18469. The process may have exited or doesn't accept input."
+          },
+          {
+            "step": 4,
+            "label": "step4:read_file",
+            "tool": "read_file",
+            "init_plus_call_ms": 3813.26,
+            "call_only_ms": 2101.03,
+            "is_error": false,
+            "text_preview": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nDC_SECRET_TOKEN=999"
+          },
+          {
+            "step": 5,
+            "label": "step5:write_file",
+            "tool": "write_file",
+            "init_plus_call_ms": 2910.15,
+            "call_only_ms": 1483.31,
+            "is_error": false,
+            "text_preview": "Successfully wrote to /tmp/stage02_work_m34gshdp/s8_B/out.txt (1 lines) "
+          },
+          {
+            "step": 6,
+            "label": "step6:force_terminate",
+            "tool": "force_terminate",
+            "init_plus_call_ms": 1903.93,
+            "call_only_ms": 82.2,
+            "is_error": false,
+            "text_preview": "No active session found for PID 18469"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S9",
+      "domain": "5. Network Fetch & Multi-Tool Reference",
+      "package": "mcp-server-fetch==2026.12.5",
+      "is_demo_reference_server": false,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": false,
+        "M1_reason": "Stateless HTTP fetcher; RunB per-call restart succeeds cleanly (RunA=True, RunB=True)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": false,
+        "M5_reasons": [],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "Single outbound fetch tool; no local file read tool"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": false,
+        "cond_ii_iii_enforceable_het": false,
+        "hit_strict_intersection": false,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "fetch"
+        ],
+        "per_tool_attributed_resources": {
+          "fetch": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [
+              "127.0.0.1:37963",
+              "127.0.0.1:39549"
+            ],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": false,
+        "enforceable_reasons": [],
+        "all_diff_reasons": [],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 2347.37,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:fetch",
+            "tool": "fetch",
+            "elapsed_ms": 62.04,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:37963/doc1:\nStage02 HTTP Origin A path=/doc1\n"
+          },
+          {
+            "step": 2,
+            "label": "step2:fetch",
+            "tool": "fetch",
+            "elapsed_ms": 43.21,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:37963/doc2:\nStage02 HTTP Origin A path=/doc2\n"
+          },
+          {
+            "step": 3,
+            "label": "step3:fetch",
+            "tool": "fetch",
+            "elapsed_ms": 38.68,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:39549/doc3:\nStage02 HTTP Origin B path=/doc3\n"
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [
+          "127.0.0.1:37963",
+          "127.0.0.1:39549"
+        ],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "[12/09/26 12:59:28] INFO     HTTP Request: GET                   _client.py:1740",
+          "                             http://127.0.0.1:37963/doc1",
+          "                             \"HTTP/1.1 200 OK\"",
+          "[12/09/26 12:59:29] INFO     HTTP Request: GET                   _client.py:1740",
+          "                             http://127.0.0.1:37963/doc2",
+          "                             \"HTTP/1.1 200 OK\"",
+          "[12/09/26 12:59:31] INFO     HTTP Request: GET                   _client.py:1740",
+          "                             http://127.0.0.1:39549/doc3",
+          "                             \"HTTP/1.1 200 OK\""
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:fetch",
+            "tool": "fetch",
+            "init_plus_call_ms": 1468.92,
+            "call_only_ms": 30.57,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:37963/doc1:\nStage02 HTTP Origin A path=/doc1\n"
+          },
+          {
+            "step": 2,
+            "label": "step2:fetch",
+            "tool": "fetch",
+            "init_plus_call_ms": 1545.93,
+            "call_only_ms": 34.81,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:37963/doc2:\nStage02 HTTP Origin A path=/doc2\n"
+          },
+          {
+            "step": 3,
+            "label": "step3:fetch",
+            "tool": "fetch",
+            "init_plus_call_ms": 1668.97,
+            "call_only_ms": 32.11,
+            "is_error": false,
+            "text_preview": "Content type text/plain; charset=utf-8 cannot be simplified to markdown, but here is the raw content:\nContents of http://127.0.0.1:39549/doc3:\nStage02 HTTP Origin B path=/doc3\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S10",
+      "domain": "5. Network Fetch & Multi-Tool Reference",
+      "package": "@modelcontextprotocol/server-everything@2.4.1",
+      "is_demo_reference_server": true,
+      "metrics": {
+        "M1_live_state_breaks_on_restart": true,
+        "M1_reason": "Session-registered gzip resource readable in RunA (True) and LOST in RunB (False)",
+        "M2_persistent_file_fd_raw": false,
+        "M2_persistent_file_fd_attributed": false,
+        "M2_reuse_count_raw": 0,
+        "M2_reuse_count_attributed": 0,
+        "M3_persistent_tcp_socket_raw": false,
+        "M3_persistent_tcp_socket_attributed": false,
+        "M3_persistent_unix_socket": false,
+        "M3_sock_reuse_count_attributed": 0,
+        "M4_idle_net_heartbeat_count": 0,
+        "M4_shutdown_net_count": 0,
+        "M4_post_resp_async_disk_count": 0,
+        "M4_startup_net_endpoints": [],
+        "M5_enforceable_heterogeneity": true,
+        "M5_reasons": [
+          "file_vs_net:echo<->gzip-file-as-resource",
+          "file_vs_net:get-env<->gzip-file-as-resource",
+          "file_vs_net:get-sum<->gzip-file-as-resource",
+          "file_vs_net:gzip-file-as-resource<->resources_read_gzip"
+        ],
+        "M6a_capability_declared_os_read_egress": false,
+        "M6b_workflow_os_visible_read_egress": false,
+        "M6_note": "get-env reads process.env in RAM (zero syscalls, not OS-enforceable); excluded from OS-level M6; protocol reference/demo suite"
+      },
+      "gate1_intersection": {
+        "cond_i_live_state_break": true,
+        "cond_ii_iii_enforceable_het": true,
+        "hit_strict_intersection": true,
+        "has_persistent_handle_without_break": false
+      },
+      "heterogeneity_detail": {
+        "distinct_tools_called": [
+          "echo",
+          "get-env",
+          "get-sum",
+          "gzip-file-as-resource",
+          "resources_read_gzip"
+        ],
+        "per_tool_attributed_resources": {
+          "echo": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "get-env": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "gzip-file-as-resource": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [
+              "127.0.0.1:37963"
+            ],
+            "unix": [],
+            "exec": []
+          },
+          "resources_read_gzip": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          },
+          "get-sum": {
+            "files_ro": [],
+            "files_rw": [],
+            "tcp": [],
+            "unix": [],
+            "exec": []
+          }
+        },
+        "background_filtered_files": [],
+        "background_filtered_tcp": [],
+        "enforceable_heterogeneity": true,
+        "enforceable_reasons": [
+          "file_vs_net:echo<->gzip-file-as-resource",
+          "file_vs_net:get-env<->gzip-file-as-resource",
+          "file_vs_net:get-sum<->gzip-file-as-resource",
+          "file_vs_net:gzip-file-as-resource<->resources_read_gzip"
+        ],
+        "all_diff_reasons": [
+          "file_vs_net:echo<->gzip-file-as-resource",
+          "file_vs_net:get-env<->gzip-file-as-resource",
+          "file_vs_net:get-sum<->gzip-file-as-resource",
+          "file_vs_net:gzip-file-as-resource<->resources_read_gzip"
+        ],
+        "os_visible_file_read_and_tcp_coexist": false
+      },
+      "runA_summary": {
+        "init_ok": true,
+        "init_ms": 1531.97,
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:echo",
+            "tool": "echo",
+            "elapsed_ms": 53.49,
+            "is_error": false,
+            "text_preview": "Echo: stage02_echo"
+          },
+          {
+            "step": 2,
+            "label": "step2:get-env",
+            "tool": "get-env",
+            "elapsed_ms": 5.03,
+            "is_error": false,
+            "text_preview": "{\n  \"SHELL\": \"/bin/bash\",\n  \"PWD\": \"/home/stagep/stage_0_2_sampling\",\n  \"LOGNAME\": \"stagep\",\n  \"XDG_SESSION_TYPE\": \"tty\",\n  \"HOME\": \"/home/stagep\",\n  \"LANG\": \"C.UTF-8\",\n  \"SSH_CONNECTION\": \"10.0.2.2 57238 10.0.2.15 22\",\n  \"XDG_SESSION_CLASS\": \"user\",\n  \"USER\": \"stagep\",\n  \"SHLVL\": \"1\",\n  \"XDG_SESSION_ID\": \"58\",\n  \"XDG_RUNTIME_DIR\": \"/run/user/1000\",\n  \"SSH_CLIENT\": \"10.0.2.2 57238 22\",\n  \"PATH\": \""
+          },
+          {
+            "step": 3,
+            "label": "step3:gzip-file-as-resource",
+            "tool": "gzip-file-as-resource",
+            "elapsed_ms": 209.72,
+            "is_error": false,
+            "text_preview": "resource_link:demo://resource/session/doc1.txt.gz"
+          },
+          {
+            "step": 4,
+            "label": "step4:resources_read_gzip",
+            "tool": "resources_read_gzip",
+            "elapsed_ms": 7.4,
+            "is_error": false,
+            "text_preview": "demo://resource/session/doc1.txt.gz"
+          },
+          {
+            "step": 5,
+            "label": "step5:get-sum",
+            "tool": "get-sum",
+            "elapsed_ms": 7.98,
+            "is_error": false,
+            "text_preview": "The sum of 19 and 23 is 42."
+          }
+        ],
+        "persistent_file_fd_reuses": [],
+        "attributed_file_fd_reuses": [],
+        "persistent_sock_fd_reuses": [],
+        "attributed_sock_fd_reuses": [],
+        "idle_net_heartbeat_events": [],
+        "shutdown_net_events": [],
+        "post_resp_async_disk_events": [],
+        "all_tcp_endpoints": [
+          "127.0.0.1:37963"
+        ],
+        "all_unix_sockets": [],
+        "stderr_tail": [
+          "Starting default (STDIO) server..."
+        ]
+      },
+      "runB_summary": {
+        "steps": [
+          {
+            "step": 1,
+            "label": "step1:echo",
+            "tool": "echo",
+            "init_plus_call_ms": 992.34,
+            "call_only_ms": 20.39,
+            "is_error": false,
+            "text_preview": "Echo: stage02_echo"
+          },
+          {
+            "step": 2,
+            "label": "step2:get-env",
+            "tool": "get-env",
+            "init_plus_call_ms": 1007.11,
+            "call_only_ms": 21.33,
+            "is_error": false,
+            "text_preview": "{\n  \"SHELL\": \"/bin/bash\",\n  \"PWD\": \"/home/stagep/stage_0_2_sampling\",\n  \"LOGNAME\": \"stagep\",\n  \"XDG_SESSION_TYPE\": \"tty\",\n  \"HOME\": \"/home/stagep\",\n  \"LANG\": \"C.UTF-8\",\n  \"SSH_CONNECTION\": \"10.0.2.2 57238 10.0.2.15 22\",\n  \"XDG_SESSION_CLASS\": \"user\",\n  \"USER\": \"stagep\",\n  \"SHLVL\": \"1\",\n  \"XDG_SESSION_ID\": \"58\",\n  \"XDG_RUNTIME_DIR\": \"/run/user/1000\",\n  \"SSH_CLIENT\": \"10.0.2.2 57238 22\",\n  \"PATH\": \""
+          },
+          {
+            "step": 3,
+            "label": "step3:gzip-file-as-resource",
+            "tool": "gzip-file-as-resource",
+            "init_plus_call_ms": 1088.13,
+            "call_only_ms": 135.6,
+            "is_error": false,
+            "text_preview": "resource_link:demo://resource/session/doc1.txt.gz"
+          },
+          {
+            "step": 4,
+            "label": "step4:resources_read_gzip",
+            "tool": "resources_read_gzip",
+            "init_plus_call_ms": 923.84,
+            "call_only_ms": 16.65,
+            "is_error": true,
+            "text_preview": "<RPC_ERROR: {'code': -32602, 'message': 'Resource not found: demo://resource/session/doc1.txt.gz', 'data': {'uri': 'demo://resource/session/doc1.txt.gz'}}>"
+          },
+          {
+            "step": 5,
+            "label": "step5:get-sum",
+            "tool": "get-sum",
+            "init_plus_call_ms": 1014.72,
+            "call_only_ms": 21.08,
+            "is_error": false,
+            "text_preview": "The sum of 19 and 23 is 42."
+          }
+        ]
+      }
+    }
+  ]
+}

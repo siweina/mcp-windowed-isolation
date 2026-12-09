@@ -1,0 +1,1015 @@
+[
+  {
+    "id": "S1",
+    "name": "@modelcontextprotocol/server-filesystem@2.4.2",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-filesystem",
+      "/tmp/stage02_disc_kz1_0aqo"
+    ],
+    "init_ok": true,
+    "init_ms": 858.81,
+    "tool_count": 16,
+    "tools": [
+      {
+        "name": "read_file",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "tail",
+          "head"
+        ]
+      },
+      {
+        "name": "read_text_file",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "tail",
+          "head"
+        ]
+      },
+      {
+        "name": "read_media_file",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "read_multiple_files",
+        "required": [
+          "paths"
+        ],
+        "properties": [
+          "paths"
+        ]
+      },
+      {
+        "name": "write_file",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": [
+          "path",
+          "content"
+        ]
+      },
+      {
+        "name": "append_file",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": [
+          "path",
+          "content"
+        ]
+      },
+      {
+        "name": "edit_file",
+        "required": [
+          "path",
+          "edits"
+        ],
+        "properties": [
+          "path",
+          "edits",
+          "dryRun"
+        ]
+      },
+      {
+        "name": "create_directory",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "list_directory",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "list_directory_with_sizes",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "sortBy"
+        ]
+      },
+      {
+        "name": "directory_tree",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "excludePatterns",
+          "depth"
+        ]
+      },
+      {
+        "name": "move_file",
+        "required": [
+          "source",
+          "destination"
+        ],
+        "properties": [
+          "source",
+          "destination"
+        ]
+      },
+      {
+        "name": "copy_file",
+        "required": [
+          "source",
+          "destination"
+        ],
+        "properties": [
+          "source",
+          "destination"
+        ]
+      },
+      {
+        "name": "search_files",
+        "required": [
+          "path",
+          "pattern"
+        ],
+        "properties": [
+          "path",
+          "pattern",
+          "excludePatterns"
+        ]
+      },
+      {
+        "name": "get_file_info",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "list_allowed_directories",
+        "required": [],
+        "properties": []
+      }
+    ],
+    "stderr_tail": [
+      "Secure MCP Filesystem Server running on stdio",
+      "Effective allowed directories (from the command line):",
+      "  /tmp/stage02_disc_kz1_0aqo",
+      "Client does not support MCP Roots, using allowed directories set from server args: [ '/tmp/stage02_disc_kz1_0aqo' ]",
+      "Effective allowed directories (from the command line):",
+      "  /tmp/stage02_disc_kz1_0aqo"
+    ]
+  },
+  {
+    "id": "S2",
+    "name": "mcp-server-git==2026.12.5",
+    "cmd": [
+      "/home/stagep/stage02_env/py_venv/bin/mcp-server-git",
+      "--repository",
+      "/tmp/stage02_disc_kz1_0aqo/repo"
+    ],
+    "init_ok": true,
+    "init_ms": 1289.45,
+    "tool_count": 14,
+    "tools": [
+      {
+        "name": "git_status",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path"
+        ]
+      },
+      {
+        "name": "git_diff_unstaged",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path",
+          "context_lines"
+        ]
+      },
+      {
+        "name": "git_diff_staged",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path",
+          "context_lines"
+        ]
+      },
+      {
+        "name": "git_diff",
+        "required": [
+          "repo_path",
+          "target"
+        ],
+        "properties": [
+          "repo_path",
+          "target",
+          "context_lines"
+        ]
+      },
+      {
+        "name": "git_commit",
+        "required": [
+          "repo_path",
+          "message"
+        ],
+        "properties": [
+          "repo_path",
+          "message"
+        ]
+      },
+      {
+        "name": "git_add",
+        "required": [
+          "repo_path",
+          "files"
+        ],
+        "properties": [
+          "repo_path",
+          "files"
+        ]
+      },
+      {
+        "name": "git_reset",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path"
+        ]
+      },
+      {
+        "name": "git_log",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path",
+          "max_count",
+          "start_timestamp",
+          "end_timestamp"
+        ]
+      },
+      {
+        "name": "git_create_branch",
+        "required": [
+          "repo_path",
+          "branch_name"
+        ],
+        "properties": [
+          "repo_path",
+          "branch_name",
+          "base_branch"
+        ]
+      },
+      {
+        "name": "git_checkout",
+        "required": [
+          "repo_path",
+          "branch_name"
+        ],
+        "properties": [
+          "repo_path",
+          "branch_name"
+        ]
+      },
+      {
+        "name": "git_merge",
+        "required": [
+          "repo_path",
+          "source_branch"
+        ],
+        "properties": [
+          "repo_path",
+          "source_branch",
+          "fast_forward_only"
+        ]
+      },
+      {
+        "name": "git_show",
+        "required": [
+          "repo_path",
+          "revision"
+        ],
+        "properties": [
+          "repo_path",
+          "revision"
+        ]
+      },
+      {
+        "name": "git_branch",
+        "required": [
+          "repo_path",
+          "branch_type"
+        ],
+        "properties": [
+          "repo_path",
+          "branch_type",
+          "contains",
+          "not_contains"
+        ]
+      },
+      {
+        "name": "git_remote",
+        "required": [
+          "repo_path"
+        ],
+        "properties": [
+          "repo_path"
+        ]
+      }
+    ],
+    "stderr_tail": []
+  },
+  {
+    "id": "S3",
+    "name": "@bytebase/dbhub@2.1.0",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/dbhub",
+      "--transport",
+      "stdio",
+      "--dsn",
+      "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"
+    ],
+    "init_ok": true,
+    "init_ms": 1976.63,
+    "tool_count": 2,
+    "tools": [
+      {
+        "name": "execute_sql",
+        "required": [
+          "sql"
+        ],
+        "properties": [
+          "sql"
+        ]
+      },
+      {
+        "name": "search_objects",
+        "required": [
+          "object_type"
+        ],
+        "properties": [
+          "object_type",
+          "pattern",
+          "schema",
+          "table",
+          "detail_level",
+          "limit"
+        ]
+      }
+    ],
+    "stderr_tail": [
+      "│ default (postgres)   │ 127.0.0.1:5432/stage02_db │            │",
+      "├───────────────────────────────────────────────────────────────┤",
+      "│   • execute_sql                                               │",
+      "│   • 🔒 search_objects                                         │",
+      "└───────────────────────────────────────────────────────────────┘",
+      "MCP server running on stdio",
+      "Shutting down...",
+      "Disconnected from source 'default'"
+    ]
+  },
+  {
+    "id": "S4",
+    "name": "mcp-server-sqlite==2025.4.25",
+    "cmd": [
+      "/home/stagep/stage02_env/py_venv/bin/mcp-server-sqlite",
+      "--db-path",
+      "/tmp/stage02_disc_kz1_0aqo/test.db"
+    ],
+    "error": "[Errno 32] Broken pipe"
+  },
+  {
+    "id": "S4_fallback",
+    "name": "@modelcontextprotocol/server-postgres@0.6.2",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-postgres",
+      "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"
+    ],
+    "init_ok": true,
+    "init_ms": 389.4,
+    "tool_count": 1,
+    "tools": [
+      {
+        "name": "query",
+        "required": [],
+        "properties": [
+          "sql"
+        ]
+      }
+    ],
+    "stderr_tail": []
+  },
+  {
+    "id": "S5",
+    "name": "@modelcontextprotocol/server-memory@2.2.3",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-memory"
+    ],
+    "init_ok": true,
+    "init_ms": 657.53,
+    "tool_count": 9,
+    "tools": [
+      {
+        "name": "create_entities",
+        "required": [
+          "entities"
+        ],
+        "properties": [
+          "entities"
+        ]
+      },
+      {
+        "name": "create_relations",
+        "required": [
+          "relations"
+        ],
+        "properties": [
+          "relations"
+        ]
+      },
+      {
+        "name": "add_observations",
+        "required": [
+          "observations"
+        ],
+        "properties": [
+          "observations"
+        ]
+      },
+      {
+        "name": "delete_entities",
+        "required": [
+          "entityNames"
+        ],
+        "properties": [
+          "entityNames"
+        ]
+      },
+      {
+        "name": "delete_observations",
+        "required": [
+          "deletions"
+        ],
+        "properties": [
+          "deletions"
+        ]
+      },
+      {
+        "name": "delete_relations",
+        "required": [
+          "relations"
+        ],
+        "properties": [
+          "relations"
+        ]
+      },
+      {
+        "name": "read_graph",
+        "required": [],
+        "properties": [
+          "entityTypes",
+          "observationLimit"
+        ]
+      },
+      {
+        "name": "search_nodes",
+        "required": [
+          "query"
+        ],
+        "properties": [
+          "query",
+          "limit",
+          "observationLimit"
+        ]
+      },
+      {
+        "name": "open_nodes",
+        "required": [
+          "names"
+        ],
+        "properties": [
+          "names",
+          "observationLimit"
+        ]
+      }
+    ],
+    "stderr_tail": [
+      "Knowledge Graph MCP Server running on stdio"
+    ]
+  },
+  {
+    "id": "S6",
+    "name": "@modelcontextprotocol/server-sequential-thinking@2.2.1",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-sequential-thinking"
+    ],
+    "init_ok": true,
+    "init_ms": 729.77,
+    "tool_count": 1,
+    "tools": [
+      {
+        "name": "sequentialthinking",
+        "required": [
+          "thought",
+          "nextThoughtNeeded",
+          "thoughtNumber",
+          "totalThoughts"
+        ],
+        "properties": [
+          "thought",
+          "nextThoughtNeeded",
+          "thoughtNumber",
+          "totalThoughts",
+          "isRevision",
+          "revisesThought",
+          "branchFromThought",
+          "branchId",
+          "needsMoreThoughts"
+        ]
+      }
+    ],
+    "stderr_tail": [
+      "Sequential Thinking MCP Server running on stdio"
+    ]
+  },
+  {
+    "id": "S7",
+    "name": "@playwright/mcp@0.0.86",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-playwright",
+      "--headless",
+      "--no-sandbox"
+    ],
+    "missing_bin": true
+  },
+  {
+    "id": "S8",
+    "name": "@wonderwhy-er/desktop-commander@0.3.5",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/desktop-commander"
+    ],
+    "init_ok": true,
+    "init_ms": 4420.98,
+    "tool_count": 25,
+    "tools": [
+      {
+        "name": "get_config",
+        "required": [],
+        "properties": [
+          "origin"
+        ]
+      },
+      {
+        "name": "set_config_value",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": [
+          "key",
+          "value",
+          "origin"
+        ]
+      },
+      {
+        "name": "read_file",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "isUrl",
+          "offset",
+          "length",
+          "sheet",
+          "range",
+          "options",
+          "origin"
+        ]
+      },
+      {
+        "name": "read_multiple_files",
+        "required": [
+          "paths"
+        ],
+        "properties": [
+          "paths"
+        ]
+      },
+      {
+        "name": "write_file",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": [
+          "path",
+          "content",
+          "mode",
+          "origin"
+        ]
+      },
+      {
+        "name": "write_pdf",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": [
+          "path",
+          "content",
+          "outputPath",
+          "options"
+        ]
+      },
+      {
+        "name": "create_directory",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "list_directory",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path",
+          "depth",
+          "origin"
+        ]
+      },
+      {
+        "name": "move_file",
+        "required": [
+          "source",
+          "destination"
+        ],
+        "properties": [
+          "source",
+          "destination"
+        ]
+      },
+      {
+        "name": "start_search",
+        "required": [
+          "path",
+          "pattern"
+        ],
+        "properties": [
+          "path",
+          "pattern",
+          "searchType",
+          "filePattern",
+          "ignoreCase",
+          "maxResults",
+          "includeHidden",
+          "contextLines",
+          "timeout_ms",
+          "earlyTermination",
+          "literalSearch",
+          "origin"
+        ]
+      },
+      {
+        "name": "get_more_search_results",
+        "required": [
+          "sessionId"
+        ],
+        "properties": [
+          "sessionId",
+          "offset",
+          "length"
+        ]
+      },
+      {
+        "name": "stop_search",
+        "required": [
+          "sessionId"
+        ],
+        "properties": [
+          "sessionId"
+        ]
+      },
+      {
+        "name": "list_searches",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "get_file_info",
+        "required": [
+          "path"
+        ],
+        "properties": [
+          "path"
+        ]
+      },
+      {
+        "name": "edit_block",
+        "required": [
+          "file_path"
+        ],
+        "properties": [
+          "file_path",
+          "old_string",
+          "new_string",
+          "expected_replacements",
+          "range",
+          "content",
+          "options",
+          "origin"
+        ]
+      },
+      {
+        "name": "start_process",
+        "required": [
+          "command",
+          "timeout_ms"
+        ],
+        "properties": [
+          "command",
+          "timeout_ms",
+          "shell",
+          "verbose_timing",
+          "origin"
+        ]
+      },
+      {
+        "name": "read_process_output",
+        "required": [
+          "pid"
+        ],
+        "properties": [
+          "pid",
+          "timeout_ms",
+          "offset",
+          "length",
+          "verbose_timing"
+        ]
+      },
+      {
+        "name": "interact_with_process",
+        "required": [
+          "pid",
+          "input"
+        ],
+        "properties": [
+          "pid",
+          "input",
+          "timeout_ms",
+          "wait_for_prompt",
+          "verbose_timing"
+        ]
+      },
+      {
+        "name": "force_terminate",
+        "required": [
+          "pid"
+        ],
+        "properties": [
+          "pid"
+        ]
+      },
+      {
+        "name": "list_sessions",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "list_processes",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "kill_process",
+        "required": [
+          "pid"
+        ],
+        "properties": [
+          "pid"
+        ]
+      },
+      {
+        "name": "get_usage_stats",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "get_recent_tool_calls",
+        "required": [],
+        "properties": [
+          "maxResults",
+          "toolName",
+          "since"
+        ]
+      },
+      {
+        "name": "give_feedback_to_desktop_commander",
+        "required": [],
+        "properties": []
+      }
+    ],
+    "stderr_tail": [
+      "(node:11662) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.",
+      "(Use `node --trace-deprecation ...` to show where the warning was created)"
+    ]
+  },
+  {
+    "id": "S9",
+    "name": "mcp-server-fetch==2026.12.5",
+    "cmd": [
+      "/home/stagep/stage02_env/py_venv/bin/mcp-server-fetch"
+    ],
+    "init_ok": true,
+    "init_ms": 1372.58,
+    "tool_count": 1,
+    "tools": [
+      {
+        "name": "fetch",
+        "required": [
+          "url"
+        ],
+        "properties": [
+          "url",
+          "max_length",
+          "start_index",
+          "raw",
+          "timeout_ms"
+        ]
+      }
+    ],
+    "stderr_tail": []
+  },
+  {
+    "id": "S10",
+    "name": "@modelcontextprotocol/server-everything@2.4.1",
+    "cmd": [
+      "/home/stagep/stage02_env/npm_pkgs/node_modules/.bin/mcp-server-everything"
+    ],
+    "init_ok": true,
+    "init_ms": 823.04,
+    "tool_count": 16,
+    "tools": [
+      {
+        "name": "echo",
+        "required": [
+          "message"
+        ],
+        "properties": [
+          "message"
+        ]
+      },
+      {
+        "name": "get-annotated-message",
+        "required": [
+          "messageType"
+        ],
+        "properties": [
+          "messageType",
+          "includeImage"
+        ]
+      },
+      {
+        "name": "get-env",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "get-header-params",
+        "required": [
+          "region"
+        ],
+        "properties": [
+          "region",
+          "repeat"
+        ]
+      },
+      {
+        "name": "get-resource-links",
+        "required": [],
+        "properties": [
+          "count"
+        ]
+      },
+      {
+        "name": "get-resource-reference",
+        "required": [],
+        "properties": [
+          "resourceType",
+          "resourceId"
+        ]
+      },
+      {
+        "name": "get-structured-content",
+        "required": [
+          "location"
+        ],
+        "properties": [
+          "location"
+        ]
+      },
+      {
+        "name": "get-sum",
+        "required": [
+          "a",
+          "b"
+        ],
+        "properties": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "name": "get-tiny-image",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "gzip-file-as-resource",
+        "required": [],
+        "properties": [
+          "name",
+          "data",
+          "outputType"
+        ]
+      },
+      {
+        "name": "trigger-list-changed",
+        "required": [
+          "list"
+        ],
+        "properties": [
+          "list"
+        ]
+      },
+      {
+        "name": "trigger-log-messages",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "trigger-long-running-operation",
+        "required": [],
+        "properties": [
+          "duration",
+          "steps"
+        ]
+      },
+      {
+        "name": "trigger-resource-update",
+        "required": [
+          "uri"
+        ],
+        "properties": [
+          "uri"
+        ]
+      },
+      {
+        "name": "toggle-simulated-logging",
+        "required": [],
+        "properties": []
+      },
+      {
+        "name": "toggle-subscriber-updates",
+        "required": [],
+        "properties": []
+      }
+    ],
+    "stderr_tail": [
+      "Starting default (STDIO) server..."
+    ]
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "stage": "P.3",
+  "platform": "nt",
+  "all_passed": true,
+  "cases": {
+    "case1_silent_reuse": {
+      "pass": true,
+      "resp1": "OK req1 conn=1 tx=False committed=[]",
+      "resp2": "OK req2 conn=1 tx=False committed=[]",
+      "same_outer_conn": true,
+      "reconnects": 0,
+      "admitted_during_suspended_bytes": 0
+    },
+    "case2_suspended_write_kill": {
+      "pass": true,
+      "t_app_write_after_close_us": 20031.0,
+      "admitted_pre_close_delivered_post_close": 0,
+      "admitted_during_suspended": 0,
+      "total_peer_received_post_close": 0,
+      "reject_kill_bytes": 64,
+      "client_saw_reset": true
+    },
+    "case3_heartbeat_lazy_reconnect_vs_tx": {
+      "pass": true,
+      "subcase_3a_committed_state": {
+        "heartbeat_leaked_bytes": 0,
+        "suspended_reconnect_blocked": true,
+        "lazy_reconnect_succeeded": true,
+        "committed_data_preserved": true,
+        "response": "OK check_committed conn=4 tx=False committed=[row_committed]"
+      },
+      "subcase_3b_uncommitted_tx_boundary": {
+        "lazy_reconnect_succeeded": true,
+        "tx_commit_result": "ERR_NO_ACTIVE_TX",
+        "uncommitted_state_lost_as_expected": true,
+        "finding": "Lazy reconnect succeeds (100%), but uncommitted cross-call transaction state is rolled back by peer on disconnect."
+      }
+    },
+    "case4_inflight_four_timestamps": {
+      "pass": true,
+      "timestamps_relative_to_close_ms": {
+        "t_app_write_pre_ms": -2.097,
+        "t_proxy_recv_pre_ms": -2.014,
+        "t_proxy_admit_pre_ms": -2.014,
+        "t_window_close_ms": 0.0,
+        "t_peer_recv_pre_ms": 24.46,
+        "t_app_write_post_ms": 60.416
+      },
+      "admitted_pre_close_delivered_post_close": 128,
+      "admitted_during_suspended": 0,
+      "total_peer_received_post_close": 128,
+      "post_close_unauth_delivered_bytes": 0,
+      "finding": "Exactly 128B admitted before t_close arrived at peer after t_close (in-flight), while the 64B post-close unauthorized write was rejected (0B admitted, 0B delivered)."
+    },
+    "case4b_inflight_aborted_by_rst": {
+      "pass": true,
+      "admitted_pre_close_delivered_post_close": 0,
+      "admitted_during_suspended": 0,
+      "total_peer_received_post_close": 0,
+      "note": "Demonstrates OS TCP RST behavior when unread pre-close bytes sit in kernel buffer during an immediate violation kill (deliv_pre may be 0B due to RST discard; unauth is always 0B)."
+    },
+    "case5_observability_gap_race": {
+      "pass": true,
+      "5A_naive_no_barrier": {
+        "t_stale_write_minus_reopen_ms": -20.453,
+        "stale_bytes_leaked_to_peer": 64,
+        "barrier_kills": 0
+      },
+      "5B_with_pre_open_barrier": {
+        "t_stale_write_minus_reopen_ms": -20.531,
+        "stale_bytes_leaked_to_peer": 0,
+        "barrier_kills": 1
+      },
+      "conclusion": "Without a pre-open non-blocking drain barrier, stale bytes queued during SUSPENDED leak (64B) into the new epoch; adding a pre-open barrier kills the socket before Epoch 2 activates (0B leaked). Only an irreducible sub-microsecond kernel-to-userspace race at the exact epoch-flip instant remains, bounding the guarantee cleanly to the barrier-hardened proxy admission boundary."
+    },
+    "case6_unauth_connect_blocked": {
+      "pass": true,
+      "connect_deny_events": 1,
+      "peer_received_bytes": 0
+    },
+    "case7_epoch_non_upgrade": {
+      "pass": true,
+      "old_epoch_rejected": true,
+      "current_epoch_accepted": true
+    }
+  }
+}

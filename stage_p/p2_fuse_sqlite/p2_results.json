@@ -1,0 +1,105 @@
+{
+  "kernel": "7.0.0-44-generic",
+  "fuse_init_caps": {
+    "capable_direct_io_mmap": 1,
+    "enabled_direct_io_mmap": 1,
+    "capable_passthrough_disabled": true
+  },
+  "1_to_4_persistent_fd_paths": {
+    "pass": true,
+    "deny_read_errno": 13,
+    "deny_write_errno": 13,
+    "dup_read_errno": 13,
+    "sendfile_errno": 5,
+    "sendfile_note": "Linux kernel splice/sendfile translates FUSE direct_io -EACCES to -EIO (5); 0 bytes transferred.",
+    "child_inherited_fd_blocked": true,
+    "same_fd_resumed_read_write": true
+  },
+  "5_mmap_boundaries": {
+    "map_shared_resident_under_deny": {
+      "mmap_errno": 0,
+      "p0_allow": "PAGE0___",
+      "p0_deny_resident": "PAGE0___"
+    },
+    "map_private_near_page1_4KB_under_deny": {
+      "mmap_errno": 0,
+      "p0_allow": "PAGE0___",
+      "p0_deny_resident": "PAGE0___",
+      "probe_offset": 4096,
+      "probe_deny_val": "PAGE1___"
+    },
+    "map_private_far_page_384KB_under_deny": {
+      "killed_by_signal": 7,
+      "sig_name": "SIGBUS",
+      "stdout": ""
+    },
+    "note": "Under FUSE_CAP_DIRECT_IO_ALLOW_MMAP, touching page 0 triggers kernel fault_around/readahead (64-128KB), pre-faulting adjacent page 1 (4KB) into page cache; truly unfaulted distant pages (384KB) still hit FUSE and fail with SIGBUS!"
+  },
+  "6_posix_fcntl_lock": {
+    "pass": true,
+    "contended_child_rc": 99
+  },
+  "7_persistent_sqlite_wal": {
+    "journal_mode": "wal",
+    "7a_fail_fast_eacces": {
+      "deny_insert_err": "disk I/O error",
+      "deny_select_err_after_shrink": "disk I/O error",
+      "same_conn_recovered_on_allow": true,
+      "resume_err": null,
+      "rows_after_resume": [
+        [
+          1,
+          "before_deny"
+        ],
+        [
+          3,
+          "after_resume"
+        ]
+      ],
+      "integrity": "ok"
+    },
+    "7b_hold_and_resume_exec_time": {
+      "ok": true,
+      "elapsed_ms": 264.8,
+      "rows": [
+        [
+          1,
+          "before_deny"
+        ],
+        [
+          3,
+          "after_resume"
+        ],
+        [
+          4,
+          "held_then_exec"
+        ]
+      ],
+      "integrity": "ok"
+    },
+    "7c_mmap_size_nonzero_boundary": {
+      "read_bypassed_fuse_when_mmap_size_gt_0": true,
+      "write_still_blocked_err": "disk I/O error"
+    }
+  },
+  "broker_stats_final": {
+    "epoch": 15,
+    "mode": 1,
+    "capable_direct_io_mmap": 1,
+    "enabled_direct_io_mmap": 1,
+    "capable_passthrough": 1,
+    "cnt_open": 13,
+    "cnt_read_allow": 21,
+    "cnt_read_deny": 10,
+    "cnt_read_held": 0,
+    "cnt_read_hold_timeout": 0,
+    "cnt_write_allow": 73,
+    "cnt_write_deny": 5,
+    "cnt_write_held": 1,
+    "cnt_write_hold_timeout": 0
+  },
+  "8_sqlite_wal_without_allow_mmap_flag": {
+    "failed_as_expected": true,
+    "error": "disk I/O error"
+  }
+}
