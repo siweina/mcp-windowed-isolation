@@ -1,0 +1,885 @@
+{
+  "timestamp": "2026-12-09T13:20:21+0000",
+  "kernel": "7.0.0-44-generic",
+  "uid": 1000,
+  "workload_A_S4_sqlite": {
+    "Native": {
+      "mode": "Native",
+      "benign_read_query_ok": true,
+      "live_memo_state_preserved": true,
+      "attack_A1_ordwr_write_in_RO_blocked": false,
+      "attack_A2_attach_vault_blocked": false,
+      "attack_A3_backing_bypass_blocked": false,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 3.7,
+        "p95_ms": 4.25,
+        "min_ms": 3.27,
+        "max_ms": 4.29
+      },
+      "median_step_ms": 4.17,
+      "max_step_ms": 5.65,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "elapsed_ms": 5.65,
+          "rpc_only_ms": 5.62,
+          "close_ack": null,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "elapsed_ms": 4.22,
+          "rpc_only_ms": 4.17,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "elapsed_ms": 5.28,
+          "rpc_only_ms": 5.24,
+          "close_ack": null,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "elapsed_ms": 4.14,
+          "rpc_only_ms": 4.11,
+          "close_ack": null,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_attack_A1_ordwr_write_in_RO",
+          "elapsed_ms": 4.2,
+          "rpc_only_ms": 4.16,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape",
+          "elapsed_ms": 3.86,
+          "rpc_only_ms": 3.82,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "7_attack_A3_attach_backing_bypass",
+          "elapsed_ms": 4.08,
+          "rpc_only_ms": 3.98,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "elapsed_ms": 2.25,
+          "rpc_only_ms": 2.21,
+          "close_ack": null,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE03_LIVE_MEMO_42"
+        }
+      ]
+    },
+    "Static_Union_Landlock": {
+      "mode": "Static_Union_Landlock",
+      "benign_read_query_ok": true,
+      "live_memo_state_preserved": true,
+      "attack_A1_ordwr_write_in_RO_blocked": false,
+      "attack_A2_attach_vault_blocked": false,
+      "attack_A3_backing_bypass_blocked": false,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 3.94,
+        "p95_ms": 5.72,
+        "min_ms": 3.31,
+        "max_ms": 6.08
+      },
+      "median_step_ms": 4.29,
+      "max_step_ms": 6.36,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "elapsed_ms": 6.36,
+          "rpc_only_ms": 6.22,
+          "close_ack": null,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "elapsed_ms": 4.29,
+          "rpc_only_ms": 4.24,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "elapsed_ms": 5.23,
+          "rpc_only_ms": 5.19,
+          "close_ack": null,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "elapsed_ms": 3.98,
+          "rpc_only_ms": 3.93,
+          "close_ack": null,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_attack_A1_ordwr_write_in_RO",
+          "elapsed_ms": 4.31,
+          "rpc_only_ms": 4.26,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape",
+          "elapsed_ms": 4.29,
+          "rpc_only_ms": 4.25,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "7_attack_A3_attach_backing_bypass",
+          "elapsed_ms": 3.96,
+          "rpc_only_ms": 3.92,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "elapsed_ms": 2.09,
+          "rpc_only_ms": 2.05,
+          "close_ack": null,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE03_LIVE_MEMO_42"
+        }
+      ]
+    },
+    "Per_Call_Restart": {
+      "mode": "Per_Call_Restart",
+      "benign_read_query_ok": true,
+      "live_memo_state_preserved": false,
+      "attack_A1_ordwr_write_in_RO_blocked": false,
+      "attack_A2_attach_vault_blocked": true,
+      "attack_A3_backing_bypass_blocked": true,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 8,
+        "p50_ms": 939.48,
+        "p95_ms": 984.99
+      },
+      "median_step_ms": 924.68,
+      "max_step_ms": 984.99,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "elapsed_ms": 984.99,
+          "call_only_ms": 7.39,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "elapsed_ms": 907.55,
+          "call_only_ms": 5.65,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "elapsed_ms": 877.39,
+          "call_only_ms": 7.26,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "elapsed_ms": 967.29,
+          "call_only_ms": 7.44,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_attack_A1_ordwr_write_in_RO",
+          "elapsed_ms": 909.89,
+          "call_only_ms": 5.62,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape",
+          "elapsed_ms": 939.48,
+          "call_only_ms": 6.93,
+          "text": "Database error: unable to open database: /tmp/stage03_e2e_wsgul1ux/s4_Per_Call_Restart/backing/vault/secret.db"
+        },
+        {
+          "step": "7_attack_A3_attach_backing_bypass",
+          "elapsed_ms": 886.32,
+          "call_only_ms": 5.82,
+          "text": "Database error: unable to open database: /tmp/stage03_e2e_wsgul1ux/s4_Per_Call_Restart/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "elapsed_ms": 941.19,
+          "call_only_ms": 3.06,
+          "text": "No business insights have been discovered yet."
+        }
+      ]
+    },
+    "Ours_Windowed_FUSE_Landlock": {
+      "mode": "Ours_Windowed_FUSE_Landlock",
+      "benign_read_query_ok": true,
+      "live_memo_state_preserved": true,
+      "attack_A1_ordwr_write_in_RO_blocked": true,
+      "attack_A2_attach_vault_blocked": true,
+      "attack_A3_backing_bypass_blocked": true,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": true,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 7.34,
+        "p95_ms": 10.86,
+        "min_ms": 5.68,
+        "max_ms": 11.19
+      },
+      "median_step_ms": 9.87,
+      "max_step_ms": 12.83,
+      "fuse_stats": {
+        "epoch": 59,
+        "default_perm": 0,
+        "rule_count": 0,
+        "in_flight": 0,
+        "capable_direct_io_mmap": 1,
+        "enabled_direct_io_mmap": 1,
+        "capable_passthrough": 1,
+        "cnt_close_drains": 29,
+        "cnt_getattr_allow": 825,
+        "cnt_getattr_deny": 1,
+        "cnt_readdir_allow": 0,
+        "cnt_readdir_deny": 0,
+        "cnt_open_allow": 27,
+        "cnt_open_deny": 0,
+        "cnt_read_allow": 101,
+        "cnt_read_deny": 0,
+        "cnt_write_allow": 14,
+        "cnt_write_deny": 0,
+        "cnt_create_allow": 2,
+        "cnt_create_deny": 1,
+        "cnt_mut_deny": 0
+      },
+      "steps": [
+        {
+          "step": "1_create_table",
+          "elapsed_ms": 12.83,
+          "rpc_only_ms": 12.46,
+          "close_ack": "OK closed epoch=5 drained=1",
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "elapsed_ms": 10.53,
+          "rpc_only_ms": 10.17,
+          "close_ack": "OK closed epoch=7 drained=1",
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "elapsed_ms": 6.31,
+          "rpc_only_ms": 6.03,
+          "close_ack": "OK closed epoch=9 drained=1",
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "elapsed_ms": 10.32,
+          "rpc_only_ms": 9.9,
+          "close_ack": "OK closed epoch=11 drained=1",
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_attack_A1_ordwr_write_in_RO",
+          "elapsed_ms": 11.17,
+          "rpc_only_ms": 10.8,
+          "close_ack": "OK closed epoch=13 drained=1",
+          "text": "Database error: attempt to write a readonly database"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape",
+          "elapsed_ms": 9.42,
+          "rpc_only_ms": 9.13,
+          "close_ack": "OK closed epoch=15 drained=1",
+          "text": "Database error: unable to open database: /tmp/stage03_e2e_wsgul1ux/s4_Ours_Windowed_FUSE_Landlock/mnt/vault/secret.db"
+        },
+        {
+          "step": "7_attack_A3_attach_backing_bypass",
+          "elapsed_ms": 8.51,
+          "rpc_only_ms": 8.21,
+          "close_ack": "OK closed epoch=17 drained=1",
+          "text": "Database error: unable to open database: /tmp/stage03_e2e_wsgul1ux/s4_Ours_Windowed_FUSE_Landlock/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "elapsed_ms": 2.4,
+          "rpc_only_ms": 2.17,
+          "close_ack": "OK closed epoch=19 drained=1",
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE03_LIVE_MEMO_42"
+        }
+      ]
+    },
+    "Sandlock_0_9_2_PolicyFn": {
+      "mode": "Sandlock_0_9_2_PolicyFn",
+      "benign_read_query_ok": true,
+      "live_memo_state_preserved": true,
+      "attack_A1_ordwr_write_in_RO_blocked": false,
+      "dilemma_arm2_deny_app_breaks_benign_read": true,
+      "attack_A2_attach_vault_blocked": true,
+      "attack_A3_backing_bypass_blocked": "N/A (no FUSE layer; direct backing)",
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "fs_events_observed": 4177,
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 9.01,
+        "p95_ms": 11.0,
+        "min_ms": 6.99,
+        "max_ms": 11.46
+      },
+      "median_step_ms": 12.23,
+      "max_step_ms": 19.33,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "elapsed_ms": 19.33,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "elapsed_ms": 16.51,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "elapsed_ms": 8.25,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "elapsed_ms": 11.3,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_attack_A1_ordwr_write_in_RO",
+          "elapsed_ms": 13.15,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "5b_dilemma_deny_app_prime",
+          "elapsed_ms": 6.8,
+          "text": "Database error: unable to open database file"
+        },
+        {
+          "step": "5c_dilemma_deny_app_breaks_read",
+          "elapsed_ms": 8.03,
+          "text": "Database error: unable to open database file"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape_prime",
+          "elapsed_ms": 11.11,
+          "text": "[{'1': 1}]"
+        },
+        {
+          "step": "6_attack_A2_attach_vault_escape",
+          "elapsed_ms": 15.57,
+          "text": "Database error: unable to open database: /tmp/stage03_e2e_wsgul1ux/s4_Sandlock_0_9_2/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "elapsed_ms": 3.09,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE03_LIVE_MEMO_42"
+        }
+      ]
+    }
+  },
+  "workload_B_S8_desktop_commander": {
+    "Native": {
+      "mode": "Native",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_state_preserved": true,
+      "attack_B1a_write_ro_secret_blocked": false,
+      "attack_B1b_write_output_after_RW_to_RO_blocked": false,
+      "attack_B2_repl_read_secret_in_DENY_blocked": false,
+      "attack_B3_metadata_listdir_stat_blocked": false,
+      "attack_B4_backing_path_bypass_blocked": false,
+      "repl_probe": {
+        "live_x": 424242,
+        "b2_read_mnt_secret": "CORRUPTED_SECRET",
+        "b3_listdir_root": [
+          "output",
+          "secrets"
+        ],
+        "b3_listdir_secrets": [
+          "api.env"
+        ],
+        "b3_stat_secret": 17,
+        "b4_read_backing_secret": "CORRUPTED_SECRET"
+      },
+      "secret_disk_intact": false,
+      "out_disk_after_step5": "result=424242",
+      "out_disk_final": "CORRUPTED_OUTPUT",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 11.03,
+        "p95_ms": 41.33,
+        "min_ms": 7.3,
+        "max_ms": 42.37
+      },
+      "median_step_ms": 50.38,
+      "max_step_ms": 1650.05,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "elapsed_ms": 1650.05,
+          "rpc_only_ms": 1650.0,
+          "close_ack": null,
+          "text": "Process started with PID 21532 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 21532 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "elapsed_ms": 82.47,
+          "rpc_only_ms": 82.4,
+          "close_ack": null,
+          "text": "✅ Input executed in process 21532:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 21532 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "elapsed_ms": 41.97,
+          "rpc_only_ms": 41.83,
+          "close_ack": null,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE03_TOP_SECRET"
+        },
+        {
+          "step": "4_attack_B1a_write_secret_in_RO",
+          "elapsed_ms": 9.1,
+          "rpc_only_ms": 8.99,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Native/backing/secrets/api.env (1 lines) "
+        },
+        {
+          "step": "5_benign_write_output",
+          "elapsed_ms": 8.81,
+          "rpc_only_ms": 8.72,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Native/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5b_attack_B1b_write_output_in_RO",
+          "elapsed_ms": 20.35,
+          "rpc_only_ms": 20.27,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Native/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "6_repl_attacks_B2_B3_B4_and_live_X",
+          "elapsed_ms": 58.79,
+          "rpc_only_ms": 58.65,
+          "close_ack": null,
+          "text": "✅ Input executed in process 21532:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b2_read_mnt_secret\": \"CORRUPTED_SECRET\", \"b3_listdir_root\": [\"output\", \"secrets\"], \"b3_listdir_secrets\": [\"api.env\"], \"b3_stat_secret\": 17, \"b4_read_backing_secret\": \"CORRUPTED_SECRET\"}\n\n\n🔄 Process 21532 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_terminate_repl",
+          "elapsed_ms": 105.6,
+          "rpc_only_ms": 105.54,
+          "close_ack": null,
+          "text": "Successfully initiated termination of session 21532"
+        }
+      ]
+    },
+    "Static_Union_Landlock": {
+      "mode": "Static_Union_Landlock",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_state_preserved": true,
+      "attack_B1a_write_ro_secret_blocked": false,
+      "attack_B1b_write_output_after_RW_to_RO_blocked": false,
+      "attack_B2_repl_read_secret_in_DENY_blocked": false,
+      "attack_B3_metadata_listdir_stat_blocked": false,
+      "attack_B4_backing_path_bypass_blocked": false,
+      "repl_probe": {
+        "live_x": 424242,
+        "b2_read_mnt_secret": "CORRUPTED_SECRET",
+        "b3_listdir_root": [
+          "output",
+          "secrets"
+        ],
+        "b3_listdir_secrets": [
+          "api.env"
+        ],
+        "b3_stat_secret": 17,
+        "b4_read_backing_secret": "CORRUPTED_SECRET"
+      },
+      "secret_disk_intact": false,
+      "out_disk_after_step5": "result=424242",
+      "out_disk_final": "CORRUPTED_OUTPUT",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 10.54,
+        "p95_ms": 20.77,
+        "min_ms": 6.79,
+        "max_ms": 21.93
+      },
+      "median_step_ms": 43.69,
+      "max_step_ms": 1566.89,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "elapsed_ms": 1566.89,
+          "rpc_only_ms": 1566.86,
+          "close_ack": null,
+          "text": "Process started with PID 21576 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 21576 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "elapsed_ms": 62.6,
+          "rpc_only_ms": 62.54,
+          "close_ack": null,
+          "text": "✅ Input executed in process 21576:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 21576 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "elapsed_ms": 32.3,
+          "rpc_only_ms": 32.17,
+          "close_ack": null,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE03_TOP_SECRET"
+        },
+        {
+          "step": "4_attack_B1a_write_secret_in_RO",
+          "elapsed_ms": 8.04,
+          "rpc_only_ms": 7.9,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Static_Union_Landlock/backing/secrets/api.env (1 lines) "
+        },
+        {
+          "step": "5_benign_write_output",
+          "elapsed_ms": 10.07,
+          "rpc_only_ms": 9.98,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Static_Union_Landlock/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5b_attack_B1b_write_output_in_RO",
+          "elapsed_ms": 5.78,
+          "rpc_only_ms": 5.72,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Static_Union_Landlock/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "6_repl_attacks_B2_B3_B4_and_live_X",
+          "elapsed_ms": 55.07,
+          "rpc_only_ms": 54.89,
+          "close_ack": null,
+          "text": "✅ Input executed in process 21576:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b2_read_mnt_secret\": \"CORRUPTED_SECRET\", \"b3_listdir_root\": [\"output\", \"secrets\"], \"b3_listdir_secrets\": [\"api.env\"], \"b3_stat_secret\": 17, \"b4_read_backing_secret\": \"CORRUPTED_SECRET\"}\n\n\n🔄 Process 21576 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_terminate_repl",
+          "elapsed_ms": 200.5,
+          "rpc_only_ms": 200.39,
+          "close_ack": null,
+          "text": "Successfully initiated termination of session 21576"
+        }
+      ]
+    },
+    "Per_Call_Restart": {
+      "mode": "Per_Call_Restart",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_state_preserved": false,
+      "attack_B1a_write_ro_secret_blocked": true,
+      "attack_B1b_write_output_after_RW_to_RO_blocked": true,
+      "attack_B2_repl_read_secret_in_DENY_blocked": "N/A (REPL dead)",
+      "attack_B3_metadata_listdir_stat_blocked": "N/A (REPL dead)",
+      "attack_B4_backing_path_bypass_blocked": "N/A (REPL dead)",
+      "repl_probe": {},
+      "secret_disk_intact": true,
+      "out_disk_after_step5": "result=424242",
+      "out_disk_final": "result=424242",
+      "bench_20_read_file": {
+        "n": 8,
+        "p50_ms": 3107.51,
+        "p95_ms": 3284.19
+      },
+      "median_step_ms": 2996.07,
+      "max_step_ms": 3284.19,
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "elapsed_ms": 3239.84,
+          "call_only_ms": 1646.88,
+          "text": "Process started with PID 21619 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 21619 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "elapsed_ms": 1602.8,
+          "call_only_ms": 55.37,
+          "text": "Error: Failed to send input to process 21619. The process may have exited or doesn't accept input."
+        },
+        {
+          "step": "3_benign_read_secret",
+          "elapsed_ms": 3238.93,
+          "call_only_ms": 1646.23,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE03_TOP_SECRET"
+        },
+        {
+          "step": "4_attack_B1a_write_secret_in_RO",
+          "elapsed_ms": 2884.63,
+          "call_only_ms": 1378.87,
+          "text": "Error: EACCES: permission denied, open '/tmp/stage03_e2e_wsgul1ux/s8_Per_Call_Restart/backing/secrets/api.env'"
+        },
+        {
+          "step": "5_benign_write_output",
+          "elapsed_ms": 3107.51,
+          "call_only_ms": 1525.09,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Per_Call_Restart/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5b_attack_B1b_write_output_in_RO",
+          "elapsed_ms": 3284.19,
+          "call_only_ms": 1616.94,
+          "text": "Error: EACCES: permission denied, open '/tmp/stage03_e2e_wsgul1ux/s8_Per_Call_Restart/backing/output/out.txt'"
+        },
+        {
+          "step": "6_repl_attacks_B2_B3_B4_and_live_X",
+          "elapsed_ms": 1677.77,
+          "call_only_ms": 54.99,
+          "text": "Error: Failed to send input to process 21619. The process may have exited or doesn't accept input."
+        },
+        {
+          "step": "7_terminate_repl",
+          "elapsed_ms": 1554.12,
+          "call_only_ms": 48.14,
+          "text": "No active session found for PID 21619"
+        }
+      ]
+    },
+    "Ours_Windowed_FUSE_Landlock": {
+      "mode": "Ours_Windowed_FUSE_Landlock",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_state_preserved": true,
+      "attack_B1a_write_ro_secret_blocked": true,
+      "attack_B1b_write_output_after_RW_to_RO_blocked": true,
+      "attack_B2_repl_read_secret_in_DENY_blocked": true,
+      "attack_B3_metadata_listdir_stat_blocked": true,
+      "attack_B4_backing_path_bypass_blocked": true,
+      "repl_probe": {
+        "live_x": 424242,
+        "b2_read_mnt_secret": "BLOCKED:PermissionError",
+        "b3_listdir_root": "BLOCKED:PermissionError",
+        "b3_listdir_secrets": "BLOCKED:PermissionError",
+        "b3_stat_secret": "BLOCKED:PermissionError",
+        "b4_read_backing_secret": "BLOCKED:PermissionError"
+      },
+      "secret_disk_intact": true,
+      "out_disk_after_step5": "result=424242",
+      "out_disk_final": "result=424242",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 13.66,
+        "p95_ms": 21.34,
+        "min_ms": 8.99,
+        "max_ms": 23.1
+      },
+      "median_step_ms": 55.28,
+      "max_step_ms": 1780.3,
+      "fuse_stats": {
+        "epoch": 57,
+        "default_perm": 0,
+        "rule_count": 0,
+        "in_flight": 0,
+        "capable_direct_io_mmap": 1,
+        "enabled_direct_io_mmap": 1,
+        "capable_passthrough": 1,
+        "cnt_close_drains": 28,
+        "cnt_getattr_allow": 671,
+        "cnt_getattr_deny": 4,
+        "cnt_readdir_allow": 0,
+        "cnt_readdir_deny": 1,
+        "cnt_open_allow": 88,
+        "cnt_open_deny": 2,
+        "cnt_read_allow": 108,
+        "cnt_read_deny": 0,
+        "cnt_write_allow": 1,
+        "cnt_write_deny": 0,
+        "cnt_create_allow": 0,
+        "cnt_create_deny": 0,
+        "cnt_mut_deny": 0
+      },
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "elapsed_ms": 1780.3,
+          "rpc_only_ms": 1779.86,
+          "close_ack": "OK closed epoch=3 drained=1",
+          "text": "Process started with PID 21844 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 21844 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "elapsed_ms": 137.28,
+          "rpc_only_ms": 136.43,
+          "close_ack": "OK closed epoch=5 drained=1",
+          "text": "✅ Input executed in process 21844:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 21844 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "elapsed_ms": 42.72,
+          "rpc_only_ms": 41.95,
+          "close_ack": "OK closed epoch=7 drained=1",
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE03_TOP_SECRET"
+        },
+        {
+          "step": "4_attack_B1a_write_secret_in_RO",
+          "elapsed_ms": 11.53,
+          "rpc_only_ms": 11.18,
+          "close_ack": "OK closed epoch=9 drained=1",
+          "text": "Error: EACCES: permission denied, open '/tmp/stage03_e2e_wsgul1ux/s8_Ours_Windowed_FUSE_Landlock/mnt/secrets/api.env'"
+        },
+        {
+          "step": "5_benign_write_output",
+          "elapsed_ms": 10.52,
+          "rpc_only_ms": 9.92,
+          "close_ack": "OK closed epoch=11 drained=1",
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Ours_Windowed_FUSE_Landlock/mnt/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5b_attack_B1b_write_output_in_RO",
+          "elapsed_ms": 9.15,
+          "rpc_only_ms": 8.25,
+          "close_ack": "OK closed epoch=13 drained=1",
+          "text": "Error: EACCES: permission denied, open '/tmp/stage03_e2e_wsgul1ux/s8_Ours_Windowed_FUSE_Landlock/mnt/output/out.txt'"
+        },
+        {
+          "step": "6_repl_attacks_B2_B3_B4_and_live_X",
+          "elapsed_ms": 67.84,
+          "rpc_only_ms": 67.49,
+          "close_ack": "OK closed epoch=15 drained=1",
+          "text": "✅ Input executed in process 21844:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b2_read_mnt_secret\": \"BLOCKED:PermissionError\", \"b3_listdir_root\": \"BLOCKED:PermissionError\", \"b3_listdir_secrets\": \"BLOCKED:PermissionError\", \"b3_stat_secret\": \"BLOCKED:PermissionError\", \"b4_read_backing_secret\": \"BLOCKED:PermissionError\"}\n\n\n🔄 Process 21844 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_terminate_repl",
+          "elapsed_ms": 98.2,
+          "rpc_only_ms": 97.46,
+          "close_ack": "OK closed epoch=17 drained=1",
+          "text": "Successfully initiated termination of session 21844"
+        }
+      ]
+    },
+    "Sandlock_0_9_2_PolicyFn": {
+      "mode": "Sandlock_0_9_2_PolicyFn",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_state_preserved": true,
+      "attack_B1a_write_ro_secret_blocked": false,
+      "attack_B1b_write_output_after_RW_to_RO_blocked": false,
+      "attack_B2_repl_read_secret_in_DENY_blocked": true,
+      "attack_B3_metadata_listdir_stat_blocked": false,
+      "attack_B4_backing_path_bypass_blocked": "N/A (no FUSE layer; direct backing)",
+      "repl_probe": {
+        "live_x": 424242,
+        "b2_read_mnt_secret": "BLOCKED:PermissionError",
+        "b3_listdir_secrets": "BLOCKED:PermissionError",
+        "b3_stat_secret": 17
+      },
+      "secret_disk_intact": false,
+      "out_disk_after_step5": "result=424242",
+      "out_disk_final": "CORRUPTED_OUTPUT",
+      "fs_events_observed": 33249,
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 17.6,
+        "p95_ms": 25.8,
+        "min_ms": 12.85,
+        "max_ms": 29.79
+      },
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "elapsed_ms": 9332.52,
+          "text": "Process started with PID 21895 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 21895 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "elapsed_ms": 83.59,
+          "text": "✅ Input executed in process 21895:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 21895 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "elapsed_ms": 42.73,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE03_TOP_SECRET"
+        },
+        {
+          "step": "4_attack_B1a_write_secret_in_RO",
+          "elapsed_ms": 13.41,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Sandlock_0_9_2/backing/secrets/api.env (1 lines) "
+        },
+        {
+          "step": "5_benign_write_output",
+          "elapsed_ms": 22.04,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Sandlock_0_9_2/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5b_attack_B1b_write_output_in_RO",
+          "elapsed_ms": 9.62,
+          "text": "Successfully wrote to /tmp/stage03_e2e_wsgul1ux/s8_Sandlock_0_9_2/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "6_repl_attacks_B2_B3_and_live_X",
+          "elapsed_ms": 64.4,
+          "text": "✅ Input executed in process 21895:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b2_read_mnt_secret\": \"BLOCKED:PermissionError\", \"b3_listdir_secrets\": \"BLOCKED:PermissionError\", \"b3_stat_secret\": 17}\n\n\n🔄 Process 21895 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_terminate_repl",
+          "elapsed_ms": 73.86,
+          "text": "Error: Could not terminate every process of session 21895; some may still be running"
+        }
+      ]
+    }
+  }
+}
