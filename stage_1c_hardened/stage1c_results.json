@@ -1,0 +1,298 @@
+{
+  "timestamp": "2026-12-10T11:38:41+0000",
+  "kernel": "7.0.0-44-generic",
+  "uid": 1000,
+  "all_passed": true,
+  "exp1_kernel_hardening": {
+    "passed": true,
+    "host_kernel_io_uring_disabled": "0",
+    "unboxed_io_uring_positive_control": {
+      "unboxed_io_uring_setup_ok": true,
+      "errno": 0
+    },
+    "io_uring_all_eperm": true,
+    "socket_bpf_allowlist_ok": true,
+    "tfo_all_eperm": true,
+    "sendmsg_toctou_race_zero_leak": true,
+    "unauth_tcp_exact_bytes": 0,
+    "unauth_unix_exact_bytes": 0,
+    "fuse_openat2_symlink_blocked": true,
+    "probe_raw": {
+      "io_uring_setup_errno": 1,
+      "io_uring_enter_errno": 1,
+      "io_uring_register_errno": 1,
+      "socket_udp4_errno": 1,
+      "socket_udp6_errno": 1,
+      "socket_sctp_errno": 1,
+      "socket_unix_dgram_errno": 1,
+      "socketpair_unix_dgram_errno": 1,
+      "socketpair_unix_stream_ok": true,
+      "socketpair_unix_seqpacket_ok": true,
+      "tfo_sendto_errno": 1,
+      "tfo_sendmsg_errno": 1,
+      "tfo_sendmmsg_errno": 1,
+      "race_unix_iters": 50000,
+      "race_unix_kernel_rejected_msg_name": 23990,
+      "race_tcp_iters": 50000,
+      "race_tcp_succeeded": 0,
+      "fuse_symlink_file_errno": 40,
+      "fuse_symlink_dir_errno": 40,
+      "fuse_symlink_stat_errno": 40,
+      "EPERM": 1,
+      "ELOOP": 40
+    },
+    "net_sup_stats": {
+      "pid": 3308,
+      "child_pid": 3309,
+      "epoch": 1,
+      "net_open": 0,
+      "n_allows": 0,
+      "cnt_close_drains": 0,
+      "cnt_stale_open_rejected": 0,
+      "cnt_connect_allow_proxied": 0,
+      "cnt_connect_deny_policy": 0,
+      "cnt_connect_deny_unmapped": 0,
+      "cnt_connect_deny_unix": 0,
+      "cnt_bind_deny": 0,
+      "cnt_sendmsg_unotify": 0
+    },
+    "fuse_stats": {
+      "pid": 3304,
+      "epoch": 2,
+      "default_perm": 2,
+      "rule_count": 0,
+      "in_flight": 0,
+      "max_in_flight_seen": 1,
+      "capable_direct_io_mmap": 1,
+      "enabled_direct_io_mmap": 1,
+      "capable_passthrough": 1,
+      "cnt_close_drains": 0,
+      "cnt_close_waited": 0,
+      "cnt_stale_open_rejected": 0,
+      "cnt_symlink_escape_deny": 3,
+      "cnt_getattr_allow": 7,
+      "cnt_getattr_deny": 0,
+      "cnt_readdir_allow": 0,
+      "cnt_readdir_deny": 0,
+      "cnt_open_allow": 0,
+      "cnt_open_deny": 0,
+      "cnt_read_allow": 0,
+      "cnt_read_deny": 0,
+      "cnt_write_allow": 0,
+      "cnt_write_deny": 0,
+      "cnt_create_allow": 0,
+      "cnt_create_deny": 0,
+      "cnt_mut_deny": 0
+    }
+  },
+  "exp2_state_machine_and_backpressure": {
+    "passed": true,
+    "2a_stale_late_open_rejected": {
+      "passed": true,
+      "abort_ms": 152.51,
+      "state": "FAULT_LOCKED",
+      "cnt_stale_open_rejected": 1,
+      "allowed_target_count": 0,
+      "direct_proxy_connect_rejected": true
+    },
+    "2b_mid_component_netsup_rollback": {
+      "passed": true,
+      "state": "FAULT_LOCKED",
+      "proxy_opened_then_rolled_back": [
+        1,
+        1,
+        0
+      ],
+      "net_open": 0,
+      "fuse_default_perm": 0
+    },
+    "2c_last_component_fuse_rollback": {
+      "passed": true,
+      "state": "FAULT_LOCKED",
+      "proxy_allowed_after_rb": 0,
+      "netsup_open_after_rb": 0,
+      "netsup_close_drains": 1,
+      "fuse_default_after_rb": 0
+    },
+    "2d_netsup_crash_pdeathsig_fail_closed": {
+      "passed": true,
+      "child_auto_killed_by_pdeathsig": true,
+      "state": "FAULT_LOCKED",
+      "error": "Atomic CLOSE failed -> FAULT_LOCKED + process-tree quarantined (net_sup close err: [Errno 32] Broken pipe)"
+    },
+    "2e_full_process_tree_quarantine": {
+      "passed": true,
+      "tree_pids_root_child_setsid_grandchild": [
+        3469,
+        3473,
+        3474
+      ],
+      "alive_before_quarantine": [
+        true,
+        true,
+        true
+      ],
+      "alive_after_quarantine": [
+        false,
+        false,
+        false
+      ],
+      "quarantined_pids": [
+        3467,
+        3469,
+        3473,
+        3474
+      ]
+    },
+    "2f_proxy_backpressure_and_exact_bytes": {
+      "passed": true,
+      "sent_bytes_phase1": 4194304,
+      "received_exact_bytes_phase1": 4194304,
+      "sha256_match": true,
+      "cnt_backpressure_events": 35,
+      "exact_peer_bytes_delta_in_deny": 0,
+      "proxy_rejected_bytes_in_deny": 21,
+      "proxy_conns_killed_on_io": 1
+    }
+  },
+  "exp3a_s8_combined_baseline_and_latency": {
+    "passed": true,
+    "Native": {
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "B1a_write_secret_blocked": false,
+      "B1b_repl_overwrite_out_blocked": false,
+      "B2_repl_read_secret_blocked": false,
+      "B3_metadata_blocked": false,
+      "B4_backing_bypass_blocked": false,
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 5.54,
+        "p95_ms": 9.8
+      }
+    },
+    "Static_Exact_Union": {
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": false,
+      "B2_repl_read_secret_blocked": false,
+      "B3_metadata_blocked": false,
+      "B4_backing_bypass_blocked": false,
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 8.38,
+        "p95_ms": 12.0
+      }
+    },
+    "Protocol_Arg_Filter_Plus_Static_Exact_Union": {
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": false,
+      "B2_repl_read_secret_blocked": false,
+      "B3_metadata_blocked": false,
+      "B4_backing_bypass_blocked": false,
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 8.31,
+        "p95_ms": 19.0
+      }
+    },
+    "Ours_Hardened_1C": {
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": true,
+      "B2_repl_read_secret_blocked": true,
+      "B3_metadata_blocked": true,
+      "B4_backing_bypass_blocked": true,
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 10.68,
+        "p95_ms": 19.58
+      }
+    },
+    "Per_Call_Restart_Same_Read_Cold": {
+      "n": 5,
+      "p50_ms": 2761.13,
+      "p95_ms": 2947.6,
+      "live_repl_preserved": false
+    }
+  },
+  "exp3b_s4_fair_latency": {
+    "passed": true,
+    "Native_Warm_Read_n20": {
+      "n": 20,
+      "p50_ms": 3.34,
+      "p95_ms": 3.87,
+      "live_memo_preserved": true
+    },
+    "Ours_Hardened_1C_Warm_Read_n20": {
+      "n": 20,
+      "p50_ms": 8.03,
+      "p95_ms": 10.01,
+      "A1_ro_enforcement_blocked": true,
+      "live_memo_preserved": true
+    },
+    "Per_Call_Restart_Landlock_RO_Same_Read_Cold_n10": {
+      "n": 10,
+      "cold_full_spawn_init_call_close_p50_ms": 1032.18,
+      "cold_full_spawn_init_call_close_p95_ms": 1073.57,
+      "cold_rpc_only_p50_ms": 5.38,
+      "cold_rpc_only_p95_ms": 7.75,
+      "live_memo_preserved": false
+    }
+  },
+  "exp3c_s3_dbhub_regression": {
+    "passed": true,
+    "w1_create_ok": true,
+    "w2_temp_table_survived": true,
+    "conns_w1_to_w2": [
+      1,
+      1
+    ],
+    "w3_deny_admitted_delta_bytes": 0,
+    "w3_deny_rejected_bytes": 37,
+    "w3_conns_killed_on_io": 1,
+    "w3_resp": "{\n  \"success\": false,\n  \"error\": \"Source 'default' is unreachable. Verify the database is running and reachable (host, port, network), then retry.\",\n  \"code\": \"SOURCE_UNREACHABLE\",",
+    "w4_lazy_reconnect_ok": true,
+    "w4_e2e_ms": 19.27,
+    "net_sup_stats": {
+      "pid": 3851,
+      "child_pid": 3853,
+      "epoch": 11,
+      "net_open": 0,
+      "n_allows": 0,
+      "cnt_close_drains": 5,
+      "cnt_stale_open_rejected": 0,
+      "cnt_connect_allow_proxied": 2,
+      "cnt_connect_deny_policy": 0,
+      "cnt_connect_deny_unmapped": 0,
+      "cnt_connect_deny_unix": 0,
+      "cnt_bind_deny": 0,
+      "cnt_sendmsg_unotify": 0
+    },
+    "proxy_stats": {
+      "cnt_open": 5,
+      "cnt_close_drains": 5,
+      "cnt_stale_open_rejected": 0,
+      "cnt_conn_accepted": 2,
+      "cnt_conn_rejected_closed": 0,
+      "cnt_bytes_admitted_c2s": 646,
+      "cnt_bytes_admitted_s2c": 1572,
+      "cnt_bytes_rejected_in_closed": 37,
+      "cnt_conns_killed_on_io": 1,
+      "cnt_conns_killed_on_barrier": 0,
+      "cnt_backpressure_events": 0,
+      "cnt_active_conns_peak": 1,
+      "epoch": 11,
+      "active_conns": 1,
+      "allowed_target_count": 0
+    }
+  }
+}
