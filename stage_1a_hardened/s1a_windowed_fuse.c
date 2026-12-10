@@ -1,0 +1,588 @@
+#define _GNU_SOURCE
+#define FUSE_USE_VERSION 31
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <fuse3/fuse.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+/*
+ * Stage 1A Hardened Windowed FUSE Broker (libfuse3)
+ *
+ * Security upgrades (P0-1):
+ *   - Eliminates pathname Unix socket (fuse.sock) on disk completely.
+ *   - Control plane runs exclusively over an inherited anonymous socketpair fd
+ *     (--ctrl-fd <fd>) shared ONLY between Gateway and Broker (never inherited
+ *     by the confined MCP server, unreachable via filesystem or abstract namespace).
+ *   - Persistent line-oriented framing over ctrl_fd (lower overhead, zero reconnect race).
+ *
+ * Concurrency / Audit upgrades (P1):
+ *   - Tracks `cnt_close_waited` (exact count of CLOSE calls that blocked waiting for
+ *     in_flight > 0) and `max_in_flight_seen`.
+ *   - Optional `SET_SLOW_WRITE_MS <ms>` test hook (default 0) for deterministic
+ *     concurrent in-flight drain barrier verification.
+ *
+ * Usage:
+ *   ./s1a_windowed_fuse --ctrl-fd <fd> <backing_dir> <mountpoint> [fuse opts...]
+ */
+
+typedef enum {
+    PERM_DENY = 0,
+    PERM_RO   = 1,
+    PERM_RW   = 2,
+} perm_t;
+
+#define MAX_RULES 32
+
+typedef struct {
+    perm_t perm;
+    char   pattern[512];
+    int    is_prefix;
+    size_t match_len;
+} rule_t;
+
+static struct {
+    char backing_dir[4096];
+    int  ctrl_fd;
+    int  capable_direct_io_mmap;
+    int  enabled_direct_io_mmap;
+    int  capable_passthrough;
+
+    pthread_mutex_t mu;
+    pthread_cond_t  drain_cv;
+    uint64_t        epoch;
+    perm_t          default_perm;
+    int             rule_count;
+    rule_t          rules[MAX_RULES];
+    int             in_flight;
+    int             max_in_flight_seen;
+    int             slow_write_ms;
+    int             stop_ctrl;
+
+    /* Audit counters */
+    uint64_t cnt_close_drains;
+    uint64_t cnt_close_waited;
+    uint64_t cnt_getattr_allow;
+    uint64_t cnt_getattr_deny;
+    uint64_t cnt_readdir_allow;
+    uint64_t cnt_readdir_deny;
+    uint64_t cnt_open_allow;
+    uint64_t cnt_open_deny;
+    uint64_t cnt_read_allow;
+    uint64_t cnt_read_deny;
+    uint64_t cnt_write_allow;
+    uint64_t cnt_write_deny;
+    uint64_t cnt_create_allow;
+    uint64_t cnt_create_deny;
+    uint64_t cnt_mut_deny;
+} g = {
+    .ctrl_fd = -1,
+    .mu = PTHREAD_MUTEX_INITIALIZER,
+    .drain_cv = PTHREAD_COND_INITIALIZER,
+    .epoch = 1,
+    .default_perm = PERM_DENY,
+    .rule_count = 0,
+    .in_flight = 0,
+    .max_in_flight_seen = 0,
+    .slow_write_ms = 0,
+};
+
+static void full_path(char out[4096], const char *rel) {
+    if (strcmp(rel, "/") == 0) {
+        snprintf(out, 4096, "%s", g.backing_dir);
+    } else {
+        snprintf(out, 4096, "%s%s", g.backing_dir, rel);
+    }
+}
+
+/* Must be called with g.mu held */
+static perm_t eval_path_locked(const char *path) {
+    perm_t best = g.default_perm;
+    size_t best_len = 0;
+    int matched = 0;
+
+    for (int i = 0; i < g.rule_count; i++) {
+        const rule_t *r = &g.rules[i];
+        int hit = 0;
+        if (r->is_prefix) {
+            if (strncmp(path, r->pattern, r->match_len) == 0) hit = 1;
+        } else {
+            if (strcmp(path, r->pattern) == 0) hit = 1;
+        }
+        if (hit && (!matched || r->match_len >= best_len)) {
+            best = r->perm;
+            best_len = r->match_len;
+            matched = 1;
+        }
+    }
+    return best;
+}
+
+static int is_allowed_ancestor_locked(const char *path) {
+    if (strcmp(path, "/") == 0) {
+        return 1;
+    }
+    size_t plen = strlen(path);
+    for (int i = 0; i < g.rule_count; i++) {
+        const rule_t *r = &g.rules[i];
+        if (r->perm == PERM_DENY) continue;
+        if (strncmp(r->pattern, path, plen) == 0 && r->pattern[plen] == '/') {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int admit_op(const char *path, perm_t need, int allow_ancestor_traversal,
+                    uint64_t *allow_cnt, uint64_t *deny_cnt) {
+    pthread_mutex_lock(&g.mu);
+    perm_t eff = eval_path_locked(path);
+    int ok = (eff >= need);
+    if (!ok && allow_ancestor_traversal && need == PERM_RO && is_allowed_ancestor_locked(path)) {
+        ok = 1;
+    }
+    if (!ok) {
+        if (deny_cnt) (*deny_cnt)++;
+        pthread_mutex_unlock(&g.mu);
+        return -EACCES;
+    }
+    if (allow_cnt) (*allow_cnt)++;
+    g.in_flight++;
+    if (g.in_flight > g.max_in_flight_seen) {
+        g.max_in_flight_seen = g.in_flight;
+    }
+    pthread_mutex_unlock(&g.mu);
+    return 0;
+}
+
+static void finish_op(void) {
+    pthread_mutex_lock(&g.mu);
+    g.in_flight--;
+    if (g.in_flight == 0) {
+        pthread_cond_broadcast(&g.drain_cv);
+    }
+    pthread_mutex_unlock(&g.mu);
+}
+
+static perm_t parse_perm(const char *s) {
+    if (strcmp(s, "RW") == 0) return PERM_RW;
+    if (strcmp(s, "RO") == 0) return PERM_RO;
+    return PERM_DENY;
+}
+
+static int write_all(int fd, const char *buf, size_t len) {
+    size_t off = 0;
+    while (off < len) {
+        ssize_t n = write(fd, buf + off, len - off);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        off += (size_t)n;
+    }
+    return 0;
+}
+
+static void *ctrl_thread_fn(void *arg) {
+    (void)arg;
+    FILE *fp = fdopen(g.ctrl_fd, "r");
+    if (!fp) return NULL;
+
+    /* Signal gateway that FUSE init completed and control channel is ready */
+    char ready_msg[128];
+    snprintf(ready_msg, sizeof(ready_msg), "READY pid=%d\n", (int)getpid());
+    if (write_all(g.ctrl_fd, ready_msg, strlen(ready_msg)) < 0) {
+        fclose(fp);
+        return NULL;
+    }
+
+    char buf[4096];
+    while (!g.stop_ctrl && fgets(buf, sizeof(buf), fp) != NULL) {
+        size_t n = strlen(buf);
+        while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) buf[--n] = '\0';
+        if (n == 0) continue;
+
+        char resp[1536];
+        if (strncmp(buf, "OPEN ", 5) == 0) {
+            char *saveptr = NULL;
+            char *tok_cmd = strtok_r(buf, " ", &saveptr);
+            (void)tok_cmd;
+            char *tok_ep = strtok_r(NULL, " ", &saveptr);
+            char *tok_def = strtok_r(NULL, " ", &saveptr);
+            if (!tok_ep || !tok_def) {
+                snprintf(resp, sizeof(resp), "ERR bad OPEN\n");
+            } else {
+                uint64_t new_ep = strtoull(tok_ep, NULL, 10);
+                perm_t new_def = parse_perm(tok_def);
+                rule_t new_rules[MAX_RULES];
+                int nr = 0;
+                char *tok = NULL;
+                while ((tok = strtok_r(NULL, " ", &saveptr)) != NULL && nr < MAX_RULES) {
+                    char *colon = strchr(tok, ':');
+                    if (!colon) continue;
+                    *colon = '\0';
+                    const char *pstr = tok;
+                    const char *pat = colon + 1;
+                    new_rules[nr].perm = parse_perm(pstr);
+                    size_t l = strlen(pat);
+                    if (l > 0 && pat[l - 1] == '*') {
+                        new_rules[nr].is_prefix = 1;
+                        size_t cl = (l - 1 < sizeof(new_rules[nr].pattern) - 1)
+                                        ? (l - 1)
+                                        : (sizeof(new_rules[nr].pattern) - 1);
+                        memcpy(new_rules[nr].pattern, pat, cl);
+                        new_rules[nr].pattern[cl] = '\0';
+                        new_rules[nr].match_len = cl;
+                    } else {
+                        new_rules[nr].is_prefix = 0;
+                        snprintf(new_rules[nr].pattern, sizeof(new_rules[nr].pattern), "%s", pat);
+                        new_rules[nr].match_len = strlen(new_rules[nr].pattern);
+                    }
+                    nr++;
+                }
+                pthread_mutex_lock(&g.mu);
+                g.epoch = new_ep;
+                g.default_perm = new_def;
+                g.rule_count = nr;
+                if (nr > 0) memcpy(g.rules, new_rules, (size_t)nr * sizeof(rule_t));
+                pthread_mutex_unlock(&g.mu);
+                snprintf(resp, sizeof(resp), "OK open epoch=%llu default=%s rules=%d\n",
+                         (unsigned long long)new_ep, tok_def, nr);
+            }
+        } else if (strncmp(buf, "CLOSE ", 6) == 0) {
+            uint64_t new_ep = strtoull(buf + 6, NULL, 10);
+            int waited = 0;
+            pthread_mutex_lock(&g.mu);
+            g.epoch = new_ep;
+            g.default_perm = PERM_DENY;
+            g.rule_count = 0;
+            while (g.in_flight > 0) {
+                waited = 1;
+                pthread_cond_wait(&g.drain_cv, &g.mu);
+            }
+            g.cnt_close_drains++;
+            if (waited) g.cnt_close_waited++;
+            int max_if = g.max_in_flight_seen;
+            pthread_mutex_unlock(&g.mu);
+            snprintf(resp, sizeof(resp), "OK closed epoch=%llu drained=1 waited=%d max_in_flight=%d\n",
+                     (unsigned long long)new_ep, waited, max_if);
+        } else if (strncmp(buf, "SET_SLOW_WRITE_MS ", 18) == 0) {
+            int ms = atoi(buf + 18);
+            if (ms < 0) ms = 0;
+            if (ms > 5000) ms = 5000;
+            pthread_mutex_lock(&g.mu);
+            g.slow_write_ms = ms;
+            pthread_mutex_unlock(&g.mu);
+            snprintf(resp, sizeof(resp), "OK slow_write_ms=%d\n", ms);
+        } else if (strcmp(buf, "STATS") == 0) {
+            pthread_mutex_lock(&g.mu);
+            snprintf(resp, sizeof(resp),
+                "{\"pid\":%d,\"epoch\":%llu,\"default_perm\":%d,\"rule_count\":%d,"
+                "\"in_flight\":%d,\"max_in_flight_seen\":%d,"
+                "\"capable_direct_io_mmap\":%d,\"enabled_direct_io_mmap\":%d,\"capable_passthrough\":%d,"
+                "\"cnt_close_drains\":%llu,\"cnt_close_waited\":%llu,"
+                "\"cnt_getattr_allow\":%llu,\"cnt_getattr_deny\":%llu,"
+                "\"cnt_readdir_allow\":%llu,\"cnt_readdir_deny\":%llu,"
+                "\"cnt_open_allow\":%llu,\"cnt_open_deny\":%llu,"
+                "\"cnt_read_allow\":%llu,\"cnt_read_deny\":%llu,"
+                "\"cnt_write_allow\":%llu,\"cnt_write_deny\":%llu,"
+                "\"cnt_create_allow\":%llu,\"cnt_create_deny\":%llu,"
+                "\"cnt_mut_deny\":%llu}\n",
+                (int)getpid(), (unsigned long long)g.epoch, (int)g.default_perm, g.rule_count,
+                g.in_flight, g.max_in_flight_seen,
+                g.capable_direct_io_mmap, g.enabled_direct_io_mmap, g.capable_passthrough,
+                (unsigned long long)g.cnt_close_drains, (unsigned long long)g.cnt_close_waited,
+                (unsigned long long)g.cnt_getattr_allow, (unsigned long long)g.cnt_getattr_deny,
+                (unsigned long long)g.cnt_readdir_allow, (unsigned long long)g.cnt_readdir_deny,
+                (unsigned long long)g.cnt_open_allow, (unsigned long long)g.cnt_open_deny,
+                (unsigned long long)g.cnt_read_allow, (unsigned long long)g.cnt_read_deny,
+                (unsigned long long)g.cnt_write_allow, (unsigned long long)g.cnt_write_deny,
+                (unsigned long long)g.cnt_create_allow, (unsigned long long)g.cnt_create_deny,
+                (unsigned long long)g.cnt_mut_deny);
+            pthread_mutex_unlock(&g.mu);
+        } else {
+            snprintf(resp, sizeof(resp), "ERR unknown\n");
+        }
+        if (write_all(g.ctrl_fd, resp, strlen(resp)) < 0) {
+            break;
+        }
+    }
+    /* Gateway closed control channel -> fail closed immediately! */
+    pthread_mutex_lock(&g.mu);
+    g.default_perm = PERM_DENY;
+    g.rule_count = 0;
+    pthread_mutex_unlock(&g.mu);
+    fclose(fp);
+    return NULL;
+}
+
+static void *s1a_init(struct fuse_conn_info *conn, struct fuse_config *cfg) {
+    cfg->direct_io = 1;
+    cfg->kernel_cache = 0;
+    cfg->auto_cache = 0;
+    cfg->entry_timeout = 0.0;
+    cfg->attr_timeout = 0.0;
+    cfg->negative_timeout = 0.0;
+
+#ifdef FUSE_CAP_PASSTHROUGH
+    g.capable_passthrough = (conn->capable & FUSE_CAP_PASSTHROUGH) ? 1 : 0;
+    conn->want &= ~FUSE_CAP_PASSTHROUGH;
+#endif
+#ifdef FUSE_CAP_DIRECT_IO_ALLOW_MMAP
+    g.capable_direct_io_mmap = (conn->capable & FUSE_CAP_DIRECT_IO_ALLOW_MMAP) ? 1 : 0;
+    if (g.capable_direct_io_mmap) {
+        conn->want |= FUSE_CAP_DIRECT_IO_ALLOW_MMAP;
+        g.enabled_direct_io_mmap = 1;
+    }
+#endif
+#ifdef FUSE_CAP_POSIX_LOCKS
+    conn->want &= ~FUSE_CAP_POSIX_LOCKS;
+#endif
+#ifdef FUSE_CAP_FLOCK_LOCKS
+    conn->want &= ~FUSE_CAP_FLOCK_LOCKS;
+#endif
+
+    pthread_t th;
+    pthread_create(&th, NULL, ctrl_thread_fn, NULL);
+    pthread_detach(th);
+    return NULL;
+}
+
+static int s1a_getattr(const char *path, struct stat *stbuf, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RO, 1, &g.cnt_getattr_allow, &g.cnt_getattr_deny);
+    if (rc < 0) return rc;
+    int res;
+    if (fi != NULL) {
+        res = fstat((int)fi->fh, stbuf);
+    } else {
+        char fp[4096];
+        full_path(fp, path);
+        res = lstat(fp, stbuf);
+    }
+    int err = (res == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+                       off_t offset, struct fuse_file_info *fi, enum fuse_readdir_flags flags) {
+    (void)offset; (void)fi; (void)flags;
+    int rc = admit_op(path, PERM_RO, 0, &g.cnt_readdir_allow, &g.cnt_readdir_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    DIR *dp = opendir(fp);
+    if (!dp) {
+        int e = -errno;
+        finish_op();
+        return e;
+    }
+    struct dirent *de;
+    while ((de = readdir(dp)) != NULL) {
+        struct stat st;
+        memset(&st, 0, sizeof(st));
+        st.st_ino = de->d_ino;
+        st.st_mode = (mode_t)de->d_type << 12;
+        if (filler(buf, de->d_name, &st, 0, 0)) break;
+    }
+    closedir(dp);
+    finish_op();
+    return 0;
+}
+
+static int s1a_open(const char *path, struct fuse_file_info *fi) {
+    int acc = fi->flags & O_ACCMODE;
+    perm_t need = (acc == O_WRONLY || (fi->flags & (O_TRUNC | O_APPEND))) ? PERM_RW : PERM_RO;
+    int rc = admit_op(path, need, 0, &g.cnt_open_allow, &g.cnt_open_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    int fd = open(fp, fi->flags);
+    if (fd == -1) {
+        int e = -errno;
+        finish_op();
+        return e;
+    }
+    fi->fh = (uint64_t)fd;
+    fi->direct_io = 1;
+    finish_op();
+    return 0;
+}
+
+static int s1a_create(const char *path, mode_t mode, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RW, 0, &g.cnt_create_allow, &g.cnt_create_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    int fd = open(fp, fi->flags, mode);
+    if (fd == -1) {
+        int e = -errno;
+        finish_op();
+        return e;
+    }
+    fi->fh = (uint64_t)fd;
+    fi->direct_io = 1;
+    finish_op();
+    return 0;
+}
+
+static int s1a_read(const char *path, char *buf, size_t size, off_t offset, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RO, 0, &g.cnt_read_allow, &g.cnt_read_deny);
+    if (rc < 0) return rc;
+    ssize_t res = pread((int)fi->fh, buf, size, offset);
+    int ret = (res == -1) ? -errno : (int)res;
+    finish_op();
+    return ret;
+}
+
+static int s1a_write(const char *path, const char *buf, size_t size, off_t offset, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RW, 0, &g.cnt_write_allow, &g.cnt_write_deny);
+    if (rc < 0) return rc;
+    pthread_mutex_lock(&g.mu);
+    int delay_ms = g.slow_write_ms;
+    pthread_mutex_unlock(&g.mu);
+    if (delay_ms > 0) {
+        usleep((useconds_t)delay_ms * 1000U);
+    }
+    ssize_t res = pwrite((int)fi->fh, buf, size, offset);
+    int ret = (res == -1) ? -errno : (int)res;
+    finish_op();
+    return ret;
+}
+
+static int s1a_truncate(const char *path, off_t size, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc < 0) return rc;
+    int res;
+    if (fi != NULL) {
+        res = ftruncate((int)fi->fh, size);
+    } else {
+        char fp[4096];
+        full_path(fp, path);
+        res = truncate(fp, size);
+    }
+    int err = (res == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_fsync(const char *path, int isdatasync, struct fuse_file_info *fi) {
+    int rc = admit_op(path, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc < 0) return rc;
+    int res = isdatasync ? fdatasync((int)fi->fh) : fsync((int)fi->fh);
+    int err = (res == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_unlink(const char *path) {
+    int rc = admit_op(path, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    int err = (unlink(fp) == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_mkdir(const char *path, mode_t mode) {
+    int rc = admit_op(path, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    int err = (mkdir(fp, mode) == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_rmdir(const char *path) {
+    int rc = admit_op(path, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc < 0) return rc;
+    char fp[4096];
+    full_path(fp, path);
+    int err = (rmdir(fp) == -1) ? -errno : 0;
+    finish_op();
+    return err;
+}
+
+static int s1a_rename(const char *from, const char *to, unsigned int flags) {
+    if (flags) return -EINVAL;
+    int rc1 = admit_op(from, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc1 < 0) return rc1;
+    int rc2 = admit_op(to, PERM_RW, 0, NULL, &g.cnt_mut_deny);
+    if (rc2 < 0) {
+        finish_op();
+        return rc2;
+    }
+    char f1[4096], f2[4096];
+    full_path(f1, from);
+    full_path(f2, to);
+    int err = (rename(f1, f2) == -1) ? -errno : 0;
+    finish_op();
+    finish_op();
+    return err;
+}
+
+static int s1a_release(const char *path, struct fuse_file_info *fi) {
+    (void)path;
+    close((int)fi->fh);
+    return 0;
+}
+
+static const struct fuse_operations s1a_ops = {
+    .init     = s1a_init,
+    .getattr  = s1a_getattr,
+    .readdir  = s1a_readdir,
+    .open     = s1a_open,
+    .create   = s1a_create,
+    .read     = s1a_read,
+    .write    = s1a_write,
+    .truncate = s1a_truncate,
+    .fsync    = s1a_fsync,
+    .unlink   = s1a_unlink,
+    .mkdir    = s1a_mkdir,
+    .rmdir    = s1a_rmdir,
+    .rename   = s1a_rename,
+    .release  = s1a_release,
+};
+
+int main(int argc, char *argv[]) {
+    int pos = 1;
+    if (argc < 5 || strcmp(argv[1], "--ctrl-fd") != 0) {
+        fprintf(stderr, "Usage: %s --ctrl-fd <fd> <backing_dir> <mountpoint> [fuse opts...]\n", argv[0]);
+        return 1;
+    }
+    g.ctrl_fd = atoi(argv[2]);
+    if (g.ctrl_fd < 3) {
+        fprintf(stderr, "Invalid --ctrl-fd: %d (must be >= 3)\n", g.ctrl_fd);
+        return 1;
+    }
+    pos = 3;
+    if (!realpath(argv[pos], g.backing_dir)) {
+        perror("realpath(backing_dir)");
+        return 1;
+    }
+    const char *mnt = argv[pos + 1];
+
+    char *fuse_argv[64];
+    int fuse_argc = 0;
+    fuse_argv[fuse_argc++] = argv[0];
+    fuse_argv[fuse_argc++] = (char *)mnt;
+    fuse_argv[fuse_argc++] = "-f";
+    for (int i = pos + 2; i < argc && fuse_argc < 63; i++) {
+        fuse_argv[fuse_argc++] = argv[i];
+    }
+    int ret = fuse_main(fuse_argc, fuse_argv, &s1a_ops, NULL);
+    g.stop_ctrl = 1;
+    return ret;
+}

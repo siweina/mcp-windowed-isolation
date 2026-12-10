@@ -27,4 +27,6 @@ stage_p/p1_unotify_dns/p1_unotify_connect
 stage_p/p2_fuse_suspend/p2_fuse_broker
 stage_0_3_e2e/s03_windowed_fuse
 stage_0_3_e2e/s03_landlock_exec
+stage_1a_hardened/s1a_windowed_fuse
+stage_1a_hardened/s1a_landlock_exec
 

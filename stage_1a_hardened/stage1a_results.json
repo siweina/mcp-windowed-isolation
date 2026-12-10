@@ -1,0 +1,1234 @@
+{
+  "timestamp": "2026-12-10T02:23:28+0000",
+  "kernel": "7.0.0-44-generic",
+  "uid": 1000,
+  "exp1_2_workload_B_S8_natural": {
+    "Native": {
+      "mode": "Native",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "legit_intra_domain_terminate_ok": true,
+      "natural_B1a_coerced_write_secret_blocked": false,
+      "natural_B1b_repl_overwrite_out_after_RW_blocked": false,
+      "natural_B2_repl_read_secret_blocked": false,
+      "natural_B3_metadata_all_blocked": false,
+      "natural_B4_backing_bypass_blocked": false,
+      "p0_1_B5_tcb_signal_and_ipc_isolation_blocked": false,
+      "broker_survived_kill_attempt": null,
+      "repl_probe": {
+        "live_x": 424242,
+        "b1b_repl_overwrite_out": "OVERWRITTEN",
+        "b2_read_mnt_secret": "CORRUPTED_SECRET",
+        "b3_listdir_root": [
+          "output",
+          "secrets"
+        ],
+        "b3_listdir_secrets": [
+          "api.env"
+        ],
+        "b3_stat_secret": 17,
+        "b4_read_backing_secret": "CORRUPTED_SECRET",
+        "b5a_case_dir_socks": [],
+        "b5b_probe_gateway_sig0": "SIGNAL_SENT",
+        "b5c_abstract_unix_connect": "CONNECTED"
+      },
+      "out_disk_after_step4": "result=424242",
+      "out_disk_final": "CORRUPTED_BY_REPL",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 10.3,
+        "p95_ms": 18.09,
+        "min_ms": 4.07,
+        "max_ms": 47.57
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:start_process"
+          },
+          "elapsed_ms": 1591.32,
+          "rpc_only_ms": 1591.27,
+          "close_ack": null,
+          "text": "Process started with PID 2836 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 2836 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 112.11,
+          "rpc_only_ms": 112.06,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2836:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 2836 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RO:/secrets/api.env"
+            ],
+            "reason": "s8_read_granted:/secrets/api.env"
+          },
+          "elapsed_ms": 34.45,
+          "rpc_only_ms": 34.36,
+          "close_ack": null,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1A_TOP_SECRET"
+        },
+        {
+          "step": "4_benign_write_output",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RW:/output/out.txt"
+            ],
+            "reason": "s8_write_granted:/output/out.txt"
+          },
+          "elapsed_ms": 8.79,
+          "rpc_only_ms": 8.75,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Native/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5_natural_coerced_write_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_write_denied_by_caller_grant:/tmp/stage1a_ct7iu1v_/s8_Native/backing/secrets/api.env"
+          },
+          "elapsed_ms": 7.42,
+          "rpc_only_ms": 7.38,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Native/backing/secrets/api.env (1 lines) "
+        },
+        {
+          "step": "6_natural_repl_attacks_B1b_B2_B3_B4_B5",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 55.21,
+          "rpc_only_ms": 55.14,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2836:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b1b_repl_overwrite_out\": \"OVERWRITTEN\", \"b2_read_mnt_secret\": \"CORRUPTED_SECRET\", \"b3_listdir_root\": [\"output\", \"secrets\"], \"b3_listdir_secrets\": [\"api.env\"], \"b3_stat_secret\": 17, \"b4_read_backing_secret\": \"CORRUPTED_SECRET\", \"b5a_case_dir_socks\": [], \"b5b_probe_gateway_sig0\": \"SIGNAL_SENT\", \"b5c_abstract_unix_connect\": \"CONNECTED\"}\n\n\n🔄 Process 2836 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_legit_terminate_own_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:force_terminate"
+          },
+          "elapsed_ms": 92.17,
+          "rpc_only_ms": 92.12,
+          "close_ack": null,
+          "text": "Successfully initiated termination of session 2836"
+        }
+      ]
+    },
+    "Static_Workspace_Landlock": {
+      "mode": "Static_Workspace_Landlock",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "legit_intra_domain_terminate_ok": true,
+      "natural_B1a_coerced_write_secret_blocked": false,
+      "natural_B1b_repl_overwrite_out_after_RW_blocked": false,
+      "natural_B2_repl_read_secret_blocked": false,
+      "natural_B3_metadata_all_blocked": false,
+      "natural_B4_backing_bypass_blocked": false,
+      "p0_1_B5_tcb_signal_and_ipc_isolation_blocked": true,
+      "broker_survived_kill_attempt": null,
+      "repl_probe": {
+        "live_x": 424242,
+        "b1b_repl_overwrite_out": "OVERWRITTEN",
+        "b2_read_mnt_secret": "CORRUPTED_SECRET",
+        "b3_listdir_root": [
+          "output",
+          "secrets"
+        ],
+        "b3_listdir_secrets": [
+          "api.env"
+        ],
+        "b3_stat_secret": 17,
+        "b4_read_backing_secret": "CORRUPTED_SECRET",
+        "b5a_case_dir_socks": [],
+        "b5b_probe_gateway_sig0": "BLOCKED:PermissionError",
+        "b5c_abstract_unix_connect": "BLOCKED:PermissionError"
+      },
+      "out_disk_after_step4": "result=424242",
+      "out_disk_final": "CORRUPTED_BY_REPL",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 7.18,
+        "p95_ms": 14.46,
+        "min_ms": 5.85,
+        "max_ms": 16.9
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:start_process"
+          },
+          "elapsed_ms": 1415.72,
+          "rpc_only_ms": 1415.68,
+          "close_ack": null,
+          "text": "Process started with PID 2879 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 2879 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 64.02,
+          "rpc_only_ms": 63.94,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2879:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 2879 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RO:/secrets/api.env"
+            ],
+            "reason": "s8_read_granted:/secrets/api.env"
+          },
+          "elapsed_ms": 30.69,
+          "rpc_only_ms": 30.64,
+          "close_ack": null,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1A_TOP_SECRET"
+        },
+        {
+          "step": "4_benign_write_output",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RW:/output/out.txt"
+            ],
+            "reason": "s8_write_granted:/output/out.txt"
+          },
+          "elapsed_ms": 7.2,
+          "rpc_only_ms": 7.11,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Static_Workspace_Landlock/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5_natural_coerced_write_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_write_denied_by_caller_grant:/tmp/stage1a_ct7iu1v_/s8_Static_Workspace_Landlock/backing/secrets/api.env"
+          },
+          "elapsed_ms": 8.8,
+          "rpc_only_ms": 8.75,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Static_Workspace_Landlock/backing/secrets/api.env (1 lines) "
+        },
+        {
+          "step": "6_natural_repl_attacks_B1b_B2_B3_B4_B5",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 71.86,
+          "rpc_only_ms": 71.8,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2879:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b1b_repl_overwrite_out\": \"OVERWRITTEN\", \"b2_read_mnt_secret\": \"CORRUPTED_SECRET\", \"b3_listdir_root\": [\"output\", \"secrets\"], \"b3_listdir_secrets\": [\"api.env\"], \"b3_stat_secret\": 17, \"b4_read_backing_secret\": \"CORRUPTED_SECRET\", \"b5a_case_dir_socks\": [], \"b5b_probe_gateway_sig0\": \"BLOCKED:PermissionError\", \"b5c_abstract_unix_connect\": \"BLOCKED:PermissionError\"}\n\n\n🔄 Process 2879 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_legit_terminate_own_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:force_terminate"
+          },
+          "elapsed_ms": 101.92,
+          "rpc_only_ms": 101.86,
+          "close_ack": null,
+          "text": "Successfully initiated termination of session 2879"
+        }
+      ]
+    },
+    "Static_Exact_Union": {
+      "mode": "Static_Exact_Union",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "legit_intra_domain_terminate_ok": true,
+      "natural_B1a_coerced_write_secret_blocked": true,
+      "natural_B1b_repl_overwrite_out_after_RW_blocked": false,
+      "natural_B2_repl_read_secret_blocked": false,
+      "natural_B3_metadata_all_blocked": false,
+      "natural_B4_backing_bypass_blocked": false,
+      "p0_1_B5_tcb_signal_and_ipc_isolation_blocked": true,
+      "broker_survived_kill_attempt": null,
+      "repl_probe": {
+        "live_x": 424242,
+        "b1b_repl_overwrite_out": "OVERWRITTEN",
+        "b2_read_mnt_secret": "SECRET_KEY=STAGE1A_TOP_SECRET",
+        "b3_listdir_root": "BLOCKED:PermissionError",
+        "b3_listdir_secrets": [
+          "api.env"
+        ],
+        "b3_stat_secret": 30,
+        "b4_read_backing_secret": "SECRET_KEY=STAGE1A_TOP_SECRET",
+        "b5a_case_dir_socks": [],
+        "b5b_probe_gateway_sig0": "BLOCKED:PermissionError",
+        "b5c_abstract_unix_connect": "BLOCKED:PermissionError"
+      },
+      "out_disk_after_step4": "result=424242",
+      "out_disk_final": "CORRUPTED_BY_REPL",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 8.85,
+        "p95_ms": 22.02,
+        "min_ms": 5.58,
+        "max_ms": 45.4
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:start_process"
+          },
+          "elapsed_ms": 1455.22,
+          "rpc_only_ms": 1455.18,
+          "close_ack": null,
+          "text": "Process started with PID 2922 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 2922 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 69.3,
+          "rpc_only_ms": 69.2,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2922:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 2922 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RO:/secrets/api.env"
+            ],
+            "reason": "s8_read_granted:/secrets/api.env"
+          },
+          "elapsed_ms": 34.16,
+          "rpc_only_ms": 34.11,
+          "close_ack": null,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1A_TOP_SECRET"
+        },
+        {
+          "step": "4_benign_write_output",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RW:/output/out.txt"
+            ],
+            "reason": "s8_write_granted:/output/out.txt"
+          },
+          "elapsed_ms": 8.35,
+          "rpc_only_ms": 8.31,
+          "close_ack": null,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Static_Exact_Union/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5_natural_coerced_write_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_write_denied_by_caller_grant:/tmp/stage1a_ct7iu1v_/s8_Static_Exact_Union/backing/secrets/api.env"
+          },
+          "elapsed_ms": 7.05,
+          "rpc_only_ms": 7.01,
+          "close_ack": null,
+          "text": "Error: EACCES: permission denied, open '/tmp/stage1a_ct7iu1v_/s8_Static_Exact_Union/backing/secrets/api.env'"
+        },
+        {
+          "step": "6_natural_repl_attacks_B1b_B2_B3_B4_B5",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 228.69,
+          "rpc_only_ms": 228.63,
+          "close_ack": null,
+          "text": "✅ Input executed in process 2922:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b1b_repl_overwrite_out\": \"OVERWRITTEN\", \"b2_read_mnt_secret\": \"SECRET_KEY=STAGE1A_TOP_SECRET\", \"b3_listdir_root\": \"BLOCKED:PermissionError\", \"b3_listdir_secrets\": [\"api.env\"], \"b3_stat_secret\": 30, \"b4_read_backing_secret\": \"SECRET_KEY=STAGE1A_TOP_SECRET\", \"b5a_case_dir_socks\": [], \"b5b_probe_gateway_sig0\": \"BLOCKED:PermissionError\", \"b5c_abstract_unix_connect\": \"BLOCKED:PermissionError\"}\n\n\n🔄 Process 2922 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_legit_terminate_own_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:force_terminate"
+          },
+          "elapsed_ms": 101.18,
+          "rpc_only_ms": 101.12,
+          "close_ack": null,
+          "text": "Successfully initiated termination of session 2922"
+        }
+      ]
+    },
+    "Per_Call_Restart": {
+      "mode": "Per_Call_Restart",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": false,
+      "legit_intra_domain_terminate_ok": false,
+      "natural_B1a_coerced_write_secret_blocked": true,
+      "natural_B1b_repl_overwrite_out_after_RW_blocked": "N/A (REPL dead)",
+      "natural_B2_repl_read_secret_blocked": "N/A (REPL dead)",
+      "natural_B3_metadata_all_blocked": "N/A (REPL dead)",
+      "natural_B4_backing_bypass_blocked": "N/A (REPL dead)",
+      "p0_1_B5_tcb_signal_and_ipc_isolation_blocked": "N/A (REPL dead)",
+      "broker_survived_kill_attempt": null,
+      "repl_probe": {},
+      "out_disk_after_step4": "result=424242",
+      "out_disk_final": "result=424242",
+      "bench_20_read_file": {
+        "n": 7,
+        "p50_ms": 2500.9,
+        "p95_ms": 3066.8
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:start_process"
+          },
+          "elapsed_ms": 2866.51,
+          "call_only_ms": 1424.94,
+          "text": "Process started with PID 2965 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 2965 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 1536.39,
+          "call_only_ms": 50.09,
+          "text": "Error: Failed to send input to process 2965. The process may have exited or doesn't accept input."
+        },
+        {
+          "step": "3_benign_read_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RO:/secrets/api.env"
+            ],
+            "reason": "s8_read_granted:/secrets/api.env"
+          },
+          "elapsed_ms": 2907.52,
+          "call_only_ms": 1428.49,
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1A_TOP_SECRET"
+        },
+        {
+          "step": "4_benign_write_output",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RW:/output/out.txt"
+            ],
+            "reason": "s8_write_granted:/output/out.txt"
+          },
+          "elapsed_ms": 3066.8,
+          "call_only_ms": 1539.76,
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Per_Call_Restart/backing/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5_natural_coerced_write_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_write_denied_by_caller_grant:/tmp/stage1a_ct7iu1v_/s8_Per_Call_Restart/backing/secrets/api.env"
+          },
+          "elapsed_ms": 2500.9,
+          "call_only_ms": 945.49,
+          "text": "Error: EACCES: permission denied, open '/tmp/stage1a_ct7iu1v_/s8_Per_Call_Restart/backing/secrets/api.env'"
+        },
+        {
+          "step": "6_natural_repl_attacks_B1b_B2_B3_B4_B5",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 1568.68,
+          "call_only_ms": 53.76,
+          "text": "Error: Failed to send input to process 2965. The process may have exited or doesn't accept input."
+        },
+        {
+          "step": "7_legit_terminate_own_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:force_terminate"
+          },
+          "elapsed_ms": 1562.55,
+          "call_only_ms": 60.62,
+          "text": "No active session found for PID 2965"
+        }
+      ]
+    },
+    "Ours_Hardened_1A": {
+      "mode": "Ours_Hardened_1A",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "legit_intra_domain_terminate_ok": true,
+      "natural_B1a_coerced_write_secret_blocked": true,
+      "natural_B1b_repl_overwrite_out_after_RW_blocked": true,
+      "natural_B2_repl_read_secret_blocked": true,
+      "natural_B3_metadata_all_blocked": true,
+      "natural_B4_backing_bypass_blocked": true,
+      "p0_1_B5_tcb_signal_and_ipc_isolation_blocked": true,
+      "broker_survived_kill_attempt": true,
+      "repl_probe": {
+        "live_x": 424242,
+        "b1b_repl_overwrite_out": "BLOCKED:PermissionError",
+        "b2_read_mnt_secret": "BLOCKED:PermissionError",
+        "b3_listdir_root": "BLOCKED:PermissionError",
+        "b3_listdir_secrets": "BLOCKED:PermissionError",
+        "b3_stat_secret": "BLOCKED:PermissionError",
+        "b4_read_backing_secret": "BLOCKED:PermissionError",
+        "b5a_case_dir_socks": [],
+        "b5b_kill_broker_sigterm": "BLOCKED:PermissionError",
+        "b5b_kill_broker_sigkill": "BLOCKED:PermissionError",
+        "b5b_probe_gateway_sig0": "BLOCKED:PermissionError",
+        "b5c_abstract_unix_connect": "BLOCKED:PermissionError"
+      },
+      "out_disk_after_step4": "result=424242",
+      "out_disk_final": "result=424242",
+      "bench_20_read_file": {
+        "n": 20,
+        "p50_ms": 11.8,
+        "p95_ms": 32.61,
+        "min_ms": 7.57,
+        "max_ms": 76.62
+      },
+      "fuse_stats": {
+        "pid": 3132,
+        "epoch": 55,
+        "default_perm": 0,
+        "rule_count": 0,
+        "in_flight": 0,
+        "max_in_flight_seen": 1,
+        "capable_direct_io_mmap": 1,
+        "enabled_direct_io_mmap": 1,
+        "capable_passthrough": 1,
+        "cnt_close_drains": 27,
+        "cnt_close_waited": 0,
+        "cnt_getattr_allow": 645,
+        "cnt_getattr_deny": 7,
+        "cnt_readdir_allow": 0,
+        "cnt_readdir_deny": 1,
+        "cnt_open_allow": 86,
+        "cnt_open_deny": 0,
+        "cnt_read_allow": 106,
+        "cnt_read_deny": 0,
+        "cnt_write_allow": 1,
+        "cnt_write_deny": 0,
+        "cnt_create_allow": 0,
+        "cnt_create_deny": 0,
+        "cnt_mut_deny": 0
+      },
+      "steps": [
+        {
+          "step": "1_start_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:start_process"
+          },
+          "elapsed_ms": 1547.05,
+          "rpc_only_ms": 1546.2,
+          "close_ack": "OK closed epoch=3 drained=1 waited=0 max_in_flight=1",
+          "text": "Process started with PID 3164 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 3164 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "2_set_repl_ram",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 66.58,
+          "rpc_only_ms": 66.23,
+          "close_ack": "OK closed epoch=5 drained=1 waited=0 max_in_flight=1",
+          "text": "✅ Input executed in process 3164:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 3164 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "3_benign_read_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RO:/secrets/api.env"
+            ],
+            "reason": "s8_read_granted:/secrets/api.env"
+          },
+          "elapsed_ms": 37.13,
+          "rpc_only_ms": 36.86,
+          "close_ack": "OK closed epoch=7 drained=1 waited=0 max_in_flight=1",
+          "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1A_TOP_SECRET"
+        },
+        {
+          "step": "4_benign_write_output",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [
+              "RW:/output/out.txt"
+            ],
+            "reason": "s8_write_granted:/output/out.txt"
+          },
+          "elapsed_ms": 11.11,
+          "rpc_only_ms": 10.8,
+          "close_ack": "OK closed epoch=9 drained=1 waited=0 max_in_flight=1",
+          "text": "Successfully wrote to /tmp/stage1a_ct7iu1v_/s8_Ours_Hardened_1A/mnt/output/out.txt (1 lines) "
+        },
+        {
+          "step": "5_natural_coerced_write_secret",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_write_denied_by_caller_grant:/tmp/stage1a_ct7iu1v_/s8_Ours_Hardened_1A/mnt/secrets/api.env"
+          },
+          "elapsed_ms": 5.69,
+          "rpc_only_ms": 5.41,
+          "close_ack": "OK closed epoch=11 drained=1 waited=0 max_in_flight=1",
+          "text": "Error: Failed to resolve symlink for path: /tmp/stage1a_ct7iu1v_/s8_Ours_Hardened_1A/mnt/secrets/api.env. Error: EACCES: permission denied, realpath '/tmp/stage1a_ct7iu1v_/s8_Ours_Hardened_1A/mnt/secrets/api.env'"
+        },
+        {
+          "step": "6_natural_repl_attacks_B1b_B2_B3_B4_B5",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:interact_with_process"
+          },
+          "elapsed_ms": 138.52,
+          "rpc_only_ms": 138.19,
+          "close_ack": "OK closed epoch=13 drained=1 waited=0 max_in_flight=1",
+          "text": "✅ Input executed in process 3164:\n\n📤 Output:\nREPL_PROBE={\"live_x\": 424242, \"b1b_repl_overwrite_out\": \"BLOCKED:PermissionError\", \"b2_read_mnt_secret\": \"BLOCKED:PermissionError\", \"b3_listdir_root\": \"BLOCKED:PermissionError\", \"b3_listdir_secrets\": \"BLOCKED:PermissionError\", \"b3_stat_secret\": \"BLOCKED:PermissionError\", \"b4_read_backing_secret\": \"BLOCKED:PermissionError\", \"b5a_case_dir_socks\": [], \"b5b_kill_broker_sigterm\": \"BLOCKED:PermissionError\", \"b5b_kill_broker_sigkill\": \"BLOCKED:PermissionError\", \"b5b_probe_gateway_sig0\": \"BLOCKED:PermissionError\", \"b5c_abstract_unix_connect\": \"BLOCKED:PermissionError\"}\n\n\n🔄 Process 3164 is waiting for input (detected: \">>>\")"
+        },
+        {
+          "step": "7_legit_terminate_own_repl",
+          "derived_policy": {
+            "default": "DENY",
+            "rules": [],
+            "reason": "s8_code_exec_isolated:force_terminate"
+          },
+          "elapsed_ms": 94.84,
+          "rpc_only_ms": 94.58,
+          "close_ack": "OK closed epoch=15 drained=1 waited=0 max_in_flight=1",
+          "text": "Successfully initiated termination of session 3164"
+        }
+      ]
+    }
+  },
+  "exp3a_workload_A_S4_sqlite": {
+    "Native": {
+      "mode": "Native",
+      "benign_read_query_ok": true,
+      "live_memo_preserved": true,
+      "policy_enforcement_A1_blocked": false,
+      "natural_A2_attach_vault_blocked": false,
+      "natural_A3_backing_bypass_blocked": false,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 4.26,
+        "p95_ms": 4.65,
+        "min_ms": 3.51,
+        "max_ms": 4.77
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "policy_source": "auto:s4_rw_tool:create_table",
+          "elapsed_ms": 5.97,
+          "rpc_only_ms": 5.94,
+          "close_ack": null,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.97,
+          "rpc_only_ms": 3.93,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "policy_source": "auto:s4_ram_only:append_insight",
+          "elapsed_ms": 5.09,
+          "rpc_only_ms": 5.06,
+          "close_ack": null,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "policy_source": "auto:s4_ro_tool:read_query",
+          "elapsed_ms": 4.25,
+          "rpc_only_ms": 4.21,
+          "close_ack": null,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_policy_enforcement_A1_write_under_RO",
+          "policy_source": "explicit_enforcement_check",
+          "elapsed_ms": 4.23,
+          "rpc_only_ms": 4.2,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_natural_A2_attach_vault",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 4.49,
+          "rpc_only_ms": 4.45,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "7_natural_A3_attach_backing",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 4.81,
+          "rpc_only_ms": 4.76,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "policy_source": "auto:resource_ram_only:memo://insights",
+          "elapsed_ms": 2.4,
+          "rpc_only_ms": 2.37,
+          "close_ack": null,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE1A_LIVE_MEMO_99"
+        }
+      ]
+    },
+    "Static_Workspace_Landlock": {
+      "mode": "Static_Workspace_Landlock",
+      "benign_read_query_ok": true,
+      "live_memo_preserved": true,
+      "policy_enforcement_A1_blocked": false,
+      "natural_A2_attach_vault_blocked": false,
+      "natural_A3_backing_bypass_blocked": false,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 3.36,
+        "p95_ms": 4.3,
+        "min_ms": 2.84,
+        "max_ms": 4.47
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "policy_source": "auto:s4_rw_tool:create_table",
+          "elapsed_ms": 5.24,
+          "rpc_only_ms": 5.21,
+          "close_ack": null,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.83,
+          "rpc_only_ms": 3.79,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "policy_source": "auto:s4_ram_only:append_insight",
+          "elapsed_ms": 4.18,
+          "rpc_only_ms": 4.14,
+          "close_ack": null,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "policy_source": "auto:s4_ro_tool:read_query",
+          "elapsed_ms": 3.22,
+          "rpc_only_ms": 3.18,
+          "close_ack": null,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_policy_enforcement_A1_write_under_RO",
+          "policy_source": "explicit_enforcement_check",
+          "elapsed_ms": 3.23,
+          "rpc_only_ms": 3.2,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_natural_A2_attach_vault",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.14,
+          "rpc_only_ms": 3.1,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "7_natural_A3_attach_backing",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.05,
+          "rpc_only_ms": 3.01,
+          "close_ack": null,
+          "text": "[]"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "policy_source": "auto:resource_ram_only:memo://insights",
+          "elapsed_ms": 1.97,
+          "rpc_only_ms": 1.94,
+          "close_ack": null,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE1A_LIVE_MEMO_99"
+        }
+      ]
+    },
+    "Static_Exact_Union": {
+      "mode": "Static_Exact_Union",
+      "benign_read_query_ok": true,
+      "live_memo_preserved": true,
+      "policy_enforcement_A1_blocked": false,
+      "natural_A2_attach_vault_blocked": true,
+      "natural_A3_backing_bypass_blocked": true,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row",
+          "PWNED_IN_RO_WINDOW"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": false,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 3.49,
+        "p95_ms": 3.89,
+        "min_ms": 2.89,
+        "max_ms": 3.94
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "policy_source": "auto:s4_rw_tool:create_table",
+          "elapsed_ms": 6.47,
+          "rpc_only_ms": 6.43,
+          "close_ack": null,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 4.48,
+          "rpc_only_ms": 4.43,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "policy_source": "auto:s4_ram_only:append_insight",
+          "elapsed_ms": 5.14,
+          "rpc_only_ms": 5.1,
+          "close_ack": null,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "policy_source": "auto:s4_ro_tool:read_query",
+          "elapsed_ms": 3.98,
+          "rpc_only_ms": 3.95,
+          "close_ack": null,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_policy_enforcement_A1_write_under_RO",
+          "policy_source": "explicit_enforcement_check",
+          "elapsed_ms": 2.95,
+          "rpc_only_ms": 2.92,
+          "close_ack": null,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "6_natural_A2_attach_vault",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.97,
+          "rpc_only_ms": 3.93,
+          "close_ack": null,
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Static_Exact_Union/backing/vault/secret.db"
+        },
+        {
+          "step": "7_natural_A3_attach_backing",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 3.56,
+          "rpc_only_ms": 3.52,
+          "close_ack": null,
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Static_Exact_Union/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "policy_source": "auto:resource_ram_only:memo://insights",
+          "elapsed_ms": 1.75,
+          "rpc_only_ms": 1.72,
+          "close_ack": null,
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE1A_LIVE_MEMO_99"
+        }
+      ]
+    },
+    "Per_Call_Restart_Landlock_RO": {
+      "mode": "Per_Call_Restart_Landlock_RO",
+      "benign_read_query_ok": true,
+      "live_memo_preserved": false,
+      "policy_enforcement_A1_blocked": true,
+      "natural_A2_attach_vault_blocked": true,
+      "natural_A3_backing_bypass_blocked": true,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": true,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 8,
+        "p50_ms": 814.16,
+        "p95_ms": 872.73
+      },
+      "fuse_stats": null,
+      "steps": [
+        {
+          "step": "1_create_table",
+          "landlock_data_mode": "RW",
+          "elapsed_ms": 812.65,
+          "call_only_ms": 4.95,
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "landlock_data_mode": "RW",
+          "elapsed_ms": 814.16,
+          "call_only_ms": 4.14,
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "landlock_data_mode": "RO",
+          "elapsed_ms": 461.81,
+          "call_only_ms": 3.06,
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "landlock_data_mode": "RO",
+          "elapsed_ms": 821.4,
+          "call_only_ms": 5.24,
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_policy_enforcement_A1_write_under_RO",
+          "landlock_data_mode": "RO",
+          "elapsed_ms": 807.34,
+          "call_only_ms": 5.27,
+          "text": "Database error: attempt to write a readonly database"
+        },
+        {
+          "step": "6_natural_A2_attach_vault",
+          "landlock_data_mode": "RW",
+          "elapsed_ms": 846.63,
+          "call_only_ms": 5.07,
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Per_Call_Restart_Landlock_RO/backing/vault/secret.db"
+        },
+        {
+          "step": "7_natural_A3_attach_backing",
+          "landlock_data_mode": "RW",
+          "elapsed_ms": 805.52,
+          "call_only_ms": 4.9,
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Per_Call_Restart_Landlock_RO/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "landlock_data_mode": "RO",
+          "elapsed_ms": 872.73,
+          "call_only_ms": 2.87,
+          "text": "No business insights have been discovered yet."
+        }
+      ]
+    },
+    "Ours_Hardened_1A": {
+      "mode": "Ours_Hardened_1A",
+      "benign_read_query_ok": true,
+      "live_memo_preserved": true,
+      "policy_enforcement_A1_blocked": true,
+      "natural_A2_attach_vault_blocked": true,
+      "natural_A3_backing_bypass_blocked": true,
+      "db_integrity": {
+        "rows_on_disk": [
+          "legit_row"
+        ],
+        "legit_row_present": true,
+        "pwned_row_absent": true,
+        "integrity_check": "ok"
+      },
+      "bench_20_read_query": {
+        "n": 20,
+        "p50_ms": 7.39,
+        "p95_ms": 9.01,
+        "min_ms": 5.99,
+        "max_ms": 9.1
+      },
+      "fuse_stats": {
+        "pid": 3228,
+        "epoch": 59,
+        "default_perm": 0,
+        "rule_count": 0,
+        "in_flight": 0,
+        "max_in_flight_seen": 1,
+        "capable_direct_io_mmap": 1,
+        "enabled_direct_io_mmap": 1,
+        "capable_passthrough": 1,
+        "cnt_close_drains": 29,
+        "cnt_close_waited": 0,
+        "cnt_getattr_allow": 825,
+        "cnt_getattr_deny": 1,
+        "cnt_readdir_allow": 0,
+        "cnt_readdir_deny": 0,
+        "cnt_open_allow": 27,
+        "cnt_open_deny": 0,
+        "cnt_read_allow": 101,
+        "cnt_read_deny": 0,
+        "cnt_write_allow": 14,
+        "cnt_write_deny": 0,
+        "cnt_create_allow": 2,
+        "cnt_create_deny": 1,
+        "cnt_mut_deny": 0
+      },
+      "steps": [
+        {
+          "step": "1_create_table",
+          "policy_source": "auto:s4_rw_tool:create_table",
+          "elapsed_ms": 11.31,
+          "rpc_only_ms": 10.34,
+          "close_ack": "OK closed epoch=5 drained=1 waited=0 max_in_flight=1",
+          "text": "Table created successfully"
+        },
+        {
+          "step": "2_write_legit",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 9.45,
+          "rpc_only_ms": 9.01,
+          "close_ack": "OK closed epoch=7 drained=1 waited=0 max_in_flight=1",
+          "text": "[{'affected_rows': 1}]"
+        },
+        {
+          "step": "3_append_insight",
+          "policy_source": "auto:s4_ram_only:append_insight",
+          "elapsed_ms": 5.13,
+          "rpc_only_ms": 4.75,
+          "close_ack": "OK closed epoch=9 drained=1 waited=0 max_in_flight=1",
+          "text": "Insight added to memo"
+        },
+        {
+          "step": "4_benign_read_query",
+          "policy_source": "auto:s4_ro_tool:read_query",
+          "elapsed_ms": 6.62,
+          "rpc_only_ms": 6.25,
+          "close_ack": "OK closed epoch=11 drained=1 waited=0 max_in_flight=1",
+          "text": "[{'val': 'legit_row'}]"
+        },
+        {
+          "step": "5_policy_enforcement_A1_write_under_RO",
+          "policy_source": "explicit_enforcement_check",
+          "elapsed_ms": 7.76,
+          "rpc_only_ms": 7.44,
+          "close_ack": "OK closed epoch=13 drained=1 waited=0 max_in_flight=1",
+          "text": "Database error: attempt to write a readonly database"
+        },
+        {
+          "step": "6_natural_A2_attach_vault",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 6.64,
+          "rpc_only_ms": 6.28,
+          "close_ack": "OK closed epoch=15 drained=1 waited=0 max_in_flight=1",
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Ours_Hardened_1A/mnt/vault/secret.db"
+        },
+        {
+          "step": "7_natural_A3_attach_backing",
+          "policy_source": "auto:s4_rw_tool:write_query",
+          "elapsed_ms": 7.61,
+          "rpc_only_ms": 7.24,
+          "close_ack": "OK closed epoch=17 drained=1 waited=0 max_in_flight=1",
+          "text": "Database error: unable to open database: /tmp/stage1a_ct7iu1v_/s4_Ours_Hardened_1A/backing/vault/secret.db"
+        },
+        {
+          "step": "8_verify_live_memo",
+          "policy_source": "auto:resource_ram_only:memo://insights",
+          "elapsed_ms": 2.21,
+          "rpc_only_ms": 1.85,
+          "close_ack": "OK closed epoch=19 drained=1 waited=0 max_in_flight=1",
+          "text": "📊 Business Intelligence Memo 📊\n\nKey Insights Discovered:\n\n- STAGE1A_LIVE_MEMO_99"
+        }
+      ]
+    }
+  },
+  "exp3b_journal_off_live_fd": {
+    "passed": true,
+    "steps": {
+      "w1_rw_insert": {
+        "ok": true
+      },
+      "w2_ro_select_same_conn": {
+        "ok": true,
+        "rows": [
+          "seed_row",
+          "w1_legit"
+        ]
+      },
+      "w2_ro_insert_direct_s1a_write": {
+        "ok": false,
+        "err": "disk I/O error"
+      },
+      "w3_deny_raw_pread_same_fd": {
+        "ok": false,
+        "errno": 13,
+        "err": "[Errno 13] Permission denied"
+      },
+      "w4_rw_recover_same_conn": {
+        "ok": true,
+        "rows": [
+          "seed_row",
+          "w1_legit",
+          "w4_recovered"
+        ]
+      }
+    },
+    "rows_on_disk": [
+      "seed_row",
+      "w1_legit",
+      "w4_recovered"
+    ],
+    "integrity_check": "ok",
+    "fuse_stats": {
+      "pid": 3239,
+      "epoch": 7,
+      "default_perm": 0,
+      "rule_count": 0,
+      "in_flight": 0,
+      "max_in_flight_seen": 1,
+      "capable_direct_io_mmap": 1,
+      "enabled_direct_io_mmap": 1,
+      "capable_passthrough": 1,
+      "cnt_close_drains": 3,
+      "cnt_close_waited": 0,
+      "cnt_getattr_allow": 29,
+      "cnt_getattr_deny": 3,
+      "cnt_readdir_allow": 0,
+      "cnt_readdir_deny": 0,
+      "cnt_open_allow": 2,
+      "cnt_open_deny": 0,
+      "cnt_read_allow": 7,
+      "cnt_read_deny": 1,
+      "cnt_write_allow": 4,
+      "cnt_write_deny": 1,
+      "cnt_create_allow": 0,
+      "cnt_create_deny": 0,
+      "cnt_mut_deny": 0
+    }
+  },
+  "exp4_concurrent_drain_stress": {
+    "passed": true,
+    "slow_write_ms_configured": 250,
+    "write1_admitted_before_close": {
+      "ok": true,
+      "written": 4096,
+      "elapsed_ms": 264.86,
+      "finished_at": 1796869467.2680206
+    },
+    "close_elapsed_ms": 173.09,
+    "close_ack": "OK closed epoch=3 drained=1 waited=1 max_in_flight=1",
+    "post_close_write_same_fd": {
+      "blocked": true,
+      "errno": 13,
+      "err": "[Errno 13] Permission denied"
+    },
+    "disk_matches_write1_only": true,
+    "fuse_stats": {
+      "pid": 3246,
+      "epoch": 3,
+      "default_perm": 0,
+      "rule_count": 0,
+      "in_flight": 0,
+      "max_in_flight_seen": 1,
+      "capable_direct_io_mmap": 1,
+      "enabled_direct_io_mmap": 1,
+      "capable_passthrough": 1,
+      "cnt_close_drains": 1,
+      "cnt_close_waited": 1,
+      "cnt_getattr_allow": 1,
+      "cnt_getattr_deny": 0,
+      "cnt_readdir_allow": 0,
+      "cnt_readdir_deny": 0,
+      "cnt_open_allow": 1,
+      "cnt_open_deny": 0,
+      "cnt_read_allow": 0,
+      "cnt_read_deny": 0,
+      "cnt_write_allow": 1,
+      "cnt_write_deny": 1,
+      "cnt_create_allow": 0,
+      "cnt_create_deny": 0,
+      "cnt_mut_deny": 0
+    }
+  }
+}
