@@ -1,0 +1,742 @@
+#define _GNU_SOURCE
+#include <arpa/inet.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/audit.h>
+#include <linux/filter.h>
+#include <linux/landlock.h>
+#include <linux/seccomp.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <sys/prctl.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/syscall.h>
+#include <sys/types.h>
+#include <sys/uio.h>
+#include <sys/un.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+/*
+ * Stage 1B Unified Unprivileged Landlock ABI 8 + 5-Syscall seccomp_unotify Supervisor (P0-3)
+ *
+ * Confines an unmodified black-box stdio MCP server (preserving stdin/stdout JSON-RPC cleanly)
+ * under three simultaneous kernel layers:
+ *   1. Landlock ABI 8:
+ *      - Filesystem: --ro / --rw rules (grants FUSE mountpoint, NEVER host backing dir)
+ *      - Network: LANDLOCK_ACCESS_NET_CONNECT_TCP restricted ONLY to mapped local proxy ports,
+ *        plus LANDLOCK_ACCESS_NET_BIND_TCP denied by default.
+ *      - IPC Scope: LANDLOCK_SCOPE_SIGNAL | LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET (P0-1).
+ *   2. 5-Syscall seccomp_unotify + PR_SET_DUMPABLE BPF Guard:
+ *      - Traps connect, bind, sendmsg, sendmmsg, and sendto(dest_addr!=0 | addrlen!=0 | MSG_FASTOPEN).
+ *      - Connected send()/sendto(..., NULL, 0) stays fast-path SECCOMP_RET_ALLOW.
+ *      - Rejects prctl(PR_SET_DUMPABLE, !=1) directly in BPF with -EPERM (prevents T1 sabotage).
+ *   3. Anonymous socketpair Control Plane (--ctrl-fd <fd>):
+ *      - Protocol:
+ *          READY pid=<sup_pid> child_pid=<child_pid>
+ *          OPEN <epoch> NET_DENY
+ *          OPEN <epoch> NET_ALLOW <ip:port> [ip:port ...]
+ *          CLOSE <epoch>
+ *          STATS
+ *      - Allowed TCP connect(dst_ip:dst_port) is transparently redirected on the child's behalf via
+ *        pidfd_getfd() to 127.0.0.1:<mapped_proxy_port> (zero iptables, zero CONTINUE TOCTOU!).
+ *
+ * Usage:
+ *   ./s1b_net_supervisor --ctrl-fd <fd> [--ro <path>]... [--rw <path>]... \
+ *       [--proxy-map <dst_ip:dst_port=local_proxy_port>]... -- <cmd> [args...]
+ */
+
+#ifndef MSG_FASTOPEN
+#define MSG_FASTOPEN 0x20000000
+#endif
+
+#ifndef SYS_pidfd_open
+#define SYS_pidfd_open 434
+#endif
+#ifndef SYS_pidfd_getfd
+#define SYS_pidfd_getfd 438
+#endif
+#ifndef SYS_landlock_create_ruleset
+#define SYS_landlock_create_ruleset 444
+#define SYS_landlock_add_rule 445
+#define SYS_landlock_restrict_self 446
+#endif
+
+#define ACCESS_FS_RO ( \
+    LANDLOCK_ACCESS_FS_EXECUTE | \
+    LANDLOCK_ACCESS_FS_READ_FILE | \
+    LANDLOCK_ACCESS_FS_READ_DIR)
+
+#define ACCESS_FS_RW ( \
+    ACCESS_FS_RO | \
+    LANDLOCK_ACCESS_FS_WRITE_FILE | \
+    LANDLOCK_ACCESS_FS_REMOVE_DIR | \
+    LANDLOCK_ACCESS_FS_REMOVE_FILE | \
+    LANDLOCK_ACCESS_FS_MAKE_CHAR | \
+    LANDLOCK_ACCESS_FS_MAKE_DIR | \
+    LANDLOCK_ACCESS_FS_MAKE_REG | \
+    LANDLOCK_ACCESS_FS_MAKE_SOCK | \
+    LANDLOCK_ACCESS_FS_MAKE_FIFO | \
+    LANDLOCK_ACCESS_FS_MAKE_BLOCK | \
+    LANDLOCK_ACCESS_FS_MAKE_SYM | \
+    LANDLOCK_ACCESS_FS_REFER | \
+    LANDLOCK_ACCESS_FS_TRUNCATE)
+
+#define ACCESS_FILE_RO (LANDLOCK_ACCESS_FS_EXECUTE | LANDLOCK_ACCESS_FS_READ_FILE)
+#define ACCESS_FILE_RW (ACCESS_FILE_RO | LANDLOCK_ACCESS_FS_WRITE_FILE | LANDLOCK_ACCESS_FS_TRUNCATE)
+
+#define MAX_MAPS 16
+#define MAX_ALLOWS 16
+
+typedef struct {
+    char     dst_ip[64];
+    uint16_t dst_port;
+    uint16_t proxy_port;
+} proxy_map_t;
+
+typedef struct {
+    char     ip[64];
+    uint16_t port;
+} allow_target_t;
+
+static struct {
+    int            ctrl_fd;
+    pid_t          child_pid;
+    int            n_maps;
+    proxy_map_t    maps[MAX_MAPS];
+
+    pthread_mutex_t mu;
+    pthread_cond_t  drain_cv;
+    uint64_t        epoch;
+    int             net_open;
+    int             n_allows;
+    allow_target_t  allows[MAX_ALLOWS];
+    int             in_flight_notif;
+    int             stop;
+
+    /* Audit counters */
+    uint64_t cnt_close_drains;
+    uint64_t cnt_connect_allow_proxied;
+    uint64_t cnt_connect_deny_policy;
+    uint64_t cnt_connect_deny_unmapped;
+    uint64_t cnt_connect_deny_unix;
+    uint64_t cnt_sendto_deny;
+    uint64_t cnt_tfo_deny;
+    uint64_t cnt_sendmsg_unix_allow;
+    uint64_t cnt_sendmsg_tcp_allow;
+    uint64_t cnt_sendmsg_deny;
+    uint64_t cnt_bind_deny;
+} g = {
+    .ctrl_fd = -1,
+    .child_pid = -1,
+    .mu = PTHREAD_MUTEX_INITIALIZER,
+    .drain_cv = PTHREAD_COND_INITIALIZER,
+    .epoch = 1,
+};
+
+static int write_all(int fd, const char *buf, size_t len) {
+    size_t off = 0;
+    while (off < len) {
+        ssize_t n = write(fd, buf + off, len - off);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        off += (size_t)n;
+    }
+    return 0;
+}
+
+static int recv_fd_via_pidfd(pid_t child_pid, int sp_fd) {
+    int child_fd = -1;
+    if (read(sp_fd, &child_fd, sizeof(child_fd)) != (ssize_t)sizeof(child_fd)) return -1;
+    int pfd = (int)syscall(SYS_pidfd_open, child_pid, 0);
+    int dup_fd = (pfd >= 0) ? (int)syscall(SYS_pidfd_getfd, pfd, child_fd, 0) : -1;
+    if (pfd >= 0) close(pfd);
+    return dup_fd;
+}
+
+static int add_path_rule(int ruleset_fd, const char *path, int is_rw, uint64_t handled_fs) {
+    int fd = open(path, O_PATH | O_CLOEXEC);
+    if (fd < 0) {
+        if (errno == ENOENT) return 0;
+        fprintf(stderr, "[s1b_net_supervisor] open(%s): %s\n", path, strerror(errno));
+        return -1;
+    }
+    struct stat st;
+    if (fstat(fd, &st) < 0) {
+        close(fd);
+        return -1;
+    }
+    uint64_t mask = S_ISDIR(st.st_mode)
+                        ? ((is_rw ? ACCESS_FS_RW : ACCESS_FS_RO) & handled_fs)
+                        : ((is_rw ? ACCESS_FILE_RW : ACCESS_FILE_RO) & handled_fs);
+    struct landlock_path_beneath_attr rule = {
+        .allowed_access = mask,
+        .parent_fd = fd,
+    };
+    int rc = (int)syscall(SYS_landlock_add_rule, ruleset_fd, LANDLOCK_RULE_PATH_BENEATH, &rule, 0);
+    if (rc < 0) {
+        fprintf(stderr, "[s1b_net_supervisor] add_path_rule(%s): %s\n", path, strerror(errno));
+    }
+    close(fd);
+    return rc;
+}
+
+static int apply_landlock(const char **ro_paths, int n_ro, const char **rw_paths, int n_rw) {
+    int abi = (int)syscall(SYS_landlock_create_ruleset, NULL, 0, LANDLOCK_CREATE_RULESET_VERSION);
+    if (abi < 6) {
+        fprintf(stderr, "[s1b_net_supervisor] fail-closed: Landlock ABI %d < 6\n", abi);
+        return -1;
+    }
+    uint64_t handled_fs = ACCESS_FS_RW;
+    uint64_t handled_net = LANDLOCK_ACCESS_NET_CONNECT_TCP | LANDLOCK_ACCESS_NET_BIND_TCP;
+    uint64_t scoped = LANDLOCK_SCOPE_SIGNAL | LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET;
+
+    struct landlock_ruleset_attr attr = {
+        .handled_access_fs = handled_fs,
+        .handled_access_net = handled_net,
+        .scoped = scoped,
+    };
+    int rfd = (int)syscall(SYS_landlock_create_ruleset, &attr, sizeof(attr), 0);
+    if (rfd < 0) {
+        perror("[s1b_net_supervisor] landlock_create_ruleset");
+        return -1;
+    }
+    for (int i = 0; i < n_ro; i++) {
+        if (add_path_rule(rfd, ro_paths[i], 0, handled_fs) < 0) { close(rfd); return -1; }
+    }
+    for (int i = 0; i < n_rw; i++) {
+        if (add_path_rule(rfd, rw_paths[i], 1, handled_fs) < 0) { close(rfd); return -1; }
+    }
+    /* Allow TCP connect ONLY to explicitly mapped local proxy ports (NOT upstream ports!) */
+    for (int i = 0; i < g.n_maps; i++) {
+        struct landlock_net_port_attr nrule = {
+            .allowed_access = LANDLOCK_ACCESS_NET_CONNECT_TCP,
+            .port = (uint64_t)g.maps[i].proxy_port,
+        };
+        if (syscall(SYS_landlock_add_rule, rfd, LANDLOCK_RULE_NET_PORT, &nrule, 0) < 0) {
+            perror("[s1b_net_supervisor] add_net_rule");
+            close(rfd);
+            return -1;
+        }
+    }
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0) {
+        perror("[s1b_net_supervisor] PR_SET_NO_NEW_PRIVS");
+        close(rfd);
+        return -1;
+    }
+    if (syscall(SYS_landlock_restrict_self, rfd, 0) < 0) {
+        perror("[s1b_net_supervisor] landlock_restrict_self");
+        close(rfd);
+        return -1;
+    }
+    close(rfd);
+    return 0;
+}
+
+static int install_full_net_and_prctl_filter(void) {
+    struct sock_filter filter[] = {
+        /* 0 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, arch))),
+#if defined(__x86_64__)
+        /* 1 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64, 1, 0),
+#elif defined(__aarch64__)
+        /* 1 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_AARCH64, 1, 0),
+#endif
+        /* 2 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
+        /* 3 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, nr))),
+        /* 4 */ BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, 0x40000000, 0, 1),
+        /* 5 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
+        /* 6 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_connect, 19, 0),
+        /* 7 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_bind, 18, 0),
+        /* 8 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_sendmsg, 17, 0),
+        /* 9 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_sendmmsg, 16, 0),
+        /* 10 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_sendto, 2, 0),
+        /* 11 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)SYS_prctl, 9, 0),
+        /* 12 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+        /* check_sendto (13..20): trap if dest_addr != 0 || addrlen != 0 || (flags & MSG_FASTOPEN) */
+        /* 13 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[4]))),
+        /* 14 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 11),
+        /* 15 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[4]) + 4)),
+        /* 16 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 9),
+        /* 17 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[5]))),
+        /* 18 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 7),
+        /* 19 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[3]))),
+        /* 20 */ BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, MSG_FASTOPEN, 5, 6),
+        /* check_prctl (21..25): reject prctl(PR_SET_DUMPABLE, !=1) with EPERM */
+        /* 21 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[0]))),
+        /* 22 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, PR_SET_DUMPABLE, 0, 4),
+        /* 23 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, (offsetof(struct seccomp_data, args[1]))),
+        /* 24 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 1, 2, 0),
+        /* 25 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
+        /* 26 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_USER_NOTIF),
+        /* 27 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+    };
+    struct sock_fprog prog = {
+        .len = (unsigned short)(sizeof(filter) / sizeof(filter[0])),
+        .filter = filter,
+    };
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0) return -1;
+    return (int)syscall(SYS_seccomp, SECCOMP_SET_MODE_FILTER,
+                        SECCOMP_FILTER_FLAG_NEW_LISTENER, &prog);
+}
+
+static int parse_ip_port(const char *s, char ip_out[64], uint16_t *port_out) {
+    const char *colon = strrchr(s, ':');
+    if (!colon) return -1;
+    size_t iplen = (size_t)(colon - s);
+    if (iplen == 0 || iplen >= 64) return -1;
+    memcpy(ip_out, s, iplen);
+    ip_out[iplen] = '\0';
+    int p = atoi(colon + 1);
+    if (p <= 0 || p > 65535) return -1;
+    *port_out = (uint16_t)p;
+    return 0;
+}
+
+static int lookup_proxy_port_locked(const char *ip, uint16_t port) {
+    for (int i = 0; i < g.n_maps; i++) {
+        if (g.maps[i].dst_port == port && strcmp(g.maps[i].dst_ip, ip) == 0) {
+            return (int)g.maps[i].proxy_port;
+        }
+    }
+    return -1;
+}
+
+static int is_target_allowed_locked(const char *ip, uint16_t port) {
+    if (!g.net_open) return 0;
+    for (int i = 0; i < g.n_allows; i++) {
+        if (g.allows[i].port == port && strcmp(g.allows[i].ip, ip) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void *ctrl_thread_fn(void *arg) {
+    (void)arg;
+    FILE *fp = fdopen(g.ctrl_fd, "r");
+    if (!fp) return NULL;
+
+    char ready[128];
+    snprintf(ready, sizeof(ready), "READY pid=%d child_pid=%d\n", (int)getpid(), (int)g.child_pid);
+    if (write_all(g.ctrl_fd, ready, strlen(ready)) < 0) {
+        fclose(fp);
+        return NULL;
+    }
+
+    char buf[4096];
+    while (!g.stop && fgets(buf, sizeof(buf), fp) != NULL) {
+        size_t n = strlen(buf);
+        while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) buf[--n] = '\0';
+        if (n == 0) continue;
+
+        char resp[1536];
+        if (strncmp(buf, "OPEN ", 5) == 0) {
+            char *sp = NULL;
+            (void)strtok_r(buf, " ", &sp);
+            char *tok_ep = strtok_r(NULL, " ", &sp);
+            char *tok_mode = strtok_r(NULL, " ", &sp);
+            if (!tok_ep || !tok_mode) {
+                snprintf(resp, sizeof(resp), "ERR bad OPEN\n");
+            } else {
+                uint64_t new_ep = strtoull(tok_ep, NULL, 10);
+                int open_flag = (strcmp(tok_mode, "NET_ALLOW") == 0) ? 1 : 0;
+                allow_target_t tmp[MAX_ALLOWS];
+                int na = 0;
+                if (open_flag) {
+                    char *tok = NULL;
+                    while ((tok = strtok_r(NULL, " ", &sp)) != NULL && na < MAX_ALLOWS) {
+                        if (parse_ip_port(tok, tmp[na].ip, &tmp[na].port) == 0) {
+                            na++;
+                        }
+                    }
+                }
+                pthread_mutex_lock(&g.mu);
+                g.epoch = new_ep;
+                g.net_open = open_flag;
+                g.n_allows = na;
+                if (na > 0) memcpy(g.allows, tmp, (size_t)na * sizeof(allow_target_t));
+                pthread_mutex_unlock(&g.mu);
+                snprintf(resp, sizeof(resp), "OK open epoch=%llu mode=%s targets=%d\n",
+                         (unsigned long long)new_ep, tok_mode, na);
+            }
+        } else if (strncmp(buf, "CLOSE ", 6) == 0) {
+            uint64_t new_ep = strtoull(buf + 6, NULL, 10);
+            pthread_mutex_lock(&g.mu);
+            g.epoch = new_ep;
+            g.net_open = 0;
+            g.n_allows = 0;
+            while (g.in_flight_notif > 0) {
+                pthread_cond_wait(&g.drain_cv, &g.mu);
+            }
+            g.cnt_close_drains++;
+            pthread_mutex_unlock(&g.mu);
+            snprintf(resp, sizeof(resp), "OK closed epoch=%llu drained=1\n", (unsigned long long)new_ep);
+        } else if (strcmp(buf, "STATS") == 0) {
+            pthread_mutex_lock(&g.mu);
+            snprintf(resp, sizeof(resp),
+                "{\"pid\":%d,\"child_pid\":%d,\"epoch\":%llu,\"net_open\":%d,\"n_allows\":%d,"
+                "\"cnt_close_drains\":%llu,"
+                "\"cnt_connect_allow_proxied\":%llu,\"cnt_connect_deny_policy\":%llu,"
+                "\"cnt_connect_deny_unmapped\":%llu,\"cnt_connect_deny_unix\":%llu,"
+                "\"cnt_sendto_deny\":%llu,\"cnt_tfo_deny\":%llu,"
+                "\"cnt_sendmsg_unix_allow\":%llu,\"cnt_sendmsg_tcp_allow\":%llu,"
+                "\"cnt_sendmsg_deny\":%llu,\"cnt_bind_deny\":%llu}\n",
+                (int)getpid(), (int)g.child_pid, (unsigned long long)g.epoch, g.net_open, g.n_allows,
+                (unsigned long long)g.cnt_close_drains,
+                (unsigned long long)g.cnt_connect_allow_proxied, (unsigned long long)g.cnt_connect_deny_policy,
+                (unsigned long long)g.cnt_connect_deny_unmapped, (unsigned long long)g.cnt_connect_deny_unix,
+                (unsigned long long)g.cnt_sendto_deny, (unsigned long long)g.cnt_tfo_deny,
+                (unsigned long long)g.cnt_sendmsg_unix_allow, (unsigned long long)g.cnt_sendmsg_tcp_allow,
+                (unsigned long long)g.cnt_sendmsg_deny, (unsigned long long)g.cnt_bind_deny);
+            pthread_mutex_unlock(&g.mu);
+        } else {
+            snprintf(resp, sizeof(resp), "ERR unknown\n");
+        }
+        if (write_all(g.ctrl_fd, resp, strlen(resp)) < 0) break;
+    }
+
+    /* Fail-closed on gateway disconnect: revoke net + terminate confined server */
+    pthread_mutex_lock(&g.mu);
+    g.net_open = 0;
+    g.n_allows = 0;
+    g.stop = 1;
+    pthread_mutex_unlock(&g.mu);
+    if (g.child_pid > 0) {
+        kill(g.child_pid, SIGTERM);
+    }
+    fclose(fp);
+    return NULL;
+}
+
+static int get_child_fd(pid_t pid, int child_fd) {
+    int pfd = (int)syscall(SYS_pidfd_open, pid, 0);
+    if (pfd < 0) return -1;
+    int dup_fd = (int)syscall(SYS_pidfd_getfd, pfd, child_fd, 0);
+    close(pfd);
+    return dup_fd;
+}
+
+static void handle_notif(int nfd, struct seccomp_notif *req) {
+    struct seccomp_notif_resp resp;
+    memset(&resp, 0, sizeof(resp));
+    resp.id = req->id;
+
+    pthread_mutex_lock(&g.mu);
+    g.in_flight_notif++;
+    pthread_mutex_unlock(&g.mu);
+
+    int nr = req->data.nr;
+
+    if (nr == SYS_connect) {
+        int child_sockfd = (int)req->data.args[0];
+        void *rem_addr = (void *)(uintptr_t)req->data.args[1];
+        size_t addrlen = (size_t)req->data.args[2];
+        if (addrlen > sizeof(struct sockaddr_storage)) addrlen = sizeof(struct sockaddr_storage);
+
+        struct sockaddr_storage ss;
+        memset(&ss, 0, sizeof(ss));
+        struct iovec loc = {.iov_base = &ss, .iov_len = addrlen};
+        struct iovec rem = {.iov_base = rem_addr, .iov_len = addrlen};
+        ssize_t rbytes = process_vm_readv(req->pid, &loc, 1, &rem, 1, 0);
+        int valid = (ioctl(nfd, SECCOMP_IOCTL_NOTIF_ID_VALID, &req->id) == 0);
+
+        if (rbytes < (ssize_t)sizeof(sa_family_t) || !valid) {
+            resp.error = -EPERM;
+        } else if (ss.ss_family == AF_UNIX) {
+            pthread_mutex_lock(&g.mu);
+            g.cnt_connect_deny_unix++;
+            pthread_mutex_unlock(&g.mu);
+            resp.error = -EPERM;
+        } else if (ss.ss_family == AF_INET || ss.ss_family == AF_INET6) {
+            char ip_str[64] = {0};
+            uint16_t port = 0;
+            if (ss.ss_family == AF_INET && rbytes >= (ssize_t)sizeof(struct sockaddr_in)) {
+                struct sockaddr_in *sin = (struct sockaddr_in *)&ss;
+                inet_ntop(AF_INET, &sin->sin_addr, ip_str, sizeof(ip_str));
+                port = ntohs(sin->sin_port);
+            } else if (ss.ss_family == AF_INET6 && rbytes >= (ssize_t)sizeof(struct sockaddr_in6)) {
+                struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *)&ss;
+                port = ntohs(sin6->sin6_port);
+                if (IN6_IS_ADDR_LOOPBACK(&sin6->sin6_addr)) {
+                    snprintf(ip_str, sizeof(ip_str), "127.0.0.1");
+                } else if (IN6_IS_ADDR_V4MAPPED(&sin6->sin6_addr)) {
+                    struct in_addr v4;
+                    memcpy(&v4, &sin6->sin6_addr.s6_addr[12], 4);
+                    inet_ntop(AF_INET, &v4, ip_str, sizeof(ip_str));
+                } else {
+                    inet_ntop(AF_INET6, &sin6->sin6_addr, ip_str, sizeof(ip_str));
+                }
+            }
+
+            pthread_mutex_lock(&g.mu);
+            int allowed = is_target_allowed_locked(ip_str, port);
+            int proxy_port = allowed ? lookup_proxy_port_locked(ip_str, port) : -1;
+            if (!allowed) {
+                g.cnt_connect_deny_policy++;
+            } else if (proxy_port <= 0) {
+                g.cnt_connect_deny_unmapped++;
+            }
+            pthread_mutex_unlock(&g.mu);
+
+            if (!allowed || proxy_port <= 0) {
+                resp.error = -EPERM;
+            } else {
+                int dup_fd = get_child_fd(req->pid, child_sockfd);
+                if (dup_fd < 0) {
+                    resp.error = -EPERM;
+                } else {
+                    int sock_dom = AF_INET;
+                    socklen_t dl = sizeof(sock_dom);
+                    (void)getsockopt(dup_fd, SOL_SOCKET, SO_DOMAIN, &sock_dom, &dl);
+                    int crc = -1;
+                    if (sock_dom == AF_INET6) {
+                        struct sockaddr_in6 p6;
+                        memset(&p6, 0, sizeof(p6));
+                        p6.sin6_family = AF_INET6;
+                        p6.sin6_port = htons((uint16_t)proxy_port);
+                        inet_pton(AF_INET6, "::ffff:127.0.0.1", &p6.sin6_addr);
+                        crc = connect(dup_fd, (struct sockaddr *)&p6, sizeof(p6));
+                    } else {
+                        struct sockaddr_in p4;
+                        memset(&p4, 0, sizeof(p4));
+                        p4.sin_family = AF_INET;
+                        p4.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                        p4.sin_port = htons((uint16_t)proxy_port);
+                        crc = connect(dup_fd, (struct sockaddr *)&p4, sizeof(p4));
+                    }
+                    if (crc < 0) {
+                        resp.error = -errno; /* preserves -EINPROGRESS natively! */
+                    } else {
+                        resp.val = 0;
+                        resp.error = 0;
+                    }
+                    close(dup_fd);
+                    if (crc == 0 || resp.error == -EINPROGRESS) {
+                        pthread_mutex_lock(&g.mu);
+                        g.cnt_connect_allow_proxied++;
+                        pthread_mutex_unlock(&g.mu);
+                    }
+                }
+            }
+        } else {
+            resp.error = -EPERM;
+        }
+    } else if (nr == SYS_bind) {
+        int child_sockfd = (int)req->data.args[0];
+        int dup_fd = get_child_fd(req->pid, child_sockfd);
+        int sock_dom = AF_UNSPEC;
+        if (dup_fd >= 0) {
+            socklen_t dl = sizeof(sock_dom);
+            (void)getsockopt(dup_fd, SOL_SOCKET, SO_DOMAIN, &sock_dom, &dl);
+            close(dup_fd);
+        }
+        /* Deny AF_INET / AF_INET6 / AF_UNIX bind */
+        (void)sock_dom;
+        pthread_mutex_lock(&g.mu);
+        g.cnt_bind_deny++;
+        pthread_mutex_unlock(&g.mu);
+        resp.error = -EPERM;
+    } else if (nr == SYS_sendto) {
+        int flags = (int)req->data.args[3];
+        pthread_mutex_lock(&g.mu);
+        if (flags & MSG_FASTOPEN) g.cnt_tfo_deny++;
+        else g.cnt_sendto_deny++;
+        pthread_mutex_unlock(&g.mu);
+        resp.error = -EPERM;
+    } else if (nr == SYS_sendmsg || nr == SYS_sendmmsg) {
+        int child_sockfd = (int)req->data.args[0];
+        int flags = (int)req->data.args[2];
+        int dup_fd = get_child_fd(req->pid, child_sockfd);
+        int allow_cont = 0;
+        if (dup_fd >= 0 && !(flags & MSG_FASTOPEN) && nr == SYS_sendmsg) {
+            int sock_dom = AF_UNSPEC, sock_type = 0;
+            socklen_t dl = sizeof(int);
+            (void)getsockopt(dup_fd, SOL_SOCKET, SO_DOMAIN, &sock_dom, &dl);
+            dl = sizeof(int);
+            (void)getsockopt(dup_fd, SOL_SOCKET, SO_TYPE, &sock_type, &dl);
+
+            struct msghdr mh;
+            memset(&mh, 0, sizeof(mh));
+            struct iovec loc = {.iov_base = &mh, .iov_len = sizeof(mh)};
+            struct iovec rem = {.iov_base = (void *)(uintptr_t)req->data.args[1], .iov_len = sizeof(mh)};
+            ssize_t rbytes = process_vm_readv(req->pid, &loc, 1, &rem, 1, 0);
+            int valid = (ioctl(nfd, SECCOMP_IOCTL_NOTIF_ID_VALID, &req->id) == 0);
+            if (rbytes == (ssize_t)sizeof(mh) && valid && mh.msg_name == NULL && mh.msg_namelen == 0) {
+                if (sock_dom == AF_UNIX) {
+                    allow_cont = 1;
+                    pthread_mutex_lock(&g.mu);
+                    g.cnt_sendmsg_unix_allow++;
+                    pthread_mutex_unlock(&g.mu);
+                } else if ((sock_dom == AF_INET || sock_dom == AF_INET6) && sock_type == SOCK_STREAM) {
+                    /* Connected TCP socket (already routed through Epoch Proxy!) */
+                    allow_cont = 1;
+                    pthread_mutex_lock(&g.mu);
+                    g.cnt_sendmsg_tcp_allow++;
+                    pthread_mutex_unlock(&g.mu);
+                }
+            }
+        }
+        if (dup_fd >= 0) close(dup_fd);
+        if (allow_cont) {
+            resp.flags = SECCOMP_USER_NOTIF_FLAG_CONTINUE;
+        } else {
+            pthread_mutex_lock(&g.mu);
+            if (flags & MSG_FASTOPEN) g.cnt_tfo_deny++;
+            else g.cnt_sendmsg_deny++;
+            pthread_mutex_unlock(&g.mu);
+            resp.error = -EPERM;
+        }
+    } else {
+        resp.error = -EPERM;
+    }
+
+    (void)ioctl(nfd, SECCOMP_IOCTL_NOTIF_SEND, &resp);
+
+    pthread_mutex_lock(&g.mu);
+    g.in_flight_notif--;
+    if (g.in_flight_notif == 0) {
+        pthread_cond_broadcast(&g.drain_cv);
+    }
+    pthread_mutex_unlock(&g.mu);
+}
+
+int main(int argc, char *argv[]) {
+    const char *ro_paths[128];
+    const char *rw_paths[128];
+    int n_ro = 0, n_rw = 0;
+    int cmd_idx = -1;
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--") == 0) {
+            cmd_idx = i + 1;
+            break;
+        } else if (strcmp(argv[i], "--ctrl-fd") == 0 && i + 1 < argc) {
+            g.ctrl_fd = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--ro") == 0 && i + 1 < argc && n_ro < 128) {
+            ro_paths[n_ro++] = argv[++i];
+        } else if (strcmp(argv[i], "--rw") == 0 && i + 1 < argc && n_rw < 128) {
+            rw_paths[n_rw++] = argv[++i];
+        } else if (strcmp(argv[i], "--proxy-map") == 0 && i + 1 < argc && g.n_maps < MAX_MAPS) {
+            /* format: dst_ip:dst_port=proxy_port */
+            char tmp[128];
+            snprintf(tmp, sizeof(tmp), "%s", argv[++i]);
+            char *eq = strchr(tmp, '=');
+            if (!eq) {
+                fprintf(stderr, "Bad --proxy-map: %s\n", tmp);
+                return 2;
+            }
+            *eq = '\0';
+            int pp = atoi(eq + 1);
+            if (pp <= 0 || pp > 65535 || parse_ip_port(tmp, g.maps[g.n_maps].dst_ip, &g.maps[g.n_maps].dst_port) < 0) {
+                fprintf(stderr, "Bad --proxy-map values: %s\n", argv[i]);
+                return 2;
+            }
+            g.maps[g.n_maps].proxy_port = (uint16_t)pp;
+            g.n_maps++;
+        } else {
+            fprintf(stderr, "Unknown arg: %s\n", argv[i]);
+            return 2;
+        }
+    }
+
+    if (g.ctrl_fd < 3 || cmd_idx < 0 || cmd_idx >= argc) {
+        fprintf(stderr, "Usage: %s --ctrl-fd <fd> [--ro p]... [--rw p]... [--proxy-map ip:p=lp]... -- <cmd> [args...]\n", argv[0]);
+        return 2;
+    }
+
+    int sp[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sp) < 0) {
+        perror("socketpair");
+        return 3;
+    }
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        perror("fork");
+        return 4;
+    }
+    if (pid == 0) {
+        /* Child: NEVER keeps ctrl_fd! */
+        close(g.ctrl_fd);
+        close(sp[0]);
+
+        if (apply_landlock(ro_paths, n_ro, rw_paths, n_rw) < 0) _exit(90);
+        int nfd = install_full_net_and_prctl_filter();
+        if (nfd < 0) {
+            perror("[s1b_net_supervisor] seccomp");
+            _exit(91);
+        }
+        /* Pass nfd number via write() (not sendmsg, which is trapped by seccomp!)
+           so parent duplicates it cleanly via pidfd_getfd(). */
+        if (write_all(sp[1], (const char *)&nfd, sizeof(nfd)) < 0) _exit(92);
+        /* Wait for parent GO ack before closing nfd and calling execvp */
+        char go = 0;
+        if (read(sp[1], &go, 1) != 1 || go != 'G') _exit(93);
+        close(nfd);
+        close(sp[1]);
+
+        execvp(argv[cmd_idx], &argv[cmd_idx]);
+        perror("[s1b_net_supervisor] execvp");
+        _exit(127);
+    }
+
+    close(STDIN_FILENO);
+    close(STDOUT_FILENO);
+    close(sp[1]);
+
+    g.child_pid = pid;
+    int nfd = recv_fd_via_pidfd(pid, sp[0]);
+    if (nfd < 0) {
+        fprintf(stderr, "[s1b_net_supervisor] failed to receive seccomp notify fd\n");
+        kill(pid, SIGKILL);
+        waitpid(pid, NULL, 0);
+        return 5;
+    }
+
+    pthread_t cth;
+    pthread_create(&cth, NULL, ctrl_thread_fn, NULL);
+    pthread_detach(cth);
+
+    /* Release child to execvp() */
+    char go = 'G';
+    if (write_all(sp[0], &go, 1) < 0) {
+        fprintf(stderr, "[s1b_net_supervisor] failed to release child\n");
+    }
+    close(sp[0]);
+
+    /* Main unotify event loop */
+    int child_status = 0;
+    while (!g.stop) {
+        struct pollfd pfd = {.fd = nfd, .events = POLLIN};
+        int pr = poll(&pfd, 1, 50);
+        if (pr > 0 && (pfd.revents & POLLIN)) {
+            struct seccomp_notif req;
+            memset(&req, 0, sizeof(req));
+            if (ioctl(nfd, SECCOMP_IOCTL_NOTIF_RECV, &req) == 0) {
+                handle_notif(nfd, &req);
+            }
+        }
+        pid_t w = waitpid(pid, &child_status, WNOHANG);
+        if (w == pid) {
+            break;
+        }
+    }
+
+    close(nfd);
+    if (waitpid(pid, &child_status, WNOHANG) == 0) {
+        kill(pid, SIGTERM);
+        waitpid(pid, &child_status, 0);
+    }
+    return WIFEXITED(child_status) ? WEXITSTATUS(child_status) : 0;
+}

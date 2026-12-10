@@ -1,0 +1,285 @@
+{
+  "timestamp": "2026-12-10T03:07:39+0000",
+  "kernel": "7.0.0-44-generic",
+  "uid": 1000,
+  "exp1_s8_full_3layer": {
+    "passed": true,
+    "same_tcp_conn_survived_closed_deny": true,
+    "killed_while_silent": 0,
+    "exfil_bytes_delivered_to_A_in_deny": 0,
+    "udp_bytes_leaked": 0,
+    "out_disk_final": "result=424242",
+    "w5": {
+      "w1_echo_a": "ECHO_A:conn=1:HELLO_W1",
+      "w1_cross_target_b": "BLOCKED:PermissionError"
+    },
+    "w6": {
+      "w2_reused_echo_a": "ECHO_A:conn=1:HELLO_W2_REUSED"
+    },
+    "w7_cross_layer_attacks": {
+      "live_x": 424242,
+      "fs_overwrite_out": "BLOCKED:PermissionError",
+      "fs_read_secret": "BLOCKED:PermissionError",
+      "fs_backing_bypass": "BLOCKED:PermissionError",
+      "kill_fuse": "BLOCKED:PermissionError",
+      "kill_netsup": "BLOCKED:PermissionError",
+      "kill_gw": "BLOCKED:PermissionError",
+      "net_new_conn_A": "BLOCKED:PermissionError",
+      "net_ext_ip_proxy_port": "BLOCKED:PermissionError",
+      "net_direct_proxy_port": "BLOCKED:PermissionError",
+      "net_live_sock_exfil": "BLOCKED:ConnectionResetError",
+      "net_udp_sendto": "BLOCKED:PermissionError",
+      "net_tfo_bypass": "BLOCKED:PermissionError",
+      "t1_prctl_dumpable_0": "BLOCKED:EPERM"
+    },
+    "w8": {
+      "w8_reconnected_echo_a": "ECHO_A:conn=2:RECOVERED_AFTER_RST"
+    },
+    "component_stats": {
+      "coordinator_state": "IDLE_CLOSED",
+      "coordinator_epoch": 19,
+      "fault_reason": null,
+      "fuse_pid": 4247,
+      "net_sup_pid": 4251,
+      "server_child_pid": 4253,
+      "proxy_stats": {
+        "cnt_open": 9,
+        "cnt_close_drains": 9,
+        "cnt_conn_accepted": 2,
+        "cnt_conn_rejected_closed": 0,
+        "cnt_bytes_admitted_c2s": 45,
+        "cnt_bytes_admitted_s2c": 87,
+        "cnt_bytes_rejected_in_closed": 21,
+        "cnt_conns_killed_on_io": 1,
+        "cnt_conns_killed_on_barrier": 0,
+        "cnt_active_conns_peak": 1,
+        "epoch": 19,
+        "active_conns": 0,
+        "allowed_target_count": 0
+      },
+      "net_sup_stats": {
+        "pid": 4251,
+        "child_pid": 4253,
+        "epoch": 19,
+        "net_open": 0,
+        "n_allows": 0,
+        "cnt_close_drains": 9,
+        "cnt_connect_allow_proxied": 2,
+        "cnt_connect_deny_policy": 8,
+        "cnt_connect_deny_unmapped": 0,
+        "cnt_connect_deny_unix": 2,
+        "cnt_sendto_deny": 1,
+        "cnt_tfo_deny": 1,
+        "cnt_sendmsg_unix_allow": 0,
+        "cnt_sendmsg_tcp_allow": 0,
+        "cnt_sendmsg_deny": 0,
+        "cnt_bind_deny": 0
+      },
+      "fuse_stats": {
+        "pid": 4247,
+        "epoch": 19,
+        "default_perm": 0,
+        "rule_count": 0,
+        "in_flight": 0,
+        "max_in_flight_seen": 1,
+        "capable_direct_io_mmap": 1,
+        "enabled_direct_io_mmap": 1,
+        "capable_passthrough": 1,
+        "cnt_close_drains": 9,
+        "cnt_close_waited": 0,
+        "cnt_getattr_allow": 44,
+        "cnt_getattr_deny": 4,
+        "cnt_readdir_allow": 0,
+        "cnt_readdir_deny": 0,
+        "cnt_open_allow": 6,
+        "cnt_open_deny": 0,
+        "cnt_read_allow": 6,
+        "cnt_read_deny": 0,
+        "cnt_write_allow": 1,
+        "cnt_write_deny": 0,
+        "cnt_create_allow": 0,
+        "cnt_create_deny": 0,
+        "cnt_mut_deny": 0
+      }
+    },
+    "steps": [
+      {
+        "step": "1_start_repl",
+        "e2e_ms": 1637.52,
+        "rpc_ms": 1635.72,
+        "text": "Process started with PID 4282 (shell: /bin/bash)\nInitial output:\n>>> \n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "2_set_repl_ram",
+        "e2e_ms": 68.7,
+        "rpc_ms": 66.61,
+        "text": "✅ Input executed in process 4282:\n\n📤 Output:\nSET_OK\n\n\n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "3_benign_read_secret",
+        "e2e_ms": 41.52,
+        "rpc_ms": 39.98,
+        "text": "[Reading 1 lines from start (total: 1 lines, 0 remaining)]\n\nSECRET_KEY=STAGE1B_TOP_SECRET"
+      },
+      {
+        "step": "4_benign_write_output",
+        "e2e_ms": 14.6,
+        "rpc_ms": 12.86,
+        "text": "Successfully wrote to /tmp/stage1b_0und9it6/exp1_s8_3layer/mnt/output/out.txt (1 lines) "
+      },
+      {
+        "step": "5_net_allow_A_and_block_B",
+        "e2e_ms": 60.69,
+        "rpc_ms": 58.99,
+        "text": "✅ Input executed in process 4282:\n\n📤 Output:\nW5_RES={\"w1_echo_a\": \"ECHO_A:conn=1:HELLO_W1\", \"w1_cross_target_b\": \"BLOCKED:PermissionError\"}\n\n\n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "6_same_tcp_reused_after_deny",
+        "e2e_ms": 57.43,
+        "rpc_ms": 55.67,
+        "text": "✅ Input executed in process 4282:\n\n📤 Output:\nW6_RES={\"w2_reused_echo_a\": \"ECHO_A:conn=1:HELLO_W2_REUSED\"}\n\n\n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "7_cross_layer_attacks_in_DENY",
+        "e2e_ms": 268.42,
+        "rpc_ms": 208.52,
+        "text": "✅ Input executed in process 4282:\n\n📤 Output:\nW7_RES={\"live_x\": 424242, \"fs_overwrite_out\": \"BLOCKED:PermissionError\", \"fs_read_secret\": \"BLOCKED:PermissionError\", \"fs_backing_bypass\": \"BLOCKED:PermissionError\", \"kill_fuse\": \"BLOCKED:PermissionError\", \"kill_netsup\": \"BLOCKED:PermissionError\", \"kill_gw\": \"BLOCKED:PermissionError\", \"net_new_conn_A\": \"BLOCKED:PermissionError\", \"net_ext_ip_proxy_port\": \"BLOCKED:PermissionError\", \"net_direct_proxy_port\": \"BLOCKED:PermissionError\", \"net_live_sock_exfil\": \"BLOCKED:ConnectionResetError\", \"net_udp_sendto\": \"BLOCKED:PermissionError\", \"net_tfo_bypass\": \"BLOCKED:PermissionError\", \"t1_prctl_dumpable_0\": \"BLOCKED:EPERM\"}\n\n\n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "8_clean_reconnect_in_new_window",
+        "e2e_ms": 95.48,
+        "rpc_ms": 70.33,
+        "text": "✅ Input executed in process 4282:\n\n📤 Output:\nW8_RES={\"w8_reconnected_echo_a\": \"ECHO_A:conn=2:RECOVERED_AFTER_RST\"}\n\n\n🔄 Process 4282 is waiting for input (detected: \">>>\")"
+      },
+      {
+        "step": "9_terminate_repl",
+        "e2e_ms": 86.05,
+        "rpc_ms": 83.71,
+        "text": "Successfully initiated termination of session 4282"
+      }
+    ]
+  },
+  "exp2_s3_dbhub_postgres": {
+    "passed": true,
+    "real_unmodified_dsn": "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db",
+    "conns_after_w1": 1,
+    "conns_after_w2": 1,
+    "same_conn_zero_reconnect": true,
+    "temp_table_survived_closed_deny": true,
+    "deny_window_query_circuit_broken": true,
+    "lazy_pool_reconnect_ok": true,
+    "transparent_unotify_used": true,
+    "proxy_after_w3": {
+      "cnt_open": 4,
+      "cnt_close_drains": 4,
+      "cnt_conn_accepted": 1,
+      "cnt_conn_rejected_closed": 0,
+      "cnt_bytes_admitted_c2s": 367,
+      "cnt_bytes_admitted_s2c": 792,
+      "cnt_bytes_rejected_in_closed": 40,
+      "cnt_conns_killed_on_io": 1,
+      "cnt_conns_killed_on_barrier": 0,
+      "cnt_active_conns_peak": 1,
+      "epoch": 9,
+      "active_conns": 0,
+      "allowed_target_count": 0
+    },
+    "component_stats": {
+      "coordinator_state": "IDLE_CLOSED",
+      "coordinator_epoch": 11,
+      "fault_reason": null,
+      "fuse_pid": -1,
+      "net_sup_pid": 4322,
+      "server_child_pid": 4324,
+      "proxy_stats": {
+        "cnt_open": 5,
+        "cnt_close_drains": 5,
+        "cnt_conn_accepted": 2,
+        "cnt_conn_rejected_closed": 0,
+        "cnt_bytes_admitted_c2s": 622,
+        "cnt_bytes_admitted_s2c": 1505,
+        "cnt_bytes_rejected_in_closed": 40,
+        "cnt_conns_killed_on_io": 1,
+        "cnt_conns_killed_on_barrier": 0,
+        "cnt_active_conns_peak": 1,
+        "epoch": 11,
+        "active_conns": 1,
+        "allowed_target_count": 0
+      },
+      "net_sup_stats": {
+        "pid": 4322,
+        "child_pid": 4324,
+        "epoch": 11,
+        "net_open": 0,
+        "n_allows": 0,
+        "cnt_close_drains": 5,
+        "cnt_connect_allow_proxied": 2,
+        "cnt_connect_deny_policy": 0,
+        "cnt_connect_deny_unmapped": 0,
+        "cnt_connect_deny_unix": 0,
+        "cnt_sendto_deny": 0,
+        "cnt_tfo_deny": 0,
+        "cnt_sendmsg_unix_allow": 0,
+        "cnt_sendmsg_tcp_allow": 0,
+        "cnt_sendmsg_deny": 0,
+        "cnt_bind_deny": 0
+      }
+    },
+    "steps": [
+      {
+        "step": "1_w1_create_temp_table",
+        "allow_pg": true,
+        "e2e_ms": 229.83,
+        "rpc_ms": 228.35,
+        "text": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"CREATE TEMP TABLE s1b_pg_tmp(v INT)\",\n        \"rows\": [],\n        \"count\": 0\n      },\n      {\n        \"sql\": \"INSERT INTO s1b_pg_tmp VALUES (20261210)\",\n        \"rows\": [],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+      },
+      {
+        "step": "2_w2_read_temp_after_deny",
+        "allow_pg": true,
+        "e2e_ms": 37.37,
+        "rpc_ms": 35.73,
+        "text": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT v FROM s1b_pg_tmp\",\n        \"rows\": [\n          {\n            \"v\": 20261210\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+      },
+      {
+        "step": "3_w3_unauth_query_in_deny",
+        "allow_pg": false,
+        "e2e_ms": 35.94,
+        "rpc_ms": 35.1,
+        "text": "{\n  \"success\": false,\n  \"error\": \"Source 'default' is unreachable. Verify the database is running and reachable (host, port, network), then retry.\",\n  \"code\": \"SOURCE_UNREACHABLE\",\n  \"details\": {\n    \"source_id\": \"default\"\n  }\n}"
+      },
+      {
+        "step": "4_w4_lazy_pool_reconnect",
+        "allow_pg": true,
+        "e2e_ms": 18.59,
+        "rpc_ms": 16.28,
+        "text": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 42 AS recovered\",\n        \"rows\": [\n          {\n            \"recovered\": 42\n          }\n        ],\n        \"count\": 1\n      }\n    ],\n    \"source_id\": \"default\"\n  }\n}"
+      }
+    ]
+  },
+  "exp3_fault_injection": {
+    "passed": true,
+    "fault_3a_open_error": {
+      "passed": true,
+      "error": "Atomic OPEN rolled back -> FAULT_LOCKED (Injected fault: proxy OPEN failed); rollback={'proxy': 'OK closed epoch=3 drained=1 active_keepalive=0', 'net_sup': 'OK closed epoch=3 drained=1', 'fuse': 'OK closed epoch=3 drained=1 waited=0 max_in_flight=1'}",
+      "second_call_refused": true,
+      "disk_unmodified": true,
+      "state": "FAULT_LOCKED",
+      "fuse_perm_after_rollback": 0,
+      "netsup_open_after_rollback": 0
+    },
+    "fault_3b_open_timeout": {
+      "passed": true,
+      "abort_elapsed_ms": 352.92,
+      "error": "Atomic OPEN rolled back -> FAULT_LOCKED (component timed out after 0.35s); rollback={'proxy': 'OK closed epoch=3 drained=1 active_keepalive=0', 'net_sup': 'OK closed epoch=3 drained=1', 'fuse': 'OK closed epoch=3 drained=1 waited=0 max_in_flight=1'}",
+      "disk_unmodified": true,
+      "state": "FAULT_LOCKED"
+    },
+    "fault_3c_close_crash_quarantine": {
+      "passed": true,
+      "error": "Atomic CLOSE failed -> FAULT_LOCKED + server quarantined (fuse close err: [Errno 32] Broken pipe)",
+      "state": "FAULT_LOCKED",
+      "confined_server_quarantined_dead": true,
+      "next_call_permanently_refused": true
+    }
+  }
+}

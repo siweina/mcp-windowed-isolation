@@ -29,4 +29,5 @@ stage_0_3_e2e/s03_windowed_fuse
 stage_0_3_e2e/s03_landlock_exec
 stage_1a_hardened/s1a_windowed_fuse
 stage_1a_hardened/s1a_landlock_exec
+stage_1b_integrated/s1b_net_supervisor
 
