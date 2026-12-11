@@ -1,32 +1,80 @@
-# mcp-windowed-isolation
+# EpochGate (`mcp-windowed-isolation`)
 
-> **Private Research Working Repository** — Do **not** flip this working repository directly to Public during double-blind peer review; export a sanitized, history-free anonymous artifact package before submission.
+**Unprivileged Call-Windowed Capability Control for Stateful Black-Box MCP Servers**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Author:** Minghui Liu (Independent Researcher, ORCID: [`0009-0002-9200-4852`](https://orcid.org/0009-0002-9200-4852))  
+**Preprint:** [`paper/preprint_en_v1.md`](paper/preprint_en_v1.md) · [`paper/EpochGate_Preprint_v1.1.pdf`](paper/EpochGate_Preprint_v1.1.pdf) (Preprint v1.1, prepared for *IEEE Transactions on Dependable and Secure Computing*)
+
+---
 
 ## Overview
 
-Unprivileged Linux runtime research for **call-windowed capability activation and cross-window resource control on unmodified, stateful black-box MCP servers**.
+**EpochGate** is a strictly unprivileged (`uid=1000`, `CapEff=0`) Linux call-windowed capability runtime for unmodified, stateful Model Context Protocol (MCP) servers. It resolves the tool-to-process granularity mismatch without requiring `root` privileges, BPF-LSM loading, or upstream server modifications:
 
-Core technical focus:
-1. **Operation-level (per-request) windowed FUSE file I/O gating + Landlock ABI 8 static ceiling**: enforces `DENY` / `RO` / `RW` per path and per operation (including `O_RDWR` read-only enforcement for SQLite `read_query`, same-file `RW -> RO` revocation, strict `getattr`/`readdir` metadata gating, and close-window `in_flight` drain barrier) without breaking live process/sub-runtime state.
-2. **Cross-window control for persistent TCP/TLS connections**: silent keep-alive, suspend-window outbound payload circuit-breaking, and lazy reconnect evaluation with explicit pre-/post-revocation byte accounting.
-3. **Noise-separated Observed Resource Footprint**: automated separation of `attributed` vs. `unattributed-background` vs. `unobserved` events to generate candidate per-tool policies for non-code-execution tools.
+1. **Monotonic Kernel Static Ceiling (`epochgate_net_sup`):** Combines Linux Landlock ABI 8 (hiding host `<backing>`, restricting TCP connect to local proxy ports, enabling `LANDLOCK_SCOPE_SIGNAL | LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET` and `ptrace_read` domain protection), `prctl(PR_SET_DUMPABLE, 0)` across all three TCB processes (`/proc/<pid>/environ` shielding), and a 58-instruction zero-`CONTINUE` seccomp-BPF filter blocking `io_uring`, UDP/SCTP, `AF_UNIX DGRAM`, `MSG_FASTOPEN`, and child `PR_SET_DUMPABLE != 1`.
+2. **Reversible Epoch-Synchronized Enforcement Planes:**
+   - **`epochgate_fuse.c`** (838 LOC): `openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)` userspace FUSE broker (`direct_io=1`, `FUSE_CAP_DIRECT_IO_ALLOW_MMAP`, kernel passthrough disabled) enforcing per-path/per-operation `DENY`/`RO`/`RW`, `O_RDWR` read-only mediation, `getattr`/`readdir` gating, live-descriptor suspension/resumption, and `in_flight` close drain barriers.
+   - **`epochgate_net_sup.c`** (827 LOC): Parent-process `seccomp_unotify` + `pidfd_getfd()` dialer validating `(dst_ip, dst_port)` with zero `CONTINUE` and transparently routing authorized TCP connections to mapped loopback proxy ports, with subreaper process-tree cleanup.
+   - **`epochgate_proxy.py`** (360 LOC) & **`epochgate_coordinator.py`** (540 LOC): Protocol-agnostic in-process multi-target epoch TCP proxy (silent keep-alive across unauthorized windows, 0 B client-payload admission + `RST` circuit-breaking, `EVENT_WRITE` backpressure queuing, pre-open `MSG_PEEK` sweep, lazy pool reconnection) coordinated via monotonic-epoch atomic transitions and cross-`setsid()` fail-closed quarantine.
+3. **Black-Box Observed Resource Footprint (`stage_2b_expansion/general_profiler.py` & `stage_2d_footprint/footprint_engine.py`):** Frozen three-signal attribution denoiser and mutation-aware candidate policy synthesizer (`O_RDWR -> RO` downgrade + argument parameterization) strictly intersected with a trusted `CallerGrant` envelope.
 
-## Repository Layout
+---
 
-- `研究大纲与查重分析.md` — Living research outline, threat model, related-work matrix (incl. `Meta MCPGuard-Dynamic`, `NCryptfs`, `Sandlock`, `CompGuard`, `Germline`, `MAP`, `LotAGuard`), and Go/No-Go roadmap (currently v1.0).
-- `竞品精读/` — First-hand verification of related 2026 works and hands-on `sandlock==0.9.2` boundary experiments (`Stage 0.1` & `Stage 0.1b`).
-- `stage_p/` — Unprivileged Linux 7.0 kernel primitive pre-checks (`P.1` Landlock + 5-syscall `seccomp_unotify` + `PR_SET_DUMPABLE` defense; `P.2` FUSE live-fd suspend/resume & SQLite WAL; `P.3` TCP epoch barrier & reconnect state machine).
-- `stage_0_2_sampling/` — Pre-registered 10-server stratified feasibility sampling (`Stage 0.2`, automated attribution, `dbhub` Run C live `RST` test, Gate #1: `3/9` non-demo GO).
-- `stage_0_3_e2e/` — Upgraded per-path/per-op FUSE broker (`s03_windowed_fuse.c`), Landlock ABI 8 launcher (`s03_landlock_exec.c`), and 5-way head-to-head E2E evaluation (`Native`, `Static_Union_Landlock`, `Per_Call_Restart`, `Sandlock_0_9_2_PolicyFn`, `Ours`) on unmodified `mcp-server-sqlite==2025.4.25` and `@wonderwhy-er/desktop-commander@0.3.5`.
-- `stage_1a_hardened/` — TCB isolation (anonymous `socketpair` `--ctrl-fd`, `LANDLOCK_SCOPE_SIGNAL | LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET`), server-profile policy derivation (`gateway_policy.py`), `Static_Exact_Union`, SQLite `journal_mode=OFF` direct-write revocation, and concurrent drain barrier stress test.
-- `stage_1b_integrated/` — Unified 3-layer runtime (`s1b_net_supervisor.c` + `s1b_windowed_proxy.py` + `gateway_coordinator.py`) verified on unmodified S8 & S3 (`@bytebase/dbhub` + PostgreSQL 18.7) plus fault injection.
-- `stage_1c_hardened/` — Final Stage 1 kernel/state-machine closure: explicit BPF `io_uring` block, pure-register `SYS_socket` BPF eliminating `sendmsg` `CONTINUE` TOCTOU (`cnt_sendmsg_unotify=0`), FUSE `openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)`, monotonic epoch guards, cross-`setsid()` full process-tree quarantine, `EVENT_WRITE` proxy backpressure, `Protocol Arg Filter + Static_Exact_Union` combined baseline, and fair identical-workload latency benchmarks.
+## Key Verified Results (Linux `7.0.0-48-generic`, `uid=1000`, `CapEff=0`)
 
-## Current Verification Milestones (Linux 7.0.0-44, `uid=1000`, `CapEff=0`)
+- **Pre-Specified 25-Server Ecosystem Study** (Cohort 2 locked prior to execution at commit [`44e0fda`](https://github.com/siweina/mcp-windowed-isolation/commit/44e0fdaff7ac6f202cce6b17273b4201f72c3d21), 0 source edits, 0 substitutions): **39.1%** (`9/23`, 95% Wilson CI: `22.2%–59.2%`) of unique non-demo packages combine live-state restart loss (`M1`) with enforceable privilege heterogeneity (`M5`).
+- **Unified Three-Layer Integration (`stage_final_unified/unified_regression_results.json`):**
+  - **`Exp-EnvShield` (`U1`):** Verifies same-UID `/proc/<pid>/environ` leakage on `DUMPABLE=1` peers under `yama/ptrace_scope=1` and proves 3/3 TCB `PR_SET_DUMPABLE(0)` + 4/4 Landlock `PTRACE_MODE_READ` blocking without breaking parent `pidfd_getfd()`.
+  - **`Exp-UnifiedS8` (`U2`):** Blocks **21/21** cross-layer attack probes on unmodified `@wonderwhy-er/desktop-commander@0.3.5` (0 B sink delta, `cnt_sendmsg_unotify=0`, 1.64 ms median control overhead) while preserving live Python REPL state (`X=424242`) and TCP `conn=1` across an `IDLE_CLOSED` gap.
+  - **`Exp-SameKernelBench` & `Exp-MultiDSN` (`U3`):** Same-kernel `Linux 7.0.0-48-generic` warm median latency **5.41 ms** (`S4` SQLite, vs. Native 4.54 ms / Sandlock 10.94 ms / Cold Restart 1,006.36 ms) and **15.75 ms** (`S8`, vs. Native 11.65 ms / Sandlock 15.72 ms p95 39.47 ms vs. EpochGate p95 27.47 ms); preserves PostgreSQL 18.7 `pg_backend_pid() = 9477` across an unauthorized `NET=DENY` SQLite window (`1 -> 1 -> 1` proxy connections, `W4` 0 B admitted / 0 rows).
+  - **`Exp-RealSandlockLearn` (`U4`):** On identical 5-server held-out tests (14 benign / 5 enforcement), **EpochGate Footprint (+Grant)** achieves **14/14 (0.0% FDR)** and **5/5 (100%)** vs. **12/14 (14.3% FDR)** and **2/5 (40.0%)** for live upstream `sandlock learn` (CLI v0.9.2).
 
-- [x] **Stage P (`P.1` / `P.2` / `P.3`)**: Primitives verified and re-audited (including 5-syscall UDP/TFO trap and `PR_SET_DUMPABLE` defense).
-- [x] **Stage 0.1b (`Sandlock 0.9.2`)**: Hands-on verification of reversible `deny_path`/`allow_path` and 3 proven structural gaps.
-- [x] **Stage 0.2 (Pre-registered 10-server sampling)**: `3/9` non-demo GO; optional taint module pruned (`M6 < 25%`).
-- [x] **Stage 0.3 (File-side 5-way E2E on S4 & S8)**: Only system preserving live `memo://insights` and interactive Python REPL while blocking 100% of unauthorized writes, metadata leaks, and host-path bypasses.
-- [x] **Stage 1A / 1B / 1C (Hardened Unified 3-Layer Runtime Closure)**: All P0 & red-team audit items cleared (`ALL_PASSED=True`, exit code `0`): `io_uring` blocked (`EPERM`), zero-`CONTINUE` `SYS_socket` BPF (`23,990` kernel `msg_name` race rejections, `0B` leaked, `cnt_sendmsg_unotify=0`), `openat2` symlink escapes blocked (`ELOOP`), monotonic epoch + mid/last partial rollback + cross-`setsid()` process-tree quarantine, 4 MiB `EVENT_WRITE` backpressure verified, combined `Protocol Arg Filter + Static_Exact_Union` baseline evaluated, and fair identical-workload `p50`/`p95` latencies measured on S8, S4, and S3 (`dbhub` + PostgreSQL 18.7).
-- [ ] **Stage 2**: 20–30+ server expansion, benign code-execution usability evaluation, cross-privilege persistent TCP reuse study, and general Observed Resource Footprint evaluation.
+---
+
+## Repository Structure
+
+| Path | Description |
+|---|---|
+| [`epochgate/`](epochgate/) | **Final unified EpochGate runtime** (`epochgate_fuse.c`, `epochgate_net_sup.c`, `epochgate_coordinator.py`, `epochgate_proxy.py`, `epochgate_policy.py` — 2,742 LOC) |
+| [`stage_final_unified/`](stage_final_unified/) | Unified Linux `7.0.0-48-generic` regression suite (`U1–U4`) and archived `unified_regression_results.json` |
+| [`paper/`](paper/) | Preprint Markdown (`preprint_en_v1.md`), PDF (`EpochGate_Preprint_v1.1.pdf`), PDF builder (`build_preprint_pdf.py`), figure generator (`generate_figures.py`), 6 publication figures (`figures/`), and provenance-verified exposure model (`compute_exposure_model.py`, `exposure_model_verified.json`) |
+| [`competitor_audit/`](competitor_audit/) | ASCII-normalized `Sandlock 0.9.2` boundary audit JSON (`stage01b_sandlock_results.json`) |
+| [`stage_p/`](stage_p/) | Kernel primitive verification harnesses (`P.1` unotify/Landlock/DNS, `P.2` FUSE live-fd/mmap/WAL, `P.3` TCP epoch barrier) |
+| [`stage_0_2_sampling/`](stage_0_2_sampling/) | Cohort 1 (`S1–S10`) sampling scripts and `stage02_results.json` |
+| [`stage_0_3_e2e/`](stage_0_3_e2e/) | Initial 5-way file-side E2E evaluation (`stage03_e2e_results.json`) |
+| [`stage_1a_hardened/`](stage_1a_hardened/) – [`stage_1c_hardened/`](stage_1c_hardened/) | TCB isolation, drain barriers, `io_uring`, zero-`CONTINUE` `sendmsg` TOCTOU, `openat2`, fault quarantine, and backpressure verification logs |
+| [`stage_2a_mcpguard/`](stage_2a_mcpguard/) | Head-to-head evaluation against untouched `Meta MCPGuard-Dynamic` (`d91e9d78`) and post-acquisition `Exp-PostAcq` (`stage2a_results.json`) |
+| [`stage_2b_expansion/`](stage_2b_expansion/) | Frozen three-signal denoiser (`general_profiler.py`) and pre-specified Cohort 2 (`S11–S25`) expansion (`stage2b_results.json`) |
+| [`stage_2c_usability/`](stage_2c_usability/) | Four-regime code-execution usability vs. security Pareto ablation on `S8` and `S17` (`stage2c_results.json`) |
+| [`stage_2d_footprint/`](stage_2d_footprint/) | Footprint candidate synthesizer (`footprint_engine.py`), held-out `H1–H5`/`NT1–NT4` denoiser tests, live `CapEff=0` tests, and cold-start poisoning (`stage2d_results.json`) |
+
+---
+
+## Building & Reproducing Locally
+
+### 1. Compile Unified EpochGate C Binaries (Linux `>= 6.6`, `libfuse3-dev`)
+```bash
+gcc -O2 -Wall -Wextra -Werror epochgate/epochgate_fuse.c -o epochgate/epochgate_fuse $(pkg-config --cflags --libs fuse3) -lpthread
+gcc -O2 -Wall -Wextra -Werror epochgate/epochgate_net_sup.c -o epochgate/epochgate_net_sup -lpthread
+```
+
+### 2. Regenerate Exposure Model, Figures, and Preprint PDF (from archived JSONs)
+```bash
+python3 paper/compute_exposure_model.py
+python3 paper/generate_figures.py
+python3 paper/build_preprint_pdf.py
+```
+
+### 3. Run Unified Final Regression Suite (Linux `7.0+`, `uid=1000`, `CapEff=0`)
+```bash
+export EPOCHGATE_PG_DSN="postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"
+python3 stage_final_unified/run_unified_regression.py
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). Dynamically links system `libfuse3` (LGPL-2.1) at runtime.
