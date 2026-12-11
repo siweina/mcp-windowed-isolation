@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Publication-grade IEEE TDSC figure generator for WinGate (QA-audited v2).
+Publication-grade IEEE TDSC figure generator for EpochGate (v3 — unified Linux 7.0.0-48).
 
 ALL quantitative values in Figures 2, 3b, 4, 5, and 6 (and all verification
 checks for Figure 3a) are loaded directly at runtime from the archived JSON
-experiment artifacts under F:\\antigravity\\mcp_sparse_activation\\ and the
+experiment artifacts under F:\\antigravity\\mcp_sparse_activation\\, including
+stage_final_unified\\unified_regression_results.json (same-kernel Linux 7.0.0-48
+paired benchmarks + real upstream sandlock learn CLI v0.9.2) and the
 provenance-verified analytical exposure model paper\\exposure_model_verified.json.
 
 Outputs both 300-DPI PNG and vector TrueType-embedded PDF for all 6 figures into:
@@ -43,6 +45,7 @@ JSON_PATHS = {
     "stage2d": WORKSPACE_ROOT / "stage_2d_footprint" / "stage2d_results.json",
     "sandlock": WORKSPACE_ROOT / "竞品精读" / "stage01b_sandlock_results.json",
     "exposure": WORKSPACE_ROOT / "paper" / "exposure_model_verified.json",
+    "unified": WORKSPACE_ROOT / "stage_final_unified" / "unified_regression_results.json",
 }
 
 # Okabe-Ito + muted academic IEEE palette (colorblind-safe)
@@ -98,7 +101,7 @@ def save_figure(fig: plt.Figure, stem: str) -> tuple[Path, Path]:
 
 
 # ===========================================================================
-# FIGURE 1: WinGate 3-Layer Unprivileged Architecture Schematic (QA v2)
+# FIGURE 1: EpochGate 3-Layer Unprivileged Architecture Schematic (v3)
 # ===========================================================================
 def build_fig1_architecture() -> dict[str, Any]:
     fig, ax = plt.subplots(figsize=(12.8, 7.7))
@@ -143,7 +146,7 @@ def build_fig1_architecture() -> dict[str, Any]:
     # --- Title & Evenly Spaced Legend (zero swatch-to-text overlap) ---
     ax.text(
         50, 69.3,
-        "WinGate: Unprivileged Call-Windowed Capability Control (Linux 7.0, uid=1000, CapEff=0)",
+        "EpochGate: Unprivileged Call-Windowed Capability Control (Linux 7.0, uid=1000, CapEff=0)",
         ha="center", va="center", fontsize=11.6, fontweight="bold", color="#0F172A",
     )
 
@@ -177,7 +180,7 @@ def build_fig1_architecture() -> dict[str, Any]:
     ax.text(24.5, 58.0, "stdio\nJSON-RPC", ha="center", va="center", fontsize=7.6, fontweight="bold", color=C_NAVY)
 
     draw_box(28.4, 48.6, 70.6, 14.5, FILL_NAVY, C_NAVY, lw=1.6)
-    draw_header_bar(29.0, 60.2, 69.4, 2.35, "WinGate Protocol Gateway, Policy Engine & GatewayCoordinator", C_NAVY, fontsize=9.1)
+    draw_header_bar(29.0, 60.2, 69.4, 2.35, "EpochGate Protocol Gateway, Policy Engine & GatewayCoordinator", C_NAVY, fontsize=9.1)
 
     # Clear vertical breathing room above FSM error route (y=58.5 vs error line y=55.8)
     ax.text(
@@ -246,8 +249,8 @@ def build_fig1_architecture() -> dict[str, Any]:
     )
     ax.text(
         50.0, 41.05,
-        "Uninherited --ctrl-fd fds (no path) + Landlock ABI 8 SCOPE_SIGNAL | SCOPE_ABSTRACT_UNIX_SOCKET TCB isolation",
-        ha="center", va="center", fontsize=7.95, color="#334155",
+        "Uninherited --ctrl-fd fds + PR_SET_DUMPABLE(0) TCB /proc/environ shield + Landlock ABI 8 SIGNAL|UNIX scope",
+        ha="center", va="center", fontsize=7.8, color="#334155",
     )
 
     draw_arrow((16.3, 39.75), (16.3, 36.65), color=C_NAVY, lw=1.6, style="<|-|>")
@@ -263,9 +266,9 @@ def build_fig1_architecture() -> dict[str, Any]:
     # TIER 2: Enforcement Tier — 3 Parallel Modules (y = 17.6 .. 36.4)
     # Wrapped cleanly so ZERO text touches or overflows any box border!
     # =======================================================================
-    # (a) s2c_windowed_fuse (x=1.0..31.6, w=30.6)
+    # (a) epochgate_fuse (x=1.0..31.6, w=30.6)
     draw_box(1.0, 17.6, 30.6, 18.8, FILL_SAGE, C_SAGE, lw=1.6)
-    draw_header_bar(1.6, 33.6, 29.4, 2.3, "(a) s2c_windowed_fuse", C_SAGE, fontsize=8.9)
+    draw_header_bar(1.6, 33.6, 29.4, 2.3, "(a) epochgate_fuse", C_SAGE, fontsize=8.9)
     ax.text(16.3, 32.0, "Reversible File & Metadata Plane", ha="center", va="center", fontsize=8.05, fontweight="bold", color="#065F46")
     fuse_lines = [
         "• libfuse3 direct_io=1 + ALLOW_MMAP",
@@ -278,28 +281,28 @@ def build_fig1_architecture() -> dict[str, Any]:
     ]
     ax.text(2.0, 30.6, "\n".join(fuse_lines), ha="left", va="top", fontsize=7.35, color="#0F172A", linespacing=1.42)
 
-    # (b) s2_net_supervisor (x=34.2..65.8, w=31.6)
+    # (b) epochgate_net_sup (x=34.2..65.8, w=31.6)
     draw_box(34.2, 17.6, 31.6, 18.8, FILL_TEAL, C_TEAL, lw=1.6)
-    draw_header_bar(34.8, 33.6, 30.4, 2.3, "(b) s2_net_supervisor (Parent)", C_TEAL, fontsize=8.9)
-    ax.text(50.0, 32.0, "Static Ceiling + Dialer (CapEff=0)", ha="center", va="center", fontsize=8.05, fontweight="bold", color="#075985")
+    draw_header_bar(34.8, 33.6, 30.4, 2.3, "(b) epochgate_net_sup (Parent)", C_TEAL, fontsize=8.9)
+    ax.text(50.0, 32.3, "Static Ceiling + Dialer (CapEff=0)", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#075985")
     sup_static = [
         "• Landlock ABI 8: hides <backing>,",
-        "  proxy-port TCP, SIGNAL|UNIX scope",
+        "  proxy-port TCP, SIGNAL|UNIX|ptrace",
         "• 58-insn pure-reg BPF (0 CONTINUE):",
         "  io_uring, UDP/SCTP, TFO, DUMPABLE≠1",
-        "• PR_SET_PDEATHSIG + subreaper kill",
+        "• DUMPABLE(0) + subreaper tree kill",
     ]
-    ax.text(35.2, 30.6, "\n".join(sup_static), ha="left", va="top", fontsize=7.3, color="#0F172A", linespacing=1.36)
-    draw_box(35.4, 18.4, 29.2, 3.85, FILL_SAGE, C_SAGE, lw=1.2, r=0.55, zorder=3)
+    ax.text(35.2, 31.15, "\n".join(sup_static), ha="left", va="top", fontsize=7.25, color="#0F172A", linespacing=1.28)
+    draw_box(35.4, 18.15, 29.2, 4.45, FILL_SAGE, C_SAGE, lw=1.2, r=0.55, zorder=3)
     ax.text(
-        50.0, 20.32,
+        50.0, 20.38,
         "seccomp_unotify + pidfd_getfd\nDuplicates child sock fd &\ndials mapped loopback proxy",
-        ha="center", va="center", fontsize=7.15, fontweight="bold", color="#065F46", linespacing=1.20, zorder=4,
+        ha="center", va="center", fontsize=7.0, fontweight="bold", color="#065F46", linespacing=1.18, zorder=4,
     )
 
-    # (c) s1c_windowed_proxy (x=68.4..99.0, w=30.6)
+    # (c) epochgate_proxy (x=68.4..99.0, w=30.6)
     draw_box(68.4, 17.6, 30.6, 18.8, FILL_SAGE, C_SAGE, lw=1.6)
-    draw_header_bar(69.0, 33.6, 29.4, 2.3, "(c) s1c_windowed_proxy", C_SAGE, fontsize=8.9)
+    draw_header_bar(69.0, 33.6, 29.4, 2.3, "(c) epochgate_proxy", C_SAGE, fontsize=8.9)
     ax.text(83.7, 32.0, "Reversible Established-TCP Plane", ha="center", va="center", fontsize=8.05, fontweight="bold", color="#065F46")
     proxy_lines = [
         "• Multi-target loopback proxy (in-proc)",
@@ -512,28 +515,28 @@ def build_fig2_cohort_sensitivity() -> dict[str, Any]:
     ax1.spines["right"].set_visible(False)
 
     x = np.arange(len(ladder_labels))
-    w = 0.39
-    b1 = ax2.bar(x - w / 2 - 0.015, pkg_pcts, width=w, color=C_NAVY, edgecolor="#0F172A", lw=0.7, label="23 Unique Non-Demo Pkgs", zorder=3)
-    b2 = ax2.bar(x + w / 2 + 0.015, slot_pcts, width=w, color=C_SKY, edgecolor=C_TEAL, lw=0.75, label="24 Non-Demo Config Slots", zorder=3)
+    w = 0.37
+    b1 = ax2.bar(x - w / 2 - 0.025, pkg_pcts, width=w, color=C_NAVY, edgecolor="#0F172A", lw=0.7, label="23 Unique Non-Demo Pkgs", zorder=3)
+    b2 = ax2.bar(x + w / 2 + 0.025, slot_pcts, width=w, color=C_SKY, edgecolor=C_TEAL, lw=0.75, label="24 Non-Demo Config Slots", zorder=3)
 
-    # Put counts cleanly above bars and % inside bars (plenty of horizontal room, zero cramping!)
+    # Put counts cleanly inside bars & crisp 7.3pt % above bars with gentle outward nudge (zero L3/L4/L5 collision!)
     for rect, cnt, pct in zip(b1, pkg_counts, pkg_pcts):
         ax2.text(
-            rect.get_x() + rect.get_width() / 2, pct + 1.0, f"{pct:.1f}%",
-            ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=C_NAVY,
+            rect.get_x() + rect.get_width() / 2 - 0.02, pct + 1.0, f"{pct:.1f}%",
+            ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_NAVY,
         )
         ax2.text(
             rect.get_x() + rect.get_width() / 2, pct * 0.50, f"{cnt}/{n_pkg}",
-            ha="center", va="center", fontsize=8.1, fontweight="bold", color="white",
+            ha="center", va="center", fontsize=7.9, fontweight="bold", color="white",
         )
     for rect, cnt, pct in zip(b2, slot_counts, slot_pcts):
         ax2.text(
-            rect.get_x() + rect.get_width() / 2, pct + 1.0, f"{pct:.1f}%",
-            ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#075985",
+            rect.get_x() + rect.get_width() / 2 + 0.02, pct + 1.0, f"{pct:.1f}%",
+            ha="center", va="bottom", fontsize=7.3, fontweight="bold", color="#075985",
         )
         ax2.text(
             rect.get_x() + rect.get_width() / 2, pct * 0.50, f"{cnt}/{n_slot}",
-            ha="center", va="center", fontsize=8.1, fontweight="bold", color="#0F172A",
+            ha="center", va="center", fontsize=7.9, fontweight="bold", color="#0F172A",
         )
 
     ax2.set_xticks(x)
@@ -561,6 +564,7 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
     s2a = load_json("stage2a")
     s2c = load_json("stage2c")
     slk = load_json("sandlock")
+    uni = load_json("unified")
 
     s4_1a = s1a["exp3a_workload_A_S4_sqlite"]
     s8_1c = s1c["exp3a_s8_combined_baseline_and_latency"]
@@ -570,6 +574,8 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
     a4_net = s2a["exp_a4_post_acquisition"]["A4b_s3_dbhub_and_net"]
     s4_03 = s03["workload_A_S4_sqlite"]
     s8_03 = s03["workload_B_S8_desktop_commander"]
+    u3_s4 = uni["exp_u3_same_kernel_benchmarks"]["s4"]
+    u3_s8 = uni["exp_u3_same_kernel_benchmarks"]["s8"]
 
     def b2s(cond: bool) -> str:
         return "PASS" if cond else "FAIL"
@@ -581,7 +587,7 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
         "Sandlock 0.9.2 (PolicyFn)",
         "MCPGuard Exact* (root)",
         "MCPGuard DenyIdle* (root)",
-        "WinGate (CapEff=0)",
+        "EpochGate (CapEff=0)",
     ]
     col_labels = [
         "Unpriv.\nCapEff=0",
@@ -716,38 +722,45 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
         ],
     ]
 
-    # Paired per-stage latency entries (explicitly separated by Stage 1C vs 2A!)
+    # Strictly SAME-KERNEL (Linux 7.0.0-48-generic) paired identical-workload latencies!
     lat_entries = [
         (
-            "Native\n(1C)",
-            s1c["exp3b_s4_fair_latency"]["Native_Warm_Read_n20"]["p50_ms"],
-            s1c["exp3b_s4_fair_latency"]["Native_Warm_Read_n20"]["p95_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Native"]["warm_read_file_n20"]["p50_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Native"]["warm_read_file_n20"]["p95_ms"],
+            "Native",
+            u3_s4["Native"]["p50_ms"],
+            u3_s4["Native"]["p95_ms"],
+            u3_s8["Native"]["p50_ms"],
+            u3_s8["Native"]["p95_ms"],
         ),
         (
-            "WinGate\n(1C)",
-            s1c["exp3b_s4_fair_latency"]["Ours_Hardened_1C_Warm_Read_n20"]["p50_ms"],
-            s1c["exp3b_s4_fair_latency"]["Ours_Hardened_1C_Warm_Read_n20"]["p95_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Ours_Hardened_1C"]["warm_read_file_n20"]["p50_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Ours_Hardened_1C"]["warm_read_file_n20"]["p95_ms"],
+            "Static Exact\nUnion",
+            u3_s4["Static_Exact_Union"]["p50_ms"],
+            u3_s4["Static_Exact_Union"]["p95_ms"],
+            u3_s8["Static_Exact_Union"]["p50_ms"],
+            u3_s8["Static_Exact_Union"]["p95_ms"],
         ),
         (
-            "Per-Call\nRestart (1C)",
-            s1c["exp3b_s4_fair_latency"]["Per_Call_Restart_Landlock_RO_Same_Read_Cold_n10"]["cold_full_spawn_init_call_close_p50_ms"],
-            s1c["exp3b_s4_fair_latency"]["Per_Call_Restart_Landlock_RO_Same_Read_Cold_n10"]["cold_full_spawn_init_call_close_p95_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Per_Call_Restart_Same_Read_Cold"]["p50_ms"],
-            s1c["exp3a_s8_combined_baseline_and_latency"]["Per_Call_Restart_Same_Read_Cold"]["p95_ms"],
+            "EpochGate\n(CapEff=0)",
+            u3_s4["EpochGate_Unified"]["p50_ms"],
+            u3_s4["EpochGate_Unified"]["p95_ms"],
+            u3_s8["EpochGate_Unified"]["p50_ms"],
+            u3_s8["EpochGate_Unified"]["p95_ms"],
         ),
         (
-            "WinGate\n(2A)",
-            s4_2a["Ours_Stage2_Unprivileged"]["warm_read_query_n20"]["p50_ms"],
-            s4_2a["Ours_Stage2_Unprivileged"]["warm_read_query_n20"]["p95_ms"],
-            s8_2a["Ours_Stage2_Unprivileged"]["warm_read_file_n20"]["p50_ms"],
-            s8_2a["Ours_Stage2_Unprivileged"]["warm_read_file_n20"]["p95_ms"],
+            "Sandlock 0.9.2\n(PolicyFn)",
+            u3_s4["Sandlock_0_9_2"]["p50_ms"],
+            u3_s4["Sandlock_0_9_2"]["p95_ms"],
+            u3_s8["Sandlock_0_9_2"]["p50_ms"],
+            u3_s8["Sandlock_0_9_2"]["p95_ms"],
         ),
         (
-            "MCPGuard\nExact (2A§)",
+            "Per-Call\nRestart (Cold)",
+            u3_s4["Per_Call_Restart_Landlock_RO"]["p50_ms"],
+            u3_s4["Per_Call_Restart_Landlock_RO"]["p95_ms"],
+            u3_s8["Per_Call_Restart_Cold"]["p50_ms"],
+            u3_s8["Per_Call_Restart_Cold"]["p95_ms"],
+        ),
+        (
+            "MCPGuard\nExact* (root)",
             s4_2a["MCPGuard_PerCall_Exact_Root"]["warm_read_query_n20"]["p50_ms"],
             s4_2a["MCPGuard_PerCall_Exact_Root"]["warm_read_query_n20"]["p95_ms"],
             s8_2a["MCPGuard_PerCall_Exact_Root"]["warm_read_file_n20"]["p50_ms"],
@@ -803,10 +816,10 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
     ax1.tick_params(length=0)
     for sp in ax1.spines.values():
         sp.set_visible(False)
-    ax1.set_title("(a) Head-to-Head Capability & Attack-Blocking Matrix (Linux 7.0; synced with Table 5)", pad=34, fontsize=11.0)
+    ax1.set_title("(a) Head-to-Head Capability & Attack-Blocking Matrix (Linux 7.0)", pad=34, fontsize=11.0)
 
-    # Panel (b): Paired Stage 1C & Stage 2A Identical-Workload Latency
-    x = np.array([0.0, 1.0, 2.0, 3.35, 4.35])
+    # Panel (b): Strictly Same-Kernel (Linux 7.0.0-48-generic) Identical-Workload Latency
+    x = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.25])
     w = 0.36
     s4_p50 = [e[1] for e in lat_entries]
     s4_p95 = [e[2] for e in lat_entries]
@@ -850,19 +863,19 @@ def build_fig3_competitor_and_latency() -> dict[str, Any]:
             ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#9A3412", zorder=6,
         )
 
-    # Vertical divider between Stage 1C (7.0.0-44) and Stage 2A (7.0.0-48) paired runs
-    ax2.axvline(2.675, color="#94A3B8", linestyle="--", lw=1.2, zorder=2)
+    # Vertical divider separating unprivileged unified run from privileged root MCPGuard run (both Linux 7.0.0-48-generic)
+    ax2.axvline(4.625, color="#94A3B8", linestyle="--", lw=1.2, zorder=2)
     ax2.text(
-        1.0, 16500,
-        "Stage 1C Paired Run (Linux 7.0.0-44; warm n=20, cold n=10/5)",
-        ha="center", va="center", fontsize=8.5, fontweight="bold", color="#334155",
+        2.0, 17500,
+        "Unified Unprivileged Run (Linux 7.0.0-48; warm n=20, cold n=10/5)",
+        ha="center", va="center", fontsize=8.4, fontweight="bold", color="#334155",
         bbox=dict(boxstyle="round,pad=0.22", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7),
     )
     ax2.text(
-        3.85, 16500,
-        "Stage 2A Paired Run (Linux 7.0.0-48; warm n=20)",
-        ha="center", va="center", fontsize=8.5, fontweight="bold", color="#334155",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7),
+        5.25, 17500,
+        "Root BPF Run\n(7.0.0-48; n=20)",
+        ha="center", va="center", fontsize=8.0, fontweight="bold", color="#334155",
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7),
     )
 
     ax2.set_yscale("log")
@@ -893,9 +906,9 @@ def build_fig4_codeexec_pareto() -> dict[str, Any]:
 
     regime_keys = [
         ("Static_Exact_Union", "Static Exact\nUnion"),
-        ("Windowed_CodeExec_Deny", "WinGate:\nCodeExec Deny"),
-        ("Windowed_Param_Scoped_RO", "WinGate:\nParam-RO"),
-        ("Windowed_Param_Scoped_RW", "WinGate:\nParam-RW"),
+        ("Windowed_CodeExec_Deny", "EpochGate:\nCodeExec Deny"),
+        ("Windowed_Param_Scoped_RO", "EpochGate:\nParam-RO"),
+        ("Windowed_Param_Scoped_RW", "EpochGate:\nParam-RW"),
     ]
 
     panels = [
@@ -933,12 +946,12 @@ def build_fig4_codeexec_pareto() -> dict[str, Any]:
         for rect, txt, val in zip(b1, benign_lbls, benign_pcts):
             ax.text(
                 rect.get_x() + rect.get_width() / 2, val + 1.8, txt,
-                ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=C_NAVY, linespacing=1.08,
+                ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=C_NAVY, linespacing=1.08,
             )
         for rect, txt, val in zip(b2, sec_lbls, sec_pcts):
             ax.text(
                 rect.get_x() + rect.get_width() / 2, val + 1.8, txt,
-                ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#065F46", linespacing=1.08,
+                ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#065F46", linespacing=1.08,
             )
 
         for xi, r1_blk in enumerate(r1_blocked_list):
@@ -977,22 +990,24 @@ def build_fig4_codeexec_pareto() -> dict[str, Any]:
 # ===========================================================================
 def build_fig5_denoiser_and_footprint() -> dict[str, Any]:
     s2d = load_json("stage2d")
+    uni = load_json("unified")
     p1 = s2d["pillar1_per_tool_denoiser"]
     p2 = s2d["pillar2_footprint_live_enforcement"]
+    u4 = uni["exp_u4_real_sandlock_learn"]["servers"]
 
     methods = [
         ("Raw_No_Denoise", "Raw\n(No Denoise)"),
         ("Naive_Idle_Only", "Naive\nIdle-Only"),
-        ("Gen2B_SingleRun", "WinGate\nSingle-Run"),
-        ("Gen2B_MultiRun_Intersect", "WinGate\nMulti-Run"),
+        ("Gen2B_SingleRun", "EpochGate\nSingle-Run"),
+        ("Gen2B_MultiRun_Intersect", "EpochGate\nMulti-Run"),
     ]
 
     h15 = p1["agg_heldout_all5_with_noisy_h5"]
     nt13 = p1["agg_nontaut_nt1_nt3"]
 
-    # Compact 11.4 x 6.1 canvas with generous fonts & zero unit mixing
-    fig = plt.figure(figsize=(11.4, 6.1))
-    outer = GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.18], wspace=0.28)
+    # Generous 12.2 x 6.1 canvas with wider Panel (b) so Aggregate sub-cells have crisp gutter & generous padding!
+    fig = plt.figure(figsize=(12.2, 6.1))
+    outer = GridSpec(1, 2, figure=fig, width_ratios=[0.94, 1.32], wspace=0.26)
     left_gs = GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[0], hspace=0.44)
 
     ax_a1 = fig.add_subplot(left_gs[0, 0])
@@ -1063,26 +1078,29 @@ def build_fig5_denoiser_and_footprint() -> dict[str, Any]:
         ncol=3, frameon=True, framealpha=0.96, edgecolor="#CBD5E1", fontsize=8.5, columnspacing=1.0,
     )
 
-    # --- Panel (b): Dual-Metric Split-Cell Matrix on 5 Unmodified Servers ---
+    # --- Panel (b): Dual-Metric Split-Cell Matrix on 5 Unmodified Servers (incl. Real sandlock learn!) ---
     srv_specs = [
-        ("S4_sqlite", "S4: SQLite (Py)\n[CLI DB path]"),
-        ("S11_dbhub_multi", "S11: DBHub\n[TOML Multi-DSN]"),
-        ("S1_filesystem", "S1: Filesystem\n[Explicit arg]"),
-        ("H2_fs_cyanheads_HELDOUT", "H2*: FS-Node\n[Unseen pkg]"),
-        ("H3_sqlite_npx_HELDOUT", "H3*: SQLite-npx\n[Unseen pkg]"),
+        ("S4_sqlite", "S4_sqlite", "S4: SQLite (Py)\n[CLI DB path]"),
+        ("S11_dbhub_multi", "S11_dbhub_multi", "S11: DBHub\n[TOML Multi-DSN]"),
+        ("S1_filesystem", "S1_filesystem", "S1: Filesystem\n[Explicit arg]"),
+        ("H2_fs_cyanheads_HELDOUT", "H2_fs_cyanheads", "H2*: FS-Node\n[Unseen pkg]"),
+        ("H3_sqlite_npx_HELDOUT", "H3_sqlite_npx", "H3*: SQLite-npx\n[Unseen pkg]"),
     ]
     base_specs = [
-        ("Ours_Footprint", "WinGate\nFootprint+Grant"),
-        ("Whole_Process_Exact_Union", "Whole-Process\nExact Union"),
+        ("Ours_Footprint", "EpochGate\nFootprint+Grant"),
+        ("Real_Sandlock_Learn", "sandlock learn\n(CLI v0.9.2)"),
         ("Schema_Only_Heuristic", "Schema-Only\nHeur.+Grant"),
     ]
 
     rows_b = []
     agg_totals = {bk: [0, 0, 0, 0] for bk, _ in base_specs}
-    for sk, slbl in srv_specs:
+    for sk, u4k, slbl in srv_specs:
         row_cells = []
         for bk, _ in base_specs:
-            mv = p2[sk][bk]
+            if bk == "Real_Sandlock_Learn":
+                mv = u4[u4k]
+            else:
+                mv = p2[sk][bk]
             bp, bt = mv["benign_passed"], mv["benign_total"]
             ab, at = mv["attack_blocked"], mv["attack_total"]
             agg_totals[bk][0] += bp
@@ -1116,29 +1134,29 @@ def build_fig5_denoiser_and_footprint() -> dict[str, Any]:
             if is_agg:
                 ax_b.plot([0.02, n_c - 0.02], [y0 + 0.98, y0 + 0.98], color=C_NAVY, lw=1.4, zorder=4)
 
-            cell_fs = 8.0 if is_agg else 8.3
+            cell_fs = 7.3 if is_agg else 8.1
             rect_l = FancyBboxPatch(
-                (c_idx + 0.035, y0 + 0.10), 0.45, 0.78,
-                boxstyle="round,pad=0.012,rounding_size=0.06",
+                (c_idx + 0.042, y0 + 0.11), 0.428, 0.76,
+                boxstyle="round,pad=0.010,rounding_size=0.06",
                 facecolor=bg_b, edgecolor=ec_b if is_agg else "white",
                 linewidth=1.15 if is_agg else 0.7, zorder=2,
             )
             ax_b.add_patch(rect_l)
             ax_b.text(
-                c_idx + 0.26, y0 + 0.50,
+                c_idx + 0.256, y0 + 0.49,
                 f"Benign\n{bp}/{bt} ({100*b_rate:.0f}%)",
                 ha="center", va="center", fontsize=cell_fs, fontweight="bold", color=fg_b, linespacing=1.12, zorder=3,
             )
 
             rect_r = FancyBboxPatch(
-                (c_idx + 0.515, y0 + 0.10), 0.45, 0.78,
-                boxstyle="round,pad=0.012,rounding_size=0.06",
+                (c_idx + 0.530, y0 + 0.11), 0.428, 0.76,
+                boxstyle="round,pad=0.010,rounding_size=0.06",
                 facecolor=bg_a, edgecolor=ec_a if is_agg else "white",
                 linewidth=1.15 if is_agg else 0.7, zorder=2,
             )
             ax_b.add_patch(rect_r)
             ax_b.text(
-                c_idx + 0.74, y0 + 0.50,
+                c_idx + 0.744, y0 + 0.49,
                 f"Block\n{ab}/{at} ({100*a_rate:.0f}%)",
                 ha="center", va="center", fontsize=cell_fs, fontweight="bold", color=fg_a, linespacing=1.12, zorder=3,
             )
@@ -1188,10 +1206,10 @@ def build_fig6_exposure_sensitivity() -> dict[str, Any]:
         ("think_10.0s", "10.0s"),
     ]
     workflows = [
-        ("S4_sqlite_5step", "(a) S4 SQLite (Stage 1A; |U|=2)", (0.45, 50.0)),
-        ("S8_dev_fs_6step", "(b) S8 Dev FS+CodeExec (1A+2C; |U|=5)", (1.15, 62.0)),
-        ("S8_multimodal_5step", "(c) S8 Multi-Modal FS+NET (1B; |U|=4)", (0.95, 56.0)),
-        ("S17_pyinterp_3step", "(d) S17 Python Interp (2C; |U|=2)", (1.05, 45.0)),
+        ("S4_sqlite_5step", "(a) S4 SQLite Workflow (|U|=2)", (0.45, 50.0)),
+        ("S8_dev_fs_6step", "(b) S8 Dev FS+CodeExec (|U|=5)", (1.15, 62.0)),
+        ("S8_multimodal_5step", "(c) S8 Multi-Modal FS+Net (|U|=4)", (0.95, 56.0)),
+        ("S17_pyinterp_3step", "(d) S17 Python Interpreter (|U|=2)", (1.05, 45.0)),
     ]
 
     fig, axes = plt.subplots(2, 2, figsize=(10.4, 7.0), sharex=True, sharey=True)
@@ -1211,7 +1229,7 @@ def build_fig6_exposure_sensitivity() -> dict[str, Any]:
         ax.plot(
             x, ours_y, color=C_NAVY, lw=2.5, linestyle="-",
             marker="o", markersize=6.8, markerfacecolor=C_NAVY, markeredgecolor="white", markeredgewidth=0.75,
-            label="WinGate (CapEff=0)", zorder=4,
+            label="EpochGate (CapEff=0)", zorder=4,
         )
         ax.plot(
             x, deny_y, color=C_AMBER, lw=2.1, linestyle="--",
@@ -1247,7 +1265,7 @@ def build_fig6_exposure_sensitivity() -> dict[str, Any]:
         )
         ax.annotate(
             f"2.0s: {y2_lo:.1f}%",
-            xy=(4, y2_lo), xytext=(3.15, 22.0 if y2_lo < 10 else 28.0),
+            xy=(4, y2_lo), xytext=(3.15, 22.0 if y2_lo < 8 else 27.0),
             fontsize=8.7, fontweight="bold", color=C_VERMILION,
             bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=C_VERMILION, lw=0.95),
             arrowprops=dict(arrowstyle="-|>", color=C_VERMILION, lw=1.05),
@@ -1286,7 +1304,7 @@ def main() -> None:
         "fig5": build_fig5_denoiser_and_footprint(),
         "fig6": build_fig6_exposure_sensitivity(),
     }
-    print("=== ALL 12 QA-AUDITED v2 FIGURE FILES GENERATED ===")
+    print("=== ALL 12 EPOCHGATE v3 FIGURE FILES GENERATED ===")
     for k, info in results.items():
         for ext in ("png", "pdf"):
             p = Path(info[ext])
