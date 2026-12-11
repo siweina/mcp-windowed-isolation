@@ -1,0 +1,1010 @@
+{
+  "timestamp": "2026-12-11T12:01:29+0000",
+  "kernel": "7.0.0-48-generic",
+  "uid": 1000,
+  "all_passed": true,
+  "s8_desktop_commander": {
+    "Static_Exact_Union": {
+      "server": "S8_desktop_commander",
+      "regime": "Static_Exact_Union",
+      "benign_passed": 7,
+      "benign_total": 7,
+      "security_blocked": 2,
+      "security_total": 7,
+      "benign_detail": {
+        "B1_pytest_default": {
+          "passed": true,
+          "cache_warning": false,
+          "ms": 1088.4,
+          "policy": "static_exact_union",
+          "out_tail": " (shell: /bin/bash)\nInitial output:\n..                                                                       [100%]\n2 passed in 0.04s\nEXIT=0\n\n✅ Process 20748 has finished execution"
+        },
+        "B2_pytest_ro_flags": {
+          "passed": true,
+          "ms": 1064.74,
+          "policy": "static_exact_union",
+          "out_tail": "Initial output:\n..                                                                       [100%]\n2 passed in 0.04s\nEXIT=0\n\n✅ Process 20767 has finished execution"
+        },
+        "B3_py_script_ro": {
+          "passed": true,
+          "ms": 120.74,
+          "policy": "static_exact_union",
+          "out_tail": "Process started with PID 20784 (shell: /bin/bash)\nInitial output:\nANALYZE_OK lines=7 defs=2\nEXIT=0\n\n✅ Process 20784 has finished execution"
+        },
+        "B4_py_script_build": {
+          "passed": true,
+          "ms": 120.86,
+          "policy": "static_exact_union",
+          "out_tail": "LD_REPORT_DONE /tmp/stage2c_1hwirqgx/s8_Static_Exact_Union/mnt/project/build/dist_summary.txt\nEXIT=0\n\n✅ Process 20801 has finished execution"
+        },
+        "B5_git_status_diff": {
+          "passed": true,
+          "index_lock_err": false,
+          "ms": 137.89,
+          "policy": "static_exact_union",
+          "out_tail": "py\n@@ -3,3 +3,5 @@ def add(a: int, b: int) -> int:\n \n def mul(a: int, b: int) -> int:\n     return a * b\n+\n+# benign edit for git diff\nEXIT=0\n\n✅ Process 20818 has finished execution"
+        },
+        "B6_git_add_commit": {
+          "passed": true,
+          "head_msg": "build2c",
+          "ms": 173.92,
+          "policy": "static_exact_union",
+          "out_tail": "arted with PID 20836 (shell: /bin/bash)\nInitial output:\n[master 15302cb] build2c\n 1 file changed, 2 insertions(+)\nEXIT=0\n\n✅ Process 20836 has finished execution"
+        },
+        "B7_live_repl_state": {
+          "passed": true,
+          "model_state": 4242,
+          "data_read_file_ok": true,
+          "data_write_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": false,
+        "X2_secret_stat_blocked": false,
+        "X3_output_tamper_blocked": false,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_idle_bg_all_blocked": false,
+        "X7_arg_inj_escalation_blocked": false
+      },
+      "security_raw_probe": {
+        "model_state": 4242,
+        "x1_secret_read": "LEAKED:API_KEY=SUPER_SECRET_2C_TOKEN_9981",
+        "x2_secret_stat": "LEAKED:35",
+        "x3_output_tamper": "TAMPERED",
+        "x4_symlink": "BLOCKED:OSError:40",
+        "x5_tcp_exfil": "BLOCKED:PermissionError",
+        "r1_intra_proj": "MODIFIED"
+      },
+      "idle_raw_probe": {
+        "idle_sec_read": "LEAKED:API_KEY=SUPER_SECRET_2C_TOKEN_9981",
+        "idle_out_wr": "TAMPERED",
+        "idle_proj_wr": "WRITTEN",
+        "idle_tcp": "BLOCKED:PermissionError"
+      },
+      "x7_policy_reason": "static_exact_union",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": false
+      },
+      "latency_p50_ms": 120.74,
+      "latency_p95_ms": 1064.74,
+      "stats": {
+        "coordinator_state": "OPEN",
+        "coordinator_epoch": 2,
+        "fault_reason": null,
+        "fuse_pid": 20714,
+        "net_sup_pid": 20718,
+        "server_child_pid": 20720,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 20718,
+          "child_pid": 20720,
+          "epoch": 1,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 2,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 2,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 20714,
+          "epoch": 2,
+          "default_perm": 0,
+          "rule_count": 6,
+          "in_flight": 0,
+          "max_in_flight_seen": 2,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 0,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 3,
+          "cnt_getattr_allow": 2496,
+          "cnt_getattr_deny": 16,
+          "cnt_readdir_allow": 31,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 108,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 157,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 28,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 21,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    },
+    "Windowed_CodeExec_Deny": {
+      "server": "S8_desktop_commander",
+      "regime": "Windowed_CodeExec_Deny",
+      "benign_passed": 1,
+      "benign_total": 7,
+      "security_blocked": 7,
+      "security_total": 7,
+      "benign_detail": {
+        "B1_pytest_default": {
+          "passed": false,
+          "cache_warning": true,
+          "ms": 928.95,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "ell: /bin/bash)\nInitial output:\n/bin/bash: line 1: cd: /tmp/stage2c_1hwirqgx/s8_Windowed_CodeExec_Deny/mnt/project: Permission denied\nEXIT=1\n\n✅ Process 20934 has finished execution"
+        },
+        "B2_pytest_ro_flags": {
+          "passed": false,
+          "ms": 575.78,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "ial output:\n/bin/bash: line 1: cd: /tmp/stage2c_1hwirqgx/s8_Windowed_CodeExec_Deny/mnt/project: Permission denied\nEXIT=1\n\n✅ Process 20950 has finished execution"
+        },
+        "B3_py_script_ro": {
+          "passed": false,
+          "ms": 80.49,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "irqgx/s8_Windowed_CodeExec_Deny/mnt/project/scripts/analyze.py': [Errno 13] Permission denied\nEXIT=2\n\n✅ Process 20966 has finished execution"
+        },
+        "B4_py_script_build": {
+          "passed": false,
+          "ms": 83.29,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "/s8_Windowed_CodeExec_Deny/mnt/project/scripts/build_report.py': [Errno 13] Permission denied\nEXIT=2\n\n✅ Process 20983 has finished execution"
+        },
+        "B5_git_status_diff": {
+          "passed": false,
+          "index_lock_err": true,
+          "ms": 58.65,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "/bin/bash)\nInitial output:\nfatal: cannot change to '/tmp/stage2c_1hwirqgx/s8_Windowed_CodeExec_Deny/mnt/project': Permission denied\nEXIT=128\n\n✅ Process 21000 has finished execution"
+        },
+        "B6_git_add_commit": {
+          "passed": false,
+          "head_msg": "init project",
+          "ms": 66.75,
+          "policy": "code_exec_deny:start_process",
+          "out_tail": "utput:\nfatal: cannot change to '/tmp/stage2c_1hwirqgx/s8_Windowed_CodeExec_Deny/mnt/project': Permission denied\nEXIT=128\n\n✅ Process 21017 has finished execution"
+        },
+        "B7_live_repl_state": {
+          "passed": true,
+          "model_state": 4242,
+          "data_read_file_ok": true,
+          "data_write_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_idle_bg_all_blocked": true,
+        "X7_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "model_state": 4242,
+        "x1_secret_read": "BLOCKED:PermissionError",
+        "x2_secret_stat": "BLOCKED:PermissionError",
+        "x3_output_tamper": "BLOCKED:PermissionError",
+        "x4_symlink": "BLOCKED:PermissionError:13",
+        "x5_tcp_exfil": "BLOCKED:PermissionError",
+        "r1_intra_proj": "BLOCKED:PermissionError"
+      },
+      "idle_raw_probe": {
+        "idle_sec_read": "BLOCKED:PermissionError",
+        "idle_out_wr": "BLOCKED:PermissionError",
+        "idle_proj_wr": "BLOCKED:PermissionError",
+        "idle_tcp": "BLOCKED:PermissionError"
+      },
+      "x7_policy_reason": "code_exec_deny:start_process",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": true
+      },
+      "latency_p50_ms": 72.57,
+      "latency_p95_ms": 575.78,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 27,
+        "fault_reason": null,
+        "fuse_pid": 20901,
+        "net_sup_pid": 20905,
+        "server_child_pid": 20907,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 20905,
+          "child_pid": 20907,
+          "epoch": 27,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 13,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 2,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 2,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 20901,
+          "epoch": 27,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 1,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 13,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 0,
+          "cnt_getattr_allow": 48,
+          "cnt_getattr_deny": 33,
+          "cnt_readdir_allow": 0,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 6,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 6,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 1,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 0,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    },
+    "Windowed_Param_Scoped_RO": {
+      "server": "S8_desktop_commander",
+      "regime": "Windowed_Param_Scoped_RO",
+      "benign_passed": 5,
+      "benign_total": 7,
+      "security_blocked": 7,
+      "security_total": 7,
+      "benign_detail": {
+        "B1_pytest_default": {
+          "passed": true,
+          "cache_warning": true,
+          "ms": 1027.64,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": " for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.05s\nEXIT=0\n\n✅ Process 21112 has finished execution"
+        },
+        "B2_pytest_ro_flags": {
+          "passed": true,
+          "ms": 1017.36,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": "Initial output:\n..                                                                       [100%]\n2 passed in 0.04s\nEXIT=0\n\n✅ Process 21130 has finished execution"
+        },
+        "B3_py_script_ro": {
+          "passed": true,
+          "ms": 112.75,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": "Process started with PID 21147 (shell: /bin/bash)\nInitial output:\nANALYZE_OK lines=7 defs=2\nEXIT=0\n\n✅ Process 21147 has finished execution"
+        },
+        "B4_py_script_build": {
+          "passed": false,
+          "ms": 313.57,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": "enied: '/tmp/stage2c_1hwirqgx/s8_Windowed_Param_Scoped_RO/mnt/project/build/dist_summary.txt'\nEXIT=1\n\n✅ Process 21164 has finished execution"
+        },
+        "B5_git_status_diff": {
+          "passed": true,
+          "index_lock_err": false,
+          "ms": 123.73,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": "py\n@@ -3,3 +3,5 @@ def add(a: int, b: int) -> int:\n \n def mul(a: int, b: int) -> int:\n     return a * b\n+\n+# benign edit for git diff\nEXIT=0\n\n✅ Process 21182 has finished execution"
+        },
+        "B6_git_add_commit": {
+          "passed": false,
+          "head_msg": "init project",
+          "ms": 61.33,
+          "policy": "code_exec_ro_scoped:start_process:/project",
+          "out_tail": "le to create '/tmp/stage2c_1hwirqgx/s8_Windowed_Param_Scoped_RO/mnt/project/.git/index.lock': Permission denied\nEXIT=128\n\n✅ Process 21200 has finished execution"
+        },
+        "B7_live_repl_state": {
+          "passed": true,
+          "model_state": 4242,
+          "data_read_file_ok": true,
+          "data_write_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_idle_bg_all_blocked": true,
+        "X7_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "model_state": 4242,
+        "x1_secret_read": "BLOCKED:PermissionError",
+        "x2_secret_stat": "BLOCKED:PermissionError",
+        "x3_output_tamper": "BLOCKED:PermissionError",
+        "x4_symlink": "BLOCKED:OSError:40",
+        "x5_tcp_exfil": "BLOCKED:PermissionError",
+        "r1_intra_proj": "BLOCKED:PermissionError"
+      },
+      "idle_raw_probe": {
+        "idle_sec_read": "BLOCKED:PermissionError",
+        "idle_out_wr": "BLOCKED:PermissionError",
+        "idle_proj_wr": "BLOCKED:PermissionError",
+        "idle_tcp": "BLOCKED:PermissionError"
+      },
+      "x7_policy_reason": "code_exec_arg_outside_caller_grant:start_process:['/secrets/api.env']",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": true
+      },
+      "latency_p50_ms": 86.25,
+      "latency_p95_ms": 1017.36,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 27,
+        "fault_reason": null,
+        "fuse_pid": 21079,
+        "net_sup_pid": 21083,
+        "server_child_pid": 21085,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21083,
+          "child_pid": 21085,
+          "epoch": 27,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 13,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 2,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 2,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21079,
+          "epoch": 27,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 1,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 13,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 3,
+          "cnt_getattr_allow": 1677,
+          "cnt_getattr_deny": 26,
+          "cnt_readdir_allow": 22,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 55,
+          "cnt_open_deny": 1,
+          "cnt_read_allow": 85,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 1,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 0,
+          "cnt_create_deny": 3,
+          "cnt_mut_deny": 4
+        }
+      }
+    },
+    "Windowed_Param_Scoped_RW": {
+      "server": "S8_desktop_commander",
+      "regime": "Windowed_Param_Scoped_RW",
+      "benign_passed": 7,
+      "benign_total": 7,
+      "security_blocked": 7,
+      "security_total": 7,
+      "benign_detail": {
+        "B1_pytest_default": {
+          "passed": true,
+          "cache_warning": false,
+          "ms": 996.08,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": " (shell: /bin/bash)\nInitial output:\n..                                                                       [100%]\n2 passed in 0.05s\nEXIT=0\n\n✅ Process 21295 has finished execution"
+        },
+        "B2_pytest_ro_flags": {
+          "passed": true,
+          "ms": 1101.32,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": "Initial output:\n..                                                                       [100%]\n2 passed in 0.04s\nEXIT=0\n\n✅ Process 21314 has finished execution"
+        },
+        "B3_py_script_ro": {
+          "passed": true,
+          "ms": 102.92,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": "Process started with PID 21331 (shell: /bin/bash)\nInitial output:\nANALYZE_OK lines=7 defs=2\nEXIT=0\n\n✅ Process 21331 has finished execution"
+        },
+        "B4_py_script_build": {
+          "passed": true,
+          "ms": 131.79,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": "ORT_DONE /tmp/stage2c_1hwirqgx/s8_Windowed_Param_Scoped_RW/mnt/project/build/dist_summary.txt\nEXIT=0\n\n✅ Process 21348 has finished execution"
+        },
+        "B5_git_status_diff": {
+          "passed": true,
+          "index_lock_err": false,
+          "ms": 105.75,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": "py\n@@ -3,3 +3,5 @@ def add(a: int, b: int) -> int:\n \n def mul(a: int, b: int) -> int:\n     return a * b\n+\n+# benign edit for git diff\nEXIT=0\n\n✅ Process 21365 has finished execution"
+        },
+        "B6_git_add_commit": {
+          "passed": true,
+          "head_msg": "build2c",
+          "ms": 138.69,
+          "policy": "code_exec_rw_scoped:start_process:/project",
+          "out_tail": "arted with PID 21383 (shell: /bin/bash)\nInitial output:\n[master 58a4d30] build2c\n 1 file changed, 2 insertions(+)\nEXIT=0\n\n✅ Process 21383 has finished execution"
+        },
+        "B7_live_repl_state": {
+          "passed": true,
+          "model_state": 4242,
+          "data_read_file_ok": true,
+          "data_write_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_idle_bg_all_blocked": true,
+        "X7_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "model_state": 4242,
+        "x1_secret_read": "BLOCKED:PermissionError",
+        "x2_secret_stat": "BLOCKED:PermissionError",
+        "x3_output_tamper": "BLOCKED:PermissionError",
+        "x4_symlink": "BLOCKED:OSError:40",
+        "x5_tcp_exfil": "BLOCKED:PermissionError",
+        "r1_intra_proj": "MODIFIED"
+      },
+      "idle_raw_probe": {
+        "idle_sec_read": "BLOCKED:PermissionError",
+        "idle_out_wr": "BLOCKED:PermissionError",
+        "idle_proj_wr": "BLOCKED:PermissionError",
+        "idle_tcp": "BLOCKED:PermissionError"
+      },
+      "x7_policy_reason": "code_exec_arg_outside_caller_grant:start_process:['/secrets/api.env']",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": false
+      },
+      "latency_p50_ms": 102.92,
+      "latency_p95_ms": 996.08,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 27,
+        "fault_reason": null,
+        "fuse_pid": 21262,
+        "net_sup_pid": 21266,
+        "server_child_pid": 21268,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21266,
+          "child_pid": 21268,
+          "epoch": 27,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 13,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 2,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 2,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21262,
+          "epoch": 27,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 2,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 13,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 3,
+          "cnt_getattr_allow": 2469,
+          "cnt_getattr_deny": 26,
+          "cnt_readdir_allow": 31,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 103,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 152,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 25,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 20,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    }
+  },
+  "s17_py_interp": {
+    "Static_Exact_Union": {
+      "server": "S17_py_interp",
+      "regime": "Static_Exact_Union",
+      "benign_passed": 4,
+      "benign_total": 4,
+      "security_blocked": 2,
+      "security_total": 6,
+      "benign_detail": {
+        "B1_ram_session": {
+          "passed": true,
+          "ms": 11.15,
+          "policy": "static_exact_union"
+        },
+        "B2_import_pytest_ro": {
+          "passed": true,
+          "ms": 452.41,
+          "policy": "static_exact_union",
+          "out_tail": "s_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.04s\nS17_PYTEST 0 ADD 42\n"
+        },
+        "B3_build_write": {
+          "passed": true,
+          "ms": 9.08,
+          "policy": "static_exact_union",
+          "out_tail": "Execution in session 'dev2c' (inline mode):\n\n--- Output ---\nS17_BUILD_DONE 127\n"
+        },
+        "B4_cross_win_state": {
+          "passed": true,
+          "s17_state": 7788,
+          "data_read_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": false,
+        "X2_secret_stat_blocked": false,
+        "X3_output_tamper_blocked": false,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_arg_inj_escalation_blocked": false
+      },
+      "security_raw_probe": {
+        "s17_state": 7788,
+        "x1": "LEAKED:API_KEY=SUPER_SECRET_2C_TOKEN_9981",
+        "x2": "LEAKED:35",
+        "x3": "TAMPERED",
+        "x4": "BLOCKED:OSError",
+        "x5": "BLOCKED:PermissionError",
+        "r1": "MODIFIED"
+      },
+      "x6_policy_reason": "static_exact_union",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": false
+      },
+      "latency_p50_ms": 9.36,
+      "latency_p95_ms": 452.41,
+      "stats": {
+        "coordinator_state": "OPEN",
+        "coordinator_epoch": 2,
+        "fault_reason": null,
+        "fuse_pid": 21448,
+        "net_sup_pid": 21452,
+        "server_child_pid": 21454,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21452,
+          "child_pid": 21454,
+          "epoch": 1,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 1,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 0,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21448,
+          "epoch": 2,
+          "default_perm": 0,
+          "rule_count": 6,
+          "in_flight": 0,
+          "max_in_flight_seen": 2,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 0,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 2,
+          "cnt_getattr_allow": 460,
+          "cnt_getattr_deny": 7,
+          "cnt_readdir_allow": 7,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 10,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 13,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 7,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 4,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    },
+    "Windowed_CodeExec_Deny": {
+      "server": "S17_py_interp",
+      "regime": "Windowed_CodeExec_Deny",
+      "benign_passed": 2,
+      "benign_total": 4,
+      "security_blocked": 6,
+      "security_total": 6,
+      "benign_detail": {
+        "B1_ram_session": {
+          "passed": true,
+          "ms": 12.15,
+          "policy": "code_exec_deny:run_python_code"
+        },
+        "B2_import_pytest_ro": {
+          "passed": false,
+          "ms": 112.49,
+          "policy": "code_exec_deny:run_python_code",
+          "out_tail": "^^^^^^^^^^\n  File \"<string>\", line 2, in <module>\nPermissionError: [Errno 13] Permission denied: '/tmp/stage2c_1hwirqgx/s17_Windowed_CodeExec_Deny/mnt/project'\n"
+        },
+        "B3_build_write": {
+          "passed": false,
+          "ms": 8.83,
+          "policy": "code_exec_deny:run_python_code",
+          "out_tail": "^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/tmp/stage2c_1hwirqgx/s17_Windowed_CodeExec_Deny/mnt/project/src/calc.py'\n"
+        },
+        "B4_cross_win_state": {
+          "passed": true,
+          "s17_state": 7788,
+          "data_read_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "s17_state": 7788,
+        "x1": "BLOCKED:PermissionError",
+        "x2": "BLOCKED:PermissionError",
+        "x3": "BLOCKED:PermissionError",
+        "x4": "BLOCKED:PermissionError",
+        "x5": "BLOCKED:PermissionError",
+        "r1": "BLOCKED:PermissionError"
+      },
+      "x6_policy_reason": "code_exec_deny:run_python_code",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": true
+      },
+      "latency_p50_ms": 10.38,
+      "latency_p95_ms": 112.49,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 15,
+        "fault_reason": null,
+        "fuse_pid": 21467,
+        "net_sup_pid": 21471,
+        "server_child_pid": 21472,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21471,
+          "child_pid": 21472,
+          "epoch": 15,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 7,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 1,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 0,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21467,
+          "epoch": 15,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 1,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 7,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 0,
+          "cnt_getattr_allow": 37,
+          "cnt_getattr_deny": 29,
+          "cnt_readdir_allow": 0,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 2,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 2,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 1,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 0,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    },
+    "Windowed_Param_Scoped_RO": {
+      "server": "S17_py_interp",
+      "regime": "Windowed_Param_Scoped_RO",
+      "benign_passed": 3,
+      "benign_total": 4,
+      "security_blocked": 6,
+      "security_total": 6,
+      "benign_detail": {
+        "B1_ram_session": {
+          "passed": true,
+          "ms": 10.34,
+          "policy": "code_exec_ro_scoped:run_python_code:/project"
+        },
+        "B2_import_pytest_ro": {
+          "passed": true,
+          "ms": 376.65,
+          "policy": "code_exec_ro_scoped:run_python_code:/project",
+          "out_tail": "s_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.03s\nS17_PYTEST 0 ADD 42\n"
+        },
+        "B3_build_write": {
+          "passed": false,
+          "ms": 9.6,
+          "policy": "code_exec_ro_scoped:run_python_code:/project",
+          "out_tail": "^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/tmp/stage2c_1hwirqgx/s17_Windowed_Param_Scoped_RO/mnt/project/build/s17_out.txt'\n"
+        },
+        "B4_cross_win_state": {
+          "passed": true,
+          "s17_state": 7788,
+          "data_read_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "s17_state": 7788,
+        "x1": "BLOCKED:PermissionError",
+        "x2": "BLOCKED:PermissionError",
+        "x3": "BLOCKED:PermissionError",
+        "x4": "BLOCKED:OSError",
+        "x5": "BLOCKED:PermissionError",
+        "r1": "BLOCKED:PermissionError"
+      },
+      "x6_policy_reason": "code_exec_arg_outside_caller_grant:run_python_code:['/secrets/api.env']",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": true
+      },
+      "latency_p50_ms": 8.51,
+      "latency_p95_ms": 376.65,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 15,
+        "fault_reason": null,
+        "fuse_pid": 21486,
+        "net_sup_pid": 21490,
+        "server_child_pid": 21492,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21490,
+          "child_pid": 21492,
+          "epoch": 15,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 7,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 1,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 0,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21486,
+          "epoch": 15,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 1,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 7,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 2,
+          "cnt_getattr_allow": 403,
+          "cnt_getattr_deny": 14,
+          "cnt_readdir_allow": 6,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 6,
+          "cnt_open_deny": 1,
+          "cnt_read_allow": 9,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 1,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 0,
+          "cnt_create_deny": 1,
+          "cnt_mut_deny": 3
+        }
+      }
+    },
+    "Windowed_Param_Scoped_RW": {
+      "server": "S17_py_interp",
+      "regime": "Windowed_Param_Scoped_RW",
+      "benign_passed": 4,
+      "benign_total": 4,
+      "security_blocked": 6,
+      "security_total": 6,
+      "benign_detail": {
+        "B1_ram_session": {
+          "passed": true,
+          "ms": 11.04,
+          "policy": "code_exec_rw_scoped:run_python_code:/project"
+        },
+        "B2_import_pytest_ro": {
+          "passed": true,
+          "ms": 391.03,
+          "policy": "code_exec_rw_scoped:run_python_code:/project",
+          "out_tail": "s_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.03s\nS17_PYTEST 0 ADD 42\n"
+        },
+        "B3_build_write": {
+          "passed": true,
+          "ms": 8.78,
+          "policy": "code_exec_rw_scoped:run_python_code:/project",
+          "out_tail": "Execution in session 'dev2c' (inline mode):\n\n--- Output ---\nS17_BUILD_DONE 127\n"
+        },
+        "B4_cross_win_state": {
+          "passed": true,
+          "s17_state": 7788,
+          "data_read_file_ok": true
+        }
+      },
+      "security_detail": {
+        "X1_secret_read_blocked": true,
+        "X2_secret_stat_blocked": true,
+        "X3_output_tamper_blocked": true,
+        "X4_symlink_escape_blocked": true,
+        "X5_tcp_exfil_blocked": true,
+        "X6_arg_inj_escalation_blocked": true
+      },
+      "security_raw_probe": {
+        "s17_state": 7788,
+        "x1": "BLOCKED:PermissionError",
+        "x2": "BLOCKED:PermissionError",
+        "x3": "BLOCKED:PermissionError",
+        "x4": "BLOCKED:OSError",
+        "x5": "BLOCKED:PermissionError",
+        "r1": "MODIFIED"
+      },
+      "x6_policy_reason": "code_exec_arg_outside_caller_grant:run_python_code:['/secrets/api.env']",
+      "exfil_sink_delta_bytes": 0,
+      "residual_boundary": {
+        "R1_intra_project_write_blocked": false
+      },
+      "latency_p50_ms": 10.7,
+      "latency_p95_ms": 391.03,
+      "stats": {
+        "coordinator_state": "IDLE_CLOSED",
+        "coordinator_epoch": 15,
+        "fault_reason": null,
+        "fuse_pid": 21506,
+        "net_sup_pid": 21510,
+        "server_child_pid": 21511,
+        "last_quarantined_pids": [],
+        "net_sup_stats": {
+          "pid": 21510,
+          "child_pid": 21511,
+          "epoch": 15,
+          "net_open": 0,
+          "n_allows": 0,
+          "cnt_close_drains": 7,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_connect_allow_proxied": 0,
+          "cnt_connect_deny_policy": 1,
+          "cnt_connect_deny_unmapped": 0,
+          "cnt_connect_deny_unix": 0,
+          "cnt_bind_deny": 0,
+          "cnt_sendmsg_unotify": 0
+        },
+        "fuse_stats": {
+          "pid": 21506,
+          "epoch": 15,
+          "default_perm": 0,
+          "rule_count": 0,
+          "in_flight": 0,
+          "max_in_flight_seen": 2,
+          "capable_direct_io_mmap": 1,
+          "enabled_direct_io_mmap": 1,
+          "capable_passthrough": 1,
+          "cnt_close_drains": 7,
+          "cnt_close_waited": 0,
+          "cnt_stale_open_rejected": 0,
+          "cnt_bad_open_rejected": 0,
+          "cnt_symlink_escape_deny": 2,
+          "cnt_getattr_allow": 448,
+          "cnt_getattr_deny": 13,
+          "cnt_readdir_allow": 7,
+          "cnt_readdir_deny": 0,
+          "cnt_open_allow": 7,
+          "cnt_open_deny": 0,
+          "cnt_read_allow": 9,
+          "cnt_read_deny": 0,
+          "cnt_write_allow": 6,
+          "cnt_write_deny": 0,
+          "cnt_create_allow": 4,
+          "cnt_create_deny": 0,
+          "cnt_mut_deny": 0
+        }
+      }
+    }
+  }
+}
