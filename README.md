@@ -2,10 +2,11 @@
 
 **Unprivileged Call-Windowed Capability Control for Stateful Black-Box MCP Servers**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25095992.svg)](https://doi.org/10.5281/zenodo.25095992)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Author:** Minghui Liu (Independent Researcher, ORCID: [`0009-0002-9200-4852`](https://orcid.org/0009-0002-9200-4852))  
-**Preprint:** [`paper/preprint_en_v1.md`](paper/preprint_en_v1.md) · [`paper/EpochGate_Preprint_v1.1.pdf`](paper/EpochGate_Preprint_v1.1.pdf) (Preprint v1.1, prepared for *IEEE Transactions on Dependable and Secure Computing*)
+**Preprint:** [Zenodo (`10.5281/zenodo.25095992`)](https://doi.org/10.5281/zenodo.25095992) · [v1.1 Record (`10.5281/zenodo.25095993`)](https://doi.org/10.5281/zenodo.25095993) · [`paper/EpochGate_Preprint_v1.1.pdf`](paper/EpochGate_Preprint_v1.1.pdf) · [`paper/preprint_en_v1.md`](paper/preprint_en_v1.md) (Preprint v1.1, prepared for *IEEE Transactions on Dependable and Secure Computing*)
 
 ---
 
@@ -71,6 +72,25 @@ python3 paper/build_preprint_pdf.py
 ```bash
 export EPOCHGATE_PG_DSN="postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"
 python3 stage_final_unified/run_unified_regression.py
+```
+
+---
+
+## Citation
+
+If you use EpochGate or its ecosystem survey/regression artifacts, please cite the Zenodo Concept DOI (`10.5281/zenodo.25095992`, always resolving to the latest version) or v1.1 DOI (`10.5281/zenodo.25095993`):
+
+```bibtex
+@misc{liu2026epochgate,
+  author       = {Liu, Minghui},
+  title        = {{EpochGate}: Unprivileged Call-Windowed Capability Control for Stateful Black-Box {MCP} Servers},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {v1.1},
+  doi          = {10.5281/zenodo.25095992},
+  url          = {https://doi.org/10.5281/zenodo.25095992}
+}
 ```
 
 ---
