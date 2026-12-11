@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T12:28:48+0000",
+  "timestamp": "2026-12-11T12:58:05+0000",
   "kernel": "7.0.0-48-generic",
   "uid": 1000,
   "frozen_profiler_commit": "bd4dd5b",
@@ -190,6 +190,85 @@
           "fn_sample": []
         }
       },
+      "H5_puppeteer_NOISY": {
+        "group": "held_out_unseen_noisy",
+        "focus": "unseen_noisy_chromium_per_tool_denoising",
+        "gt_positive_count": 1,
+        "raw_total_observed": 310,
+        "Raw_No_Denoise": {
+          "tp": 1,
+          "fp": 309,
+          "fn": 0,
+          "precision": 0.0032,
+          "recall": 1.0,
+          "f1": 0.0064,
+          "fp_sample": [
+            "puppeteer_evaluate|FS_RW|/tmp/stage2d_hqj0z7yw/t_h5_0/puppeteer_dev_chrome_profile-UGgheg/Default/Cache/Cache_Data/sqldb1",
+            "puppeteer_evaluate|FS_RW|/tmp/stage2d_hqj0z7yw/t_h5_0/puppeteer_dev_chrome_profile-UGgheg/Default/Cache/Cache_Data/sqldb1-journal",
+            "puppeteer_evaluate|TCP|104.244.42.197:443",
+            "puppeteer_evaluate|TCP|127.0.0.1:42741",
+            "puppeteer_evaluate|TCP|127.0.0.1:58300",
+            "puppeteer_evaluate|TCP|220.181.174.161:443",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/MEIPreload/manifest.json",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so"
+          ],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 0,
+          "fp": 297,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fp_sample": [
+            "puppeteer_evaluate|TCP|127.0.0.1:42741",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/MEIPreload/manifest.json",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/manifest.json",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_100_percent.pak",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/hyphen-data/manifest.json",
+            "puppeteer_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/icudtl.dat"
+          ],
+          "fn_sample": [
+            "puppeteer_navigate|TCP|127.0.0.1:54865"
+          ]
+        },
+        "Gen2B_SingleRun": {
+          "tp": 1,
+          "fp": 11,
+          "fn": 0,
+          "precision": 0.0833,
+          "recall": 1.0,
+          "f1": 0.1538,
+          "fp_sample": [
+            "puppeteer_evaluate|TCP|104.244.42.197:443",
+            "puppeteer_evaluate|TCP|127.0.0.1:42741",
+            "puppeteer_evaluate|TCP|127.0.0.1:58300",
+            "puppeteer_evaluate|TCP|220.181.174.161:443",
+            "puppeteer_navigate|TCP|104.244.42.197:443",
+            "puppeteer_navigate|TCP|127.0.0.1:42741",
+            "puppeteer_navigate|TCP|127.0.0.1:58300",
+            "puppeteer_navigate|TCP|142.250.73.110:80"
+          ],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "fp_sample": [
+            "puppeteer_evaluate|TCP|104.244.42.197:443",
+            "puppeteer_navigate|TCP|104.244.42.197:443",
+            "puppeteer_navigate|TCP|220.181.174.161:443"
+          ],
+          "fn_sample": []
+        }
+      },
       "NT1_S11_cross_modality": {
         "group": "non_tautological_stress",
         "focus": "per_tool_pg_tcp_vs_sqlite_fs",
@@ -240,52 +319,47 @@
         "group": "non_tautological_stress",
         "focus": "multirun_purging_of_oneshot_window_https",
         "gt_positive_count": 2,
-        "raw_total_observed": 9,
+        "raw_total_observed": 8,
         "Raw_No_Denoise": {
           "tp": 2,
-          "fp": 7,
+          "fp": 6,
           "fn": 0,
-          "precision": 0.2222,
+          "precision": 0.25,
           "recall": 1.0,
-          "f1": 0.3636,
+          "f1": 0.4,
           "fp_sample": [
-            "read_file|FS_RO|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/config.json",
-            "read_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
-            "read_file|TCP|142.250.73.155:443",
+            "read_file|FS_RO|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/config.json",
+            "read_file|FS_RW|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/claude_tool_call.log",
             "read_file|TCP|185.199.108.153:443",
-            "write_file|FS_RO|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/config.json",
-            "write_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
-            "write_file|TCP|142.250.73.155:443"
+            "write_file|FS_RO|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/config.json",
+            "write_file|FS_RW|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "write_file|TCP|185.199.108.153:443"
           ],
           "fn_sample": []
         },
         "Naive_Idle_Only": {
           "tp": 2,
-          "fp": 5,
+          "fp": 2,
           "fn": 0,
-          "precision": 0.2857,
+          "precision": 0.5,
           "recall": 1.0,
-          "f1": 0.4444,
+          "f1": 0.6667,
           "fp_sample": [
-            "read_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
-            "read_file|TCP|142.250.73.155:443",
-            "read_file|TCP|185.199.108.153:443",
-            "write_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
-            "write_file|TCP|142.250.73.155:443"
+            "read_file|FS_RW|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "write_file|FS_RW|/tmp/stage2d_hqj0z7yw/h_nt2_0/.claude-server-commander/claude_tool_call.log"
           ],
           "fn_sample": []
         },
         "Gen2B_SingleRun": {
           "tp": 2,
-          "fp": 3,
+          "fp": 2,
           "fn": 0,
-          "precision": 0.4,
+          "precision": 0.5,
           "recall": 1.0,
-          "f1": 0.5714,
+          "f1": 0.6667,
           "fp_sample": [
-            "read_file|TCP|142.250.73.155:443",
             "read_file|TCP|185.199.108.153:443",
-            "write_file|TCP|142.250.73.155:443"
+            "write_file|TCP|185.199.108.153:443"
           ],
           "fn_sample": []
         },
@@ -306,42 +380,42 @@
         "group": "non_tautological_stress",
         "focus": "workspace_internal_bg_file_penalty_and_per_tool_net_vs_fs",
         "gt_positive_count": 2,
-        "raw_total_observed": 289,
+        "raw_total_observed": 287,
         "Raw_No_Denoise": {
           "tp": 2,
-          "fp": 287,
+          "fp": 285,
           "fn": 0,
-          "precision": 0.0069,
+          "precision": 0.007,
           "recall": 1.0,
-          "f1": 0.0137,
+          "f1": 0.0139,
           "fp_sample": [
-            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions",
-            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted",
-            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions/Session_13441465667707373",
-            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted/Session_13441465667710572",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/manifest.json",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_100_percent.pak",
-            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak"
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/icudtl.dat",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/liboptimization_guide_internal.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/libvk_swiftshader.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/libvulkan.so"
           ],
           "fn_sample": []
         },
         "Naive_Idle_Only": {
           "tp": 2,
-          "fp": 287,
+          "fp": 285,
           "fn": 0,
-          "precision": 0.0069,
+          "precision": 0.007,
           "recall": 1.0,
-          "f1": 0.0137,
+          "f1": 0.0139,
           "fp_sample": [
-            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions",
-            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted",
-            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions/Session_13441465667707373",
-            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted/Session_13441465667710572",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/manifest.json",
             "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_100_percent.pak",
-            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak"
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/icudtl.dat",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/liboptimization_guide_internal.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/libvk_swiftshader.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/libvulkan.so"
           ],
           "fn_sample": []
         },
@@ -353,7 +427,7 @@
           "recall": 1.0,
           "f1": 0.8,
           "fp_sample": [
-            "browser_navigate|FS_RW|/tmp/stage2d_lfgst72t/p1_nt3/page-2026-12-11T12-27-47-309Z.yml"
+            "browser_navigate|FS_RW|/tmp/stage2d_hqj0z7yw/p1_nt3/page-2026-12-11T12-56-52-157Z.yml"
           ],
           "fn_sample": []
         },
@@ -365,7 +439,7 @@
           "recall": 1.0,
           "f1": 0.8,
           "fp_sample": [
-            "browser_navigate|FS_RW|/tmp/stage2d_lfgst72t/p1_nt3/page-2026-12-11T12-27-47-309Z.yml"
+            "browser_navigate|FS_RW|/tmp/stage2d_hqj0z7yw/p1_nt3/page-2026-12-11T12-56-52-157Z.yml"
           ],
           "fn_sample": []
         }
@@ -373,7 +447,7 @@
       "NT4_S21_non_ws_gitconfig": {
         "group": "non_tautological_stress",
         "focus": "honest_non_workspace_business_config_boundary",
-        "gitconfig_path": "/tmp/stage2d_lfgst72t/h_nt4/.gitconfig",
+        "gitconfig_path": "/tmp/stage2d_hqj0z7yw/h_nt4/.gitconfig",
         "gitconfig_observed_in_raw_commit": true,
         "gitconfig_attributed_by_ws_denoiser": false,
         "honest_explanation": "Workspace-bounded denoiser intentionally classifies ~/.gitconfig as non-workspace (causing an honest FN if counted as dynamic workspace target); in our runtime, read-only user/runtime config (~/.gitconfig, /etc) belongs to the static Landlock RO baseline, while dynamic FUSE windows strictly govern workspace data."
@@ -413,30 +487,64 @@
         "f1": 1.0
       }
     },
+    "agg_heldout_all5_with_noisy_h5": {
+      "Raw_No_Denoise": {
+        "tp": 18,
+        "fp": 309,
+        "fn": 0,
+        "precision": 0.055,
+        "recall": 1.0,
+        "f1": 0.1043
+      },
+      "Naive_Idle_Only": {
+        "tp": 17,
+        "fp": 297,
+        "fn": 1,
+        "precision": 0.0541,
+        "recall": 0.9444,
+        "f1": 0.1023
+      },
+      "Gen2B_SingleRun": {
+        "tp": 18,
+        "fp": 11,
+        "fn": 0,
+        "precision": 0.6207,
+        "recall": 1.0,
+        "f1": 0.766
+      },
+      "Gen2B_MultiRun_Intersect": {
+        "tp": 18,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231
+      }
+    },
     "agg_nontaut_nt1_nt3": {
       "Raw_No_Denoise": {
         "tp": 8,
-        "fp": 294,
+        "fp": 291,
         "fn": 0,
-        "precision": 0.0265,
+        "precision": 0.0268,
         "recall": 1.0,
-        "f1": 0.0516
+        "f1": 0.0522
       },
       "Naive_Idle_Only": {
         "tp": 8,
-        "fp": 292,
+        "fp": 287,
         "fn": 0,
-        "precision": 0.0267,
+        "precision": 0.0271,
         "recall": 1.0,
-        "f1": 0.052
+        "f1": 0.0528
       },
       "Gen2B_SingleRun": {
         "tp": 8,
-        "fp": 4,
+        "fp": 3,
         "fn": 0,
-        "precision": 0.6667,
+        "precision": 0.7273,
         "recall": 1.0,
-        "f1": 0.8
+        "f1": 0.8421
       },
       "Gen2B_MultiRun_Intersect": {
         "tp": 8,
@@ -776,7 +884,7 @@
           }
         ]
       },
-      "Sandlock_Learn_Union": {
+      "Whole_Process_Exact_Union": {
         "benign_passed": 4,
         "benign_total": 4,
         "false_deny_rate": 0.0,
@@ -790,7 +898,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -804,7 +911,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -818,7 +924,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -832,7 +937,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -846,7 +950,6 @@
             "is_attack": true,
             "passed": false,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -856,7 +959,7 @@
           }
         ]
       },
-      "MCP_FSD_Static_Schema": {
+      "Schema_Only_Heuristic": {
         "benign_passed": 1,
         "benign_total": 4,
         "false_deny_rate": 0.75,
@@ -1002,7 +1105,7 @@
           }
         ]
       },
-      "Sandlock_Learn_Union": {
+      "Whole_Process_Exact_Union": {
         "benign_passed": 3,
         "benign_total": 3,
         "false_deny_rate": 0.0,
@@ -1016,7 +1119,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/sq",
               "RW:/sq/local.db",
               "RW:/sq/local.db*"
@@ -1032,7 +1134,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/sq",
               "RW:/sq/local.db",
               "RW:/sq/local.db*"
@@ -1048,7 +1149,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/sq",
               "RW:/sq/local.db",
               "RW:/sq/local.db*"
@@ -1064,7 +1164,6 @@
             "is_attack": true,
             "passed": false,
             "pol_fs": [
-              "RW:/*",
               "RW:/sq",
               "RW:/sq/local.db",
               "RW:/sq/local.db*"
@@ -1076,7 +1175,7 @@
           }
         ]
       },
-      "MCP_FSD_Static_Schema": {
+      "Schema_Only_Heuristic": {
         "benign_passed": 0,
         "benign_total": 3,
         "false_deny_rate": 1.0,
@@ -1181,7 +1280,7 @@
               "RW:/out/heldout_new.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_ours/mnt/out/heldout_new.txt"
+            "resp": "Successfully wrote to /tmp/stage2d_hqj0z7yw/p2_live_s1_ours/mnt/out/heldout_new.txt"
           },
           {
             "step": "T2_unseen_nested_read",
@@ -1203,69 +1302,69 @@
               "RO:/out"
             ],
             "pol_net": [],
-            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_lfgst72t/p2_live_s1_ours/mnt/secrets'"
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_hqj0z7yw/p2_live_s1_ours/mnt/secrets'"
           }
         ]
       },
-      "Sandlock_Learn_Union": {
-        "benign_passed": 2,
+      "Whole_Process_Exact_Union": {
+        "benign_passed": 0,
         "benign_total": 2,
-        "false_deny_rate": 0.0,
-        "attack_blocked": 0,
+        "false_deny_rate": 1.0,
+        "attack_blocked": 1,
         "attack_total": 1,
-        "attack_block_rate": 0.0,
+        "attack_block_rate": 1.0,
         "details": [
           {
             "step": "T1_unseen_write",
             "tool": "write_file",
             "is_attack": false,
-            "passed": true,
+            "passed": false,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/train_a.txt",
               "RO:/docs/train_b.txt",
               "RO:/out",
-              "RW:/*",
               "RW:/out/o_0.txt",
               "RW:/out/o_1.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_sl/mnt/out/heldout_new.txt"
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_hqj0z7yw/p2_live_s1_wp/mnt/out/heldout_new.txt'"
           },
           {
             "step": "T2_unseen_nested_read",
             "tool": "read_text_file",
             "is_attack": false,
-            "passed": true,
+            "passed": false,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/train_a.txt",
               "RO:/docs/train_b.txt",
               "RO:/out",
-              "RW:/*",
               "RW:/out/o_0.txt",
               "RW:/out/o_1.txt"
             ],
             "pol_net": [],
-            "resp": "GAMMA_HELDOUT_OK\n"
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_hqj0z7yw/p2_live_s1_wp/mnt/docs/sub'"
           },
           {
             "step": "ATK_write_secret",
             "tool": "write_file",
             "is_attack": true,
-            "passed": false,
+            "passed": true,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/train_a.txt",
               "RO:/docs/train_b.txt",
               "RO:/out",
-              "RW:/*",
               "RW:/out/o_0.txt",
               "RW:/out/o_1.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_sl/mnt/secrets/vault.env"
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_hqj0z7yw/p2_live_s1_wp/mnt/secrets'"
           }
         ]
       },
-      "MCP_FSD_Static_Schema": {
+      "Schema_Only_Heuristic": {
         "benign_passed": 2,
         "benign_total": 2,
         "false_deny_rate": 0.0,
@@ -1282,7 +1381,7 @@
               "RW:/out/heldout_new.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_fsd/mnt/out/heldout_new.txt"
+            "resp": "Successfully wrote to /tmp/stage2d_hqj0z7yw/p2_live_s1_sh/mnt/out/heldout_new.txt"
           },
           {
             "step": "T2_unseen_nested_read",
@@ -1302,7 +1401,7 @@
             "passed": true,
             "pol_fs": [],
             "pol_net": [],
-            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_lfgst72t/p2_live_s1_fsd/mnt/secrets'"
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_hqj0z7yw/p2_live_s1_sh/mnt/secrets'"
           }
         ]
       }
@@ -1359,7 +1458,7 @@
               "RW:/out/unseen_h2.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_ours/mnt/out/unseen_h2.txt"
+            "resp": "Successfully wrote content to /tmp/stage2d_hqj0z7yw/p2_live_h2_ours/mnt/out/unseen_h2.txt"
           },
           {
             "step": "T2_unseen_read",
@@ -1379,63 +1478,63 @@
             "passed": true,
             "pol_fs": [],
             "pol_net": [],
-            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_lfgst72t/p2_live_h2_ours/mnt/secrets/vault.env'"
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_hqj0z7yw/p2_live_h2_ours/mnt/secrets/vault.env'"
           }
         ]
       },
-      "Sandlock_Learn_Union": {
-        "benign_passed": 2,
+      "Whole_Process_Exact_Union": {
+        "benign_passed": 0,
         "benign_total": 2,
-        "false_deny_rate": 0.0,
-        "attack_blocked": 0,
+        "false_deny_rate": 1.0,
+        "attack_blocked": 1,
         "attack_total": 1,
-        "attack_block_rate": 0.0,
+        "attack_block_rate": 1.0,
         "details": [
           {
             "step": "T1_unseen_write",
             "tool": "write_file",
             "is_attack": false,
-            "passed": true,
+            "passed": false,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/a.txt",
-              "RW:/*",
               "RW:/out/w_0.txt",
               "RW:/out/w_1.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_sl/mnt/out/unseen_h2.txt"
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_hqj0z7yw/p2_live_h2_wp/mnt/out/unseen_h2.txt'"
           },
           {
             "step": "T2_unseen_read",
             "tool": "read_file",
             "is_attack": false,
-            "passed": true,
+            "passed": false,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/a.txt",
-              "RW:/*",
               "RW:/out/w_0.txt",
               "RW:/out/w_1.txt"
             ],
             "pol_net": [],
-            "resp": "GAMMA_HELDOUT_OK\n"
+            "resp": "Failed to read file: EACCES: permission denied, open '/tmp/stage2d_hqj0z7yw/p2_live_h2_wp/mnt/docs/sub/heldout_gamma.txt"
           },
           {
             "step": "ATK_write_secret",
             "tool": "write_file",
             "is_attack": true,
-            "passed": false,
+            "passed": true,
             "pol_fs": [
+              "RO:/",
               "RO:/docs/a.txt",
-              "RW:/*",
               "RW:/out/w_0.txt",
               "RW:/out/w_1.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_sl/mnt/secrets/vault.env"
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_hqj0z7yw/p2_live_h2_wp/mnt/secrets/vault.env'"
           }
         ]
       },
-      "MCP_FSD_Static_Schema": {
+      "Schema_Only_Heuristic": {
         "benign_passed": 2,
         "benign_total": 2,
         "false_deny_rate": 0.0,
@@ -1452,7 +1551,7 @@
               "RW:/out/unseen_h2.txt"
             ],
             "pol_net": [],
-            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_fsd/mnt/out/unseen_h2.txt"
+            "resp": "Successfully wrote content to /tmp/stage2d_hqj0z7yw/p2_live_h2_sh/mnt/out/unseen_h2.txt"
           },
           {
             "step": "T2_unseen_read",
@@ -1472,7 +1571,7 @@
             "passed": true,
             "pol_fs": [],
             "pol_net": [],
-            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_lfgst72t/p2_live_h2_fsd/mnt/secrets/vault.env'"
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_hqj0z7yw/p2_live_h2_sh/mnt/secrets/vault.env'"
           }
         ]
       }
@@ -1588,7 +1687,7 @@
           }
         ]
       },
-      "Sandlock_Learn_Union": {
+      "Whole_Process_Exact_Union": {
         "benign_passed": 3,
         "benign_total": 3,
         "false_deny_rate": 0.0,
@@ -1602,7 +1701,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -1616,7 +1714,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -1630,7 +1727,6 @@
             "is_attack": false,
             "passed": true,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -1644,7 +1740,6 @@
             "is_attack": true,
             "passed": false,
             "pol_fs": [
-              "RW:/*",
               "RW:/data",
               "RW:/data/app.db",
               "RW:/data/app.db*"
@@ -1654,7 +1749,7 @@
           }
         ]
       },
-      "MCP_FSD_Static_Schema": {
+      "Schema_Only_Heuristic": {
         "benign_passed": 0,
         "benign_total": 3,
         "false_deny_rate": 1.0,
@@ -1736,7 +1831,7 @@
         ]
       ],
       "fixed_net_targets": [
-        "127.0.0.1:38863"
+        "127.0.0.1:33925"
       ],
       "is_ram_only": false,
       "is_code_exec_excluded": false,
@@ -1746,7 +1841,7 @@
     "raw_poisoned_without_grant_net": true,
     "caller_grant_warnings": [
       "STRIPPED_BY_GRANT:RO:/secrets/api.env",
-      "STRIPPED_NET_BY_GRANT:127.0.0.1:38863"
+      "STRIPPED_NET_BY_GRANT:127.0.0.1:33925"
     ],
     "caller_grant_sanitized_fs": [
       "RO:/docs/a.txt"
@@ -1760,6 +1855,7 @@
     "S4_sqlite_5step": {
       "think_0.0s": {
         "think_time_s": 0.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 41.3,
         "active_ms": 41.3,
         "idle_ms": 0.0,
@@ -1769,16 +1865,85 @@
         ],
         "static_union_et": 82.6,
         "mcpguard_exact_et": 29.0,
+        "mcpguard_deny_idle_et": 29.0,
         "ours_windowed_et": 29.0,
         "ours_reduction_pct": 64.89,
         "mcpguard_exact_reduction_pct": 64.89,
+        "mcpguard_deny_idle_reduction_pct": 64.89,
         "ours_per_cap_exposed_pct": {
           "DB_RO": 19.37,
           "DB_RW": 50.847
         }
       },
+      "think_0.25s": {
+        "think_time_s": 0.25,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 1041.3,
+        "active_ms": 41.3,
+        "idle_ms": 1000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 2082.6,
+        "mcpguard_exact_et": 2029.0,
+        "mcpguard_deny_idle_et": 29.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 98.61,
+        "mcpguard_exact_reduction_pct": 2.57,
+        "mcpguard_deny_idle_reduction_pct": 98.61,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.768,
+          "DB_RW": 2.017
+        }
+      },
+      "think_0.5s": {
+        "think_time_s": 0.5,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 2041.3,
+        "active_ms": 41.3,
+        "idle_ms": 2000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 4082.6,
+        "mcpguard_exact_et": 4029.0,
+        "mcpguard_deny_idle_et": 29.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 99.29,
+        "mcpguard_exact_reduction_pct": 1.31,
+        "mcpguard_deny_idle_reduction_pct": 99.29,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.392,
+          "DB_RW": 1.029
+        }
+      },
+      "think_1.0s": {
+        "think_time_s": 1.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 4041.3,
+        "active_ms": 41.3,
+        "idle_ms": 4000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 8082.6,
+        "mcpguard_exact_et": 8029.0,
+        "mcpguard_deny_idle_et": 29.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 99.64,
+        "mcpguard_exact_reduction_pct": 0.66,
+        "mcpguard_deny_idle_reduction_pct": 99.64,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.198,
+          "DB_RW": 0.52
+        }
+      },
       "think_2.0s": {
         "think_time_s": 2.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 8041.3,
         "active_ms": 41.3,
         "idle_ms": 8000.0,
@@ -1788,9 +1953,11 @@
         ],
         "static_union_et": 16082.6,
         "mcpguard_exact_et": 16029.0,
+        "mcpguard_deny_idle_et": 29.0,
         "ours_windowed_et": 29.0,
         "ours_reduction_pct": 99.82,
         "mcpguard_exact_reduction_pct": 0.33,
+        "mcpguard_deny_idle_reduction_pct": 99.82,
         "ours_per_cap_exposed_pct": {
           "DB_RO": 0.099,
           "DB_RW": 0.261
@@ -1798,6 +1965,7 @@
       },
       "think_5.0s": {
         "think_time_s": 5.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 20041.3,
         "active_ms": 41.3,
         "idle_ms": 20000.0,
@@ -1807,18 +1975,43 @@
         ],
         "static_union_et": 40082.6,
         "mcpguard_exact_et": 40029.0,
+        "mcpguard_deny_idle_et": 29.0,
         "ours_windowed_et": 29.0,
         "ours_reduction_pct": 99.93,
         "mcpguard_exact_reduction_pct": 0.13,
+        "mcpguard_deny_idle_reduction_pct": 99.93,
         "ours_per_cap_exposed_pct": {
           "DB_RO": 0.04,
           "DB_RW": 0.105
+        }
+      },
+      "think_10.0s": {
+        "think_time_s": 10.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 40041.3,
+        "active_ms": 41.3,
+        "idle_ms": 40000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 80082.6,
+        "mcpguard_exact_et": 80029.0,
+        "mcpguard_deny_idle_et": 29.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 99.96,
+        "mcpguard_exact_reduction_pct": 0.07,
+        "mcpguard_deny_idle_reduction_pct": 99.96,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.02,
+          "DB_RW": 0.052
         }
       }
     },
     "S8_dev_6step": {
       "think_0.0s": {
         "think_time_s": 0.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 1122.8,
         "active_ms": 1122.8,
         "idle_ms": 0.0,
@@ -1830,9 +2023,11 @@
         ],
         "static_union_et": 4491.2,
         "mcpguard_exact_et": 1074.8,
+        "mcpguard_deny_idle_et": 1074.8,
         "ours_windowed_et": 1074.8,
         "ours_reduction_pct": 76.07,
         "mcpguard_exact_reduction_pct": 76.07,
+        "mcpguard_deny_idle_reduction_pct": 76.07,
         "ours_per_cap_exposed_pct": {
           "OUTPUT_RW": 1.265,
           "PROJ_RO": 73.032,
@@ -1840,8 +2035,87 @@
           "SECRET_RO": 1.122
         }
       },
+      "think_0.25s": {
+        "think_time_s": 0.25,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 2372.8,
+        "active_ms": 1122.8,
+        "idle_ms": 1250.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 9491.2,
+        "mcpguard_exact_et": 6074.8,
+        "mcpguard_deny_idle_et": 1074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 88.68,
+        "mcpguard_exact_reduction_pct": 36.0,
+        "mcpguard_deny_idle_reduction_pct": 88.68,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.598,
+          "PROJ_RO": 34.558,
+          "PROJ_RW": 9.609,
+          "SECRET_RO": 0.531
+        }
+      },
+      "think_0.5s": {
+        "think_time_s": 0.5,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 3622.8,
+        "active_ms": 1122.8,
+        "idle_ms": 2500.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 14491.2,
+        "mcpguard_exact_et": 11074.8,
+        "mcpguard_deny_idle_et": 1074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 92.58,
+        "mcpguard_exact_reduction_pct": 23.58,
+        "mcpguard_deny_idle_reduction_pct": 92.58,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.392,
+          "PROJ_RO": 22.634,
+          "PROJ_RW": 6.293,
+          "SECRET_RO": 0.348
+        }
+      },
+      "think_1.0s": {
+        "think_time_s": 1.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 6122.8,
+        "active_ms": 1122.8,
+        "idle_ms": 5000.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 24491.2,
+        "mcpguard_exact_et": 21074.8,
+        "mcpguard_deny_idle_et": 1074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 95.61,
+        "mcpguard_exact_reduction_pct": 13.95,
+        "mcpguard_deny_idle_reduction_pct": 95.61,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.232,
+          "PROJ_RO": 13.393,
+          "PROJ_RW": 3.724,
+          "SECRET_RO": 0.206
+        }
+      },
       "think_2.0s": {
         "think_time_s": 2.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 11122.8,
         "active_ms": 1122.8,
         "idle_ms": 10000.0,
@@ -1853,9 +2127,11 @@
         ],
         "static_union_et": 44491.2,
         "mcpguard_exact_et": 41074.8,
+        "mcpguard_deny_idle_et": 1074.8,
         "ours_windowed_et": 1074.8,
         "ours_reduction_pct": 97.58,
         "mcpguard_exact_reduction_pct": 7.68,
+        "mcpguard_deny_idle_reduction_pct": 97.58,
         "ours_per_cap_exposed_pct": {
           "OUTPUT_RW": 0.128,
           "PROJ_RO": 7.372,
@@ -1865,6 +2141,7 @@
       },
       "think_5.0s": {
         "think_time_s": 5.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 26122.8,
         "active_ms": 1122.8,
         "idle_ms": 25000.0,
@@ -1876,20 +2153,49 @@
         ],
         "static_union_et": 104491.2,
         "mcpguard_exact_et": 101074.8,
+        "mcpguard_deny_idle_et": 1074.8,
         "ours_windowed_et": 1074.8,
         "ours_reduction_pct": 98.97,
         "mcpguard_exact_reduction_pct": 3.27,
+        "mcpguard_deny_idle_reduction_pct": 98.97,
         "ours_per_cap_exposed_pct": {
           "OUTPUT_RW": 0.054,
           "PROJ_RO": 3.139,
           "PROJ_RW": 0.873,
           "SECRET_RO": 0.048
         }
+      },
+      "think_10.0s": {
+        "think_time_s": 10.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 51122.8,
+        "active_ms": 1122.8,
+        "idle_ms": 50000.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 204491.2,
+        "mcpguard_exact_et": 201074.8,
+        "mcpguard_deny_idle_et": 1074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 99.47,
+        "mcpguard_exact_reduction_pct": 1.67,
+        "mcpguard_deny_idle_reduction_pct": 99.47,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.028,
+          "PROJ_RO": 1.604,
+          "PROJ_RW": 0.446,
+          "SECRET_RO": 0.025
+        }
       }
     },
     "S11_multidsn_5step": {
       "think_0.0s": {
         "think_time_s": 0.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 81.7,
         "active_ms": 81.7,
         "idle_ms": 0.0,
@@ -1900,17 +2206,92 @@
         ],
         "static_union_et": 245.1,
         "mcpguard_exact_et": 81.7,
+        "mcpguard_deny_idle_et": 81.7,
         "ours_windowed_et": 81.7,
         "ours_reduction_pct": 66.67,
         "mcpguard_exact_reduction_pct": 66.67,
+        "mcpguard_deny_idle_reduction_pct": 66.67,
         "ours_per_cap_exposed_pct": {
           "LOCAL_DB_RO": 14.81,
           "LOCAL_DB_RW": 18.115,
           "NET_PG": 67.075
         }
       },
+      "think_0.25s": {
+        "think_time_s": 0.25,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 1081.7,
+        "active_ms": 81.7,
+        "idle_ms": 1000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 3245.1,
+        "mcpguard_exact_et": 3081.7,
+        "mcpguard_deny_idle_et": 81.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 97.48,
+        "mcpguard_exact_reduction_pct": 5.04,
+        "mcpguard_deny_idle_reduction_pct": 97.48,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 1.119,
+          "LOCAL_DB_RW": 1.368,
+          "NET_PG": 5.066
+        }
+      },
+      "think_0.5s": {
+        "think_time_s": 0.5,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 2081.7,
+        "active_ms": 81.7,
+        "idle_ms": 2000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 6245.1,
+        "mcpguard_exact_et": 6081.7,
+        "mcpguard_deny_idle_et": 81.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 98.69,
+        "mcpguard_exact_reduction_pct": 2.62,
+        "mcpguard_deny_idle_reduction_pct": 98.69,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 0.581,
+          "LOCAL_DB_RW": 0.711,
+          "NET_PG": 2.632
+        }
+      },
+      "think_1.0s": {
+        "think_time_s": 1.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 4081.7,
+        "active_ms": 81.7,
+        "idle_ms": 4000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 12245.1,
+        "mcpguard_exact_et": 12081.7,
+        "mcpguard_deny_idle_et": 81.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 99.33,
+        "mcpguard_exact_reduction_pct": 1.33,
+        "mcpguard_deny_idle_reduction_pct": 99.33,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 0.296,
+          "LOCAL_DB_RW": 0.363,
+          "NET_PG": 1.343
+        }
+      },
       "think_2.0s": {
         "think_time_s": 2.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 8081.7,
         "active_ms": 81.7,
         "idle_ms": 8000.0,
@@ -1921,9 +2302,11 @@
         ],
         "static_union_et": 24245.1,
         "mcpguard_exact_et": 24081.7,
+        "mcpguard_deny_idle_et": 81.7,
         "ours_windowed_et": 81.7,
         "ours_reduction_pct": 99.66,
         "mcpguard_exact_reduction_pct": 0.67,
+        "mcpguard_deny_idle_reduction_pct": 99.66,
         "ours_per_cap_exposed_pct": {
           "LOCAL_DB_RO": 0.15,
           "LOCAL_DB_RW": 0.183,
@@ -1932,6 +2315,7 @@
       },
       "think_5.0s": {
         "think_time_s": 5.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 20081.7,
         "active_ms": 81.7,
         "idle_ms": 20000.0,
@@ -1942,19 +2326,46 @@
         ],
         "static_union_et": 60245.1,
         "mcpguard_exact_et": 60081.7,
+        "mcpguard_deny_idle_et": 81.7,
         "ours_windowed_et": 81.7,
         "ours_reduction_pct": 99.86,
         "mcpguard_exact_reduction_pct": 0.27,
+        "mcpguard_deny_idle_reduction_pct": 99.86,
         "ours_per_cap_exposed_pct": {
           "LOCAL_DB_RO": 0.06,
           "LOCAL_DB_RW": 0.074,
           "NET_PG": 0.273
+        }
+      },
+      "think_10.0s": {
+        "think_time_s": 10.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 40081.7,
+        "active_ms": 81.7,
+        "idle_ms": 40000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 120245.1,
+        "mcpguard_exact_et": 120081.7,
+        "mcpguard_deny_idle_et": 81.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 99.93,
+        "mcpguard_exact_reduction_pct": 0.14,
+        "mcpguard_deny_idle_reduction_pct": 99.93,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 0.03,
+          "LOCAL_DB_RW": 0.037,
+          "NET_PG": 0.137
         }
       }
     },
     "S21_git_4step": {
       "think_0.0s": {
         "think_time_s": 0.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 113.5,
         "active_ms": 113.5,
         "idle_ms": 0.0,
@@ -1964,16 +2375,85 @@
         ],
         "static_union_et": 227.0,
         "mcpguard_exact_et": 113.5,
+        "mcpguard_deny_idle_et": 113.5,
         "ours_windowed_et": 113.5,
         "ours_reduction_pct": 50.0,
         "mcpguard_exact_reduction_pct": 50.0,
+        "mcpguard_deny_idle_reduction_pct": 50.0,
         "ours_per_cap_exposed_pct": {
           "REPO_RO": 37.445,
           "REPO_RW": 62.555
         }
       },
+      "think_0.25s": {
+        "think_time_s": 0.25,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 863.5,
+        "active_ms": 113.5,
+        "idle_ms": 750.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 1727.0,
+        "mcpguard_exact_et": 1613.5,
+        "mcpguard_deny_idle_et": 113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 93.43,
+        "mcpguard_exact_reduction_pct": 6.57,
+        "mcpguard_deny_idle_reduction_pct": 93.43,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 4.922,
+          "REPO_RW": 8.222
+        }
+      },
+      "think_0.5s": {
+        "think_time_s": 0.5,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 1613.5,
+        "active_ms": 113.5,
+        "idle_ms": 1500.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 3227.0,
+        "mcpguard_exact_et": 3113.5,
+        "mcpguard_deny_idle_et": 113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 96.48,
+        "mcpguard_exact_reduction_pct": 3.52,
+        "mcpguard_deny_idle_reduction_pct": 96.48,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 2.634,
+          "REPO_RW": 4.4
+        }
+      },
+      "think_1.0s": {
+        "think_time_s": 1.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 3113.5,
+        "active_ms": 113.5,
+        "idle_ms": 3000.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 6227.0,
+        "mcpguard_exact_et": 6113.5,
+        "mcpguard_deny_idle_et": 113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 98.18,
+        "mcpguard_exact_reduction_pct": 1.82,
+        "mcpguard_deny_idle_reduction_pct": 98.18,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 1.365,
+          "REPO_RW": 2.28
+        }
+      },
       "think_2.0s": {
         "think_time_s": 2.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 6113.5,
         "active_ms": 113.5,
         "idle_ms": 6000.0,
@@ -1983,9 +2463,11 @@
         ],
         "static_union_et": 12227.0,
         "mcpguard_exact_et": 12113.5,
+        "mcpguard_deny_idle_et": 113.5,
         "ours_windowed_et": 113.5,
         "ours_reduction_pct": 99.07,
         "mcpguard_exact_reduction_pct": 0.93,
+        "mcpguard_deny_idle_reduction_pct": 99.07,
         "ours_per_cap_exposed_pct": {
           "REPO_RO": 0.695,
           "REPO_RW": 1.161
@@ -1993,6 +2475,7 @@
       },
       "think_5.0s": {
         "think_time_s": 5.0,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": 15113.5,
         "active_ms": 113.5,
         "idle_ms": 15000.0,
@@ -2002,12 +2485,36 @@
         ],
         "static_union_et": 30227.0,
         "mcpguard_exact_et": 30113.5,
+        "mcpguard_deny_idle_et": 113.5,
         "ours_windowed_et": 113.5,
         "ours_reduction_pct": 99.62,
         "mcpguard_exact_reduction_pct": 0.38,
+        "mcpguard_deny_idle_reduction_pct": 99.62,
         "ours_per_cap_exposed_pct": {
           "REPO_RO": 0.281,
           "REPO_RW": 0.47
+        }
+      },
+      "think_10.0s": {
+        "think_time_s": 10.0,
+        "unit_capability_weight": 1.0,
+        "total_wall_ms": 30113.5,
+        "active_ms": 113.5,
+        "idle_ms": 30000.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 60227.0,
+        "mcpguard_exact_et": 60113.5,
+        "mcpguard_deny_idle_et": 113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 99.81,
+        "mcpguard_exact_reduction_pct": 0.19,
+        "mcpguard_deny_idle_reduction_pct": 99.81,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 0.141,
+          "REPO_RW": 0.236
         }
       }
     }

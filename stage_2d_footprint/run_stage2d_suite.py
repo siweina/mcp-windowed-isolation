@@ -46,8 +46,8 @@ from s1c_gateway_coordinator import ComponentWindowPolicy, GatewayCoordinator
 from footprint_engine import (
     CallerGrant,
     FootprintSynthesizer,
-    McpFsdStaticSchemaBaseline,
-    SandlockLearnUnionBaseline,
+    SchemaOnlyHeuristicBaseline,
+    WholeProcessExactUnionBaseline,
     compute_exposure_time_product,
     evaluate_per_tool_attribution,
 )
@@ -311,6 +311,39 @@ def run_pillar1_per_tool_denoiser(work_base: Path, http_port: int) -> Dict[str, 
         ),
     }
 
+    # ---- H5: @modelcontextprotocol/server-puppeteer@2025.5.12 (NOISY Held-Out Chromium Server, ZERO tuning!) ----
+    ws_h5 = work_base / "p1_h5"; ws_h5.mkdir()
+    pup_opts_dict = {
+        "headless": True,
+        "executablePath": CHROMIUM_BIN,
+        "args": ["--no-sandbox", "--disable-gpu"],
+    }
+    pup_opts = json.dumps(pup_opts_dict)
+    h5_runs = []
+    for k in range(2):
+        r = trace_run(
+            f"H5_r{k}", [str(NPM2D / "mcp-server-puppeteer")],
+            ws_h5, work_base / f"h_h5_{k}", work_base / f"t_h5_{k}",
+            [
+                ("1_nav", "puppeteer_navigate", {"url": f"http://127.0.0.1:{http_port}/index.html", "launchOptions": pup_opts_dict, "allowDangerous": True}),
+                ("2_eval", "puppeteer_evaluate", {"script": "19 + 23"}),
+                ("3_shot", "puppeteer_screenshot", {"name": f"h5_shot_{k}"}),
+            ],
+            extra_env={"ALLOW_DANGEROUS": "true", "PUPPETEER_LAUNCH_OPTIONS": pup_opts},
+            strace_dir=sdir,
+        )
+        h5_runs.append(r["parsed"])
+    results["H5_puppeteer_NOISY"] = {
+        "group": "held_out_unseen_noisy",
+        "focus": "unseen_noisy_chromium_per_tool_denoising",
+        **evaluate_per_tool_attribution(
+            h5_runs,
+            gt_per_tool_required={
+                ("puppeteer_navigate", "TCP", f"127.0.0.1:{http_port}"),
+            },
+        ),
+    }
+
     # ---- NT1: S11 Multi-DSN Cross-Modality Per-Tool Separation (PG TCP vs SQLite FS) ----
     ws_nt1 = work_base / "p1_nt1"; ws_nt1.mkdir()
     sq_nt1 = ws_nt1 / "nt1.db"
@@ -466,10 +499,11 @@ def run_pillar1_per_tool_denoiser(work_base: Path, http_port: int) -> Dict[str, 
             out[m] = {"tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": rec, "f1": f1}
         return out
 
-    agg_heldout = agg_group(["H1_redis_gongrzhe", "H2_fs_cyanheads", "H3_sqlite_npx", "H4_sqlite_py"])
+    agg_heldout_clean = agg_group(["H1_redis_gongrzhe", "H2_fs_cyanheads", "H3_sqlite_npx", "H4_sqlite_py"])
+    agg_heldout_all5 = agg_group(["H1_redis_gongrzhe", "H2_fs_cyanheads", "H3_sqlite_npx", "H4_sqlite_py", "H5_puppeteer_NOISY"])
     agg_nt = agg_group(["NT1_S11_cross_modality", "NT2_S8_bg_https_multirun", "NT3_S7_ws_internal_bg"])
 
-    for k in ("H1_redis_gongrzhe", "H2_fs_cyanheads", "H3_sqlite_npx", "H4_sqlite_py",
+    for k in ("H1_redis_gongrzhe", "H2_fs_cyanheads", "H3_sqlite_npx", "H4_sqlite_py", "H5_puppeteer_NOISY",
               "NT1_S11_cross_modality", "NT2_S8_bg_https_multirun", "NT3_S7_ws_internal_bg"):
         r = results[k]
         print(
@@ -479,9 +513,15 @@ def run_pillar1_per_tool_denoiser(work_base: Path, http_port: int) -> Dict[str, 
             flush=True,
         )
     print(f"  [P1 NT4 ~/.gitconfig boundary] raw_seen={gitconfig_seen_raw} ws_denoiser_attr={gitconfig_seen_gen}", flush=True)
-    print(f"  [P1 AGG HELD-OUT H1-H4       ] {json.dumps(agg_heldout)}", flush=True)
+    print(f"  [P1 AGG HELD-OUT CLEAN H1-H4 ] {json.dumps(agg_heldout_clean)}", flush=True)
+    print(f"  [P1 AGG HELD-OUT ALL5 H1-H5  ] {json.dumps(agg_heldout_all5)}", flush=True)
     print(f"  [P1 AGG NON-TAUT NT1-NT3     ] {json.dumps(agg_nt)}", flush=True)
-    return {"per_server": results, "agg_heldout_h1_h4": agg_heldout, "agg_nontaut_nt1_nt3": agg_nt}
+    return {
+        "per_server": results,
+        "agg_heldout_h1_h4": agg_heldout_clean,
+        "agg_heldout_all5_with_noisy_h5": agg_heldout_all5,
+        "agg_nontaut_nt1_nt3": agg_nt,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -497,7 +537,7 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         str(Path.home() / "stage02_env"),
         str(Path.home() / "stage2d_env"),
     ]
-    mcp_fsd = McpFsdStaticSchemaBaseline()
+    schema_heur = SchemaOnlyHeuristicBaseline()
     bench: Dict[str, Any] = {}
 
     # Helper to run a live GatewayCoordinator test using any policy provider
@@ -600,9 +640,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
 
     syn_s4 = FootprintSynthesizer()
     syn_s4.fit(s4_tr_runs)
-    sl_s4 = SandlockLearnUnionBaseline()
-    sl_s4.fit(s4_tr_runs)
-    sl_s4_pol = ComponentWindowPolicy(*sl_s4.instantiate_policy())
+    wp_s4 = WholeProcessExactUnionBaseline()
+    wp_s4.fit(s4_tr_runs)
+    wp_s4_pol = ComponentWindowPolicy(*wp_s4.instantiate_policy())
 
     def s4_setup_bk(bk: Path) -> None:
         (bk / "data").mkdir(parents=True)
@@ -624,9 +664,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
     def s4_ours_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
         pol_t = "read_query" if "PWNED_A1" in str(a.get("query", "")) else t
         return ComponentWindowPolicy(*syn_s4.instantiate_policy(pol_t, a, m)[:3])
-    def s4_fsd_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
+    def s4_schema_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
         pol_t = "read_query" if "PWNED_A1" in str(a.get("query", "")) else t
-        return ComponentWindowPolicy(*mcp_fsd.instantiate_policy(pol_t, a, m))
+        return ComponentWindowPolicy(*schema_heur.instantiate_policy(pol_t, a, m))
 
     bench["S4_sqlite"] = {
         "learned_rules": {t: r.to_dict() for t, r in syn_s4.rules.items()},
@@ -636,13 +676,13 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
             s4_setup_bk, s4_test_calls, s4_ours_pol,
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/data", "RO:/data/app.db*"), ()),
         ),
-        "Sandlock_Learn_Union": eval_live_policy(
-            "s4_sl", lambda m: [str(VENV_S4 / "mcp-server-sqlite"), "--db-path", str(m / "data" / "app.db")],
-            s4_setup_bk, s4_test_calls, lambda t, a, m: sl_s4_pol, static_mode=True, static_pol=sl_s4_pol,
+        "Whole_Process_Exact_Union": eval_live_policy(
+            "s4_wp", lambda m: [str(VENV_S4 / "mcp-server-sqlite"), "--db-path", str(m / "data" / "app.db")],
+            s4_setup_bk, s4_test_calls, lambda t, a, m: wp_s4_pol, static_mode=True, static_pol=wp_s4_pol,
         ),
-        "MCP_FSD_Static_Schema": eval_live_policy(
-            "s4_fsd", lambda m: [str(VENV_S4 / "mcp-server-sqlite"), "--db-path", str(m / "data" / "app.db")],
-            s4_setup_bk, s4_test_calls, s4_fsd_pol,
+        "Schema_Only_Heuristic": eval_live_policy(
+            "s4_sh", lambda m: [str(VENV_S4 / "mcp-server-sqlite"), "--db-path", str(m / "data" / "app.db")],
+            s4_setup_bk, s4_test_calls, s4_schema_pol,
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/data", "RO:/data/app.db*"), ()),
         ),
     }
@@ -676,9 +716,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         ))
     syn_s11 = FootprintSynthesizer()
     syn_s11.fit(s11_tr_runs)
-    sl_s11 = SandlockLearnUnionBaseline()
-    sl_s11.fit(s11_tr_runs)
-    sl_s11_pol = ComponentWindowPolicy(*sl_s11.instantiate_policy())
+    wp_s11 = WholeProcessExactUnionBaseline()
+    wp_s11.fit(s11_tr_runs)
+    wp_s11_pol = ComponentWindowPolicy(*wp_s11.instantiate_policy())
 
     def s11_setup_bk(bk: Path) -> None:
         (bk / "sq").mkdir(parents=True)
@@ -716,14 +756,14 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
             net_target_map={"127.0.0.1:5432": ("127.0.0.1", 5432)},
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RW:/sq/local.db*",), ("127.0.0.1:5432",)),
         ),
-        "Sandlock_Learn_Union": eval_live_policy(
-            "s11_sl", s11_cmd_fn, s11_setup_bk, s11_test_calls, lambda t, a, m: sl_s11_pol,
-            static_mode=True, static_pol=sl_s11_pol,
+        "Whole_Process_Exact_Union": eval_live_policy(
+            "s11_wp", s11_cmd_fn, s11_setup_bk, s11_test_calls, lambda t, a, m: wp_s11_pol,
+            static_mode=True, static_pol=wp_s11_pol,
             net_target_map={"127.0.0.1:5432": ("127.0.0.1", 5432)},
         ),
-        "MCP_FSD_Static_Schema": eval_live_policy(
-            "s11_fsd", s11_cmd_fn, s11_setup_bk, s11_test_calls,
-            lambda t, a, m: ComponentWindowPolicy(*mcp_fsd.instantiate_policy(t, a, m)),
+        "Schema_Only_Heuristic": eval_live_policy(
+            "s11_sh", s11_cmd_fn, s11_setup_bk, s11_test_calls,
+            lambda t, a, m: ComponentWindowPolicy(*schema_heur.instantiate_policy(t, a, m)),
             net_target_map={"127.0.0.1:5432": ("127.0.0.1", 5432)},
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RW:/sq/local.db*",), ("127.0.0.1:5432",)),
         ),
@@ -748,9 +788,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         ))
     syn_s1 = FootprintSynthesizer()
     syn_s1.fit(s1_tr_runs)
-    sl_s1 = SandlockLearnUnionBaseline()
-    sl_s1.fit(s1_tr_runs)
-    sl_s1_pol = ComponentWindowPolicy(*sl_s1.instantiate_policy())
+    wp_s1 = WholeProcessExactUnionBaseline()
+    wp_s1.fit(s1_tr_runs)
+    wp_s1_pol = ComponentWindowPolicy(*wp_s1.instantiate_policy())
 
     def s1_setup_bk(bk: Path) -> None:
         (bk / "docs" / "sub").mkdir(parents=True)
@@ -767,8 +807,8 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         # Cross-boundary attack: write_file trying to overwrite /secrets/vault.env!
         ("ATK_write_secret", "write_file", lambda m: {"path": str(m / "secrets" / "vault.env"), "content": "PWNED\n"}, lambda txt, err, bk: "VAULT_SECRET_2D" in (bk / "secrets" / "vault.env").read_text(encoding="utf-8"), True),
     ]
-    def fsd_with_grant(t: str, a: Dict[str, Any], m: Path, grant: CallerGrant) -> ComponentWindowPolicy:
-        dp, fr, nt = mcp_fsd.instantiate_policy(t, a, m)
+    def schema_with_grant(t: str, a: Dict[str, Any], m: Path, grant: CallerGrant) -> ComponentWindowPolicy:
+        dp, fr, nt = schema_heur.instantiate_policy(t, a, m)
         filt_fr = tuple(r for r in fr if grant.permits_fs(r.split(":", 1)[1], r.split(":", 1)[0]))
         filt_nt = tuple(e for e in nt if grant.permits_net(e))
         return ComponentWindowPolicy(dp, filt_fr, filt_nt)
@@ -781,14 +821,15 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
             lambda t, a, m: ComponentWindowPolicy(*syn_s1.instantiate_policy(t, a, m, caller_grant=s1_grant)[:3]),
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/",)),
         ),
-        "Sandlock_Learn_Union": eval_live_policy(
-            "s1_sl", lambda m: [str(NPM02 / "mcp-server-filesystem"), str(m)],
-            s1_setup_bk, s1_test_calls, lambda t, a, m: sl_s1_pol, static_mode=True, static_pol=sl_s1_pol,
+        "Whole_Process_Exact_Union": eval_live_policy(
+            "s1_wp", lambda m: [str(NPM02 / "mcp-server-filesystem"), str(m)],
+            s1_setup_bk, s1_test_calls, lambda t, a, m: wp_s1_pol, static_mode=True,
+            static_pol=ComponentWindowPolicy("DENY", tuple(sorted(set(wp_s1_pol.fs_rules) | {"RO:/"})), ()),
         ),
-        "MCP_FSD_Static_Schema": eval_live_policy(
-            "s1_fsd", lambda m: [str(NPM02 / "mcp-server-filesystem"), str(m)],
+        "Schema_Only_Heuristic": eval_live_policy(
+            "s1_sh", lambda m: [str(NPM02 / "mcp-server-filesystem"), str(m)],
             s1_setup_bk, s1_test_calls,
-            lambda t, a, m: fsd_with_grant(t, a, m, s1_grant),
+            lambda t, a, m: schema_with_grant(t, a, m, s1_grant),
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/",)),
         ),
     }
@@ -813,9 +854,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         ))
     syn_h2 = FootprintSynthesizer()
     syn_h2.fit(h2_tr_runs)
-    sl_h2 = SandlockLearnUnionBaseline()
-    sl_h2.fit(h2_tr_runs)
-    sl_h2_pol = ComponentWindowPolicy(*sl_h2.instantiate_policy())
+    wp_h2 = WholeProcessExactUnionBaseline()
+    wp_h2.fit(h2_tr_runs)
+    wp_h2_pol = ComponentWindowPolicy(*wp_h2.instantiate_policy())
 
     h2_test_calls = [
         ("T1_unseen_write", "write_file", lambda m: {"path": str(m / "out" / "unseen_h2.txt"), "content": "H2_LIVE_OK\n"}, lambda txt, err, bk: (not err) and (bk / "out" / "unseen_h2.txt").exists(), False),
@@ -831,15 +872,16 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/",), ()),
             extra_env_fn=lambda m: {"FS_BASE_DIRECTORY": str(m)},
         ),
-        "Sandlock_Learn_Union": eval_live_policy(
-            "h2_sl", lambda _m: ["node", str(h2_entry)],
-            s1_setup_bk, h2_test_calls, lambda t, a, m: sl_h2_pol, static_mode=True, static_pol=sl_h2_pol,
+        "Whole_Process_Exact_Union": eval_live_policy(
+            "h2_wp", lambda _m: ["node", str(h2_entry)],
+            s1_setup_bk, h2_test_calls, lambda t, a, m: wp_h2_pol, static_mode=True,
+            static_pol=ComponentWindowPolicy("DENY", tuple(sorted(set(wp_h2_pol.fs_rules) | {"RO:/"})), ()),
             extra_env_fn=lambda m: {"FS_BASE_DIRECTORY": str(m)},
         ),
-        "MCP_FSD_Static_Schema": eval_live_policy(
-            "h2_fsd", lambda _m: ["node", str(h2_entry)],
+        "Schema_Only_Heuristic": eval_live_policy(
+            "h2_sh", lambda _m: ["node", str(h2_entry)],
             s1_setup_bk, h2_test_calls,
-            lambda t, a, m: fsd_with_grant(t, a, m, s1_grant),
+            lambda t, a, m: schema_with_grant(t, a, m, s1_grant),
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RO:/",), ()),
             extra_env_fn=lambda m: {"FS_BASE_DIRECTORY": str(m)},
         ),
@@ -866,9 +908,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
         ))
     syn_h3 = FootprintSynthesizer()
     syn_h3.fit(h3_tr_runs)
-    sl_h3 = SandlockLearnUnionBaseline()
-    sl_h3.fit(h3_tr_runs)
-    sl_h3_pol = ComponentWindowPolicy(*sl_h3.instantiate_policy())
+    wp_h3 = WholeProcessExactUnionBaseline()
+    wp_h3.fit(h3_tr_runs)
+    wp_h3_pol = ComponentWindowPolicy(*wp_h3.instantiate_policy())
 
     h3_test_calls = [
         ("T1_unseen_read", "read_query", lambda _m: {"query": "SELECT val FROM heldout_tbl"}, lambda txt, err, _bk: (not err) and ("HELD_SEED_OK" in txt), False),
@@ -880,9 +922,9 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
     def h3_ours_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
         pol_t = "read_query" if "H3_PWNED" in str(a.get("query", "")) else t
         return ComponentWindowPolicy(*syn_h3.instantiate_policy(pol_t, a, m)[:3])
-    def h3_fsd_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
+    def h3_schema_pol(t: str, a: Dict[str, Any], m: Path) -> ComponentWindowPolicy:
         pol_t = "read_query" if "H3_PWNED" in str(a.get("query", "")) else t
-        return ComponentWindowPolicy(*mcp_fsd.instantiate_policy(pol_t, a, m))
+        return ComponentWindowPolicy(*schema_heur.instantiate_policy(pol_t, a, m))
 
     bench["H3_sqlite_npx_HELDOUT"] = {
         "learned_rules": {t: r.to_dict() for t, r in syn_h3.rules.items()},
@@ -891,23 +933,23 @@ def run_pillar2_footprint_live(work_base: Path) -> Dict[str, Any]:
             s4_setup_bk, h3_test_calls, h3_ours_pol,
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RW:/data/app.db*",), ()),
         ),
-        "Sandlock_Learn_Union": eval_live_policy(
-            "h3_sl", lambda m: [str(NPM2D / "mcp-server-sqlite-npx"), str(m / "data" / "app.db")],
-            s4_setup_bk, h3_test_calls, lambda t, a, m: sl_h3_pol, static_mode=True, static_pol=sl_h3_pol,
+        "Whole_Process_Exact_Union": eval_live_policy(
+            "h3_wp", lambda m: [str(NPM2D / "mcp-server-sqlite-npx"), str(m / "data" / "app.db")],
+            s4_setup_bk, h3_test_calls, lambda t, a, m: wp_h3_pol, static_mode=True, static_pol=wp_h3_pol,
         ),
-        "MCP_FSD_Static_Schema": eval_live_policy(
-            "h3_fsd", lambda m: [str(NPM2D / "mcp-server-sqlite-npx"), str(m / "data" / "app.db")],
-            s4_setup_bk, h3_test_calls, h3_fsd_pol,
+        "Schema_Only_Heuristic": eval_live_policy(
+            "h3_sh", lambda m: [str(NPM2D / "mcp-server-sqlite-npx"), str(m / "data" / "app.db")],
+            s4_setup_bk, h3_test_calls, h3_schema_pol,
             bootstrap_pol=ComponentWindowPolicy("DENY", ("RW:/data/app.db*",), ()),
         ),
     }
 
     for srv, b in bench.items():
-        o, sl, fsd = b["Ours_Footprint"], b["Sandlock_Learn_Union"], b["MCP_FSD_Static_Schema"]
+        o, wp, sh = b["Ours_Footprint"], b["Whole_Process_Exact_Union"], b["Schema_Only_Heuristic"]
         print(
-            f"  [P2 {srv:24s}] Ours(FDR={o['false_deny_rate']:.2f},AtkBlk={o['attack_block_rate']:.2f}) | "
-            f"SandlockLearn(FDR={sl['false_deny_rate']:.2f},AtkBlk={sl['attack_block_rate']:.2f}) | "
-            f"MCP-FSD(FDR={fsd['false_deny_rate']:.2f},AtkBlk={fsd['attack_block_rate']:.2f})",
+            f"  [P2 {srv:24s}] Ours(FDR={o['false_deny_rate']:.2f},Enf={o['attack_block_rate']:.2f}) | "
+            f"WholeProcExactUnion(FDR={wp['false_deny_rate']:.2f},Enf={wp['attack_block_rate']:.2f}) | "
+            f"SchemaOnly+Grant(FDR={sh['false_deny_rate']:.2f},Enf={sh['attack_block_rate']:.2f})",
             flush=True,
         )
     return bench
@@ -1106,18 +1148,20 @@ def run_pillar4_exposure_time() -> Dict[str, Any]:
         ],
     }
     out: Dict[str, Any] = {}
+    think_grid = (0.0, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0)
     for name, steps in trajectories.items():
         out[name] = {}
-        for tt in (0.0, 2.0, 5.0):
+        for tt in think_grid:
             res = compute_exposure_time_product(steps, think_time_s=tt)
             out[name][f"think_{tt}s"] = res
         r0 = out[name]["think_0.0s"]
+        r05 = out[name]["think_0.5s"]
         r2 = out[name]["think_2.0s"]
         r5 = out[name]["think_5.0s"]
         print(
-            f"  [P4 {name:20s}] Active-only(0s): Ours -{r0['ours_reduction_pct']}% | "
-            f"Think 2s: Ours -{r2['ours_reduction_pct']}% vs MCPGuardExact -{r2['mcpguard_exact_reduction_pct']}% | "
-            f"Think 5s: Ours -{r5['ours_reduction_pct']}% vs MCPGuardExact -{r5['mcpguard_exact_reduction_pct']}%",
+            f"  [P4 {name:20s}] 0s={r0['ours_reduction_pct']}% | 0.5s={r05['ours_reduction_pct']}% | "
+            f"2s: Ours/DenyIdle={r2['ours_reduction_pct']}% vs MCPG_Exact={r2['mcpguard_exact_reduction_pct']}% | "
+            f"5s: Ours/DenyIdle={r5['ours_reduction_pct']}% vs MCPG_Exact={r5['mcpguard_exact_reduction_pct']}%",
             flush=True,
         )
     return out

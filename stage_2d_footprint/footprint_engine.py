@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Stage 2D: Universal Observed Resource Footprint Synthesizer, Per-Tool Attribution Evaluator,
-Head-to-Head Baselines (Sandlock-Learn Union & MCP-FSD Static Schema), and T1 Exposure*Time Engine.
+Head-to-Head Baselines (Whole-Process Exact Union [sandlock-learn-like] & Schema-Only Heuristic),
+and T1 Exposure*Time Analytical Sensitivity Model.
 
 Strictly uses the FROZEN Stage 2B `general_profiler.py` (commit bd4dd5b) with ZERO hardcoded
-server names, ZERO hardcoded internal path markers, and ZERO rule tuning on held-out servers H1-H4.
+server names, ZERO hardcoded internal path markers, and ZERO rule tuning on held-out servers H1-H6.
 """
 
 from __future__ import annotations
@@ -520,13 +521,21 @@ class FootprintSynthesizer:
 
 
 # ---------------------------------------------------------------------------
-# 3. Baselines: Sandlock-Learn Whole-Process Union & MCP-FSD Static Schema
+# 3. Baselines: Whole-Process Exact Union (sandlock-learn-like) & Schema-Only Heuristic
 # ---------------------------------------------------------------------------
 
-class SandlockLearnUnionBaseline:
+class WholeProcessExactUnionBaseline:
     """
-    Behavioral equivalent of `sandlock learn`: collapses all observed workspace files & TCP
-    endpoints across the ENTIRE server process into ONE static union granted to every tool & idle.
+    Whole-process exact union baseline (modeled faithfully on upstream
+    `sandlock/crates/sandlock-cli/src/learn.rs` which records exact observed
+    paths/endpoints and explicitly refuses granting `/`):
+      - NO artificial `RW:/*` inflation!
+      - Grants the exact union of observed training paths (with journal/temp
+        sibling generalization for DB/lock files) and observed TCP endpoints to
+        EVERY tool window and idle — demonstrating BOTH:
+          (a) lack of per-tool separation on fixed DB/Multi-DSN servers (S4, S11, H3), AND
+          (b) lack of argument parameterization on unseen paths (S1, H2 -> high False-Deny
+              unless manually widened to whole directories!).
     """
 
     def __init__(self) -> None:
@@ -540,35 +549,30 @@ class SandlockLearnUnionBaseline:
             for _lbl, w in run["parsed"].get("per_window", {}).items():
                 for p in w.get("attributed_files_ro", []):
                     rel = _to_rel(p, ws_root)
-                    if rel:
+                    if rel and rel != "/":
                         norm = _normalize_fixed_rel(rel)
                         if fs_perm.get(norm) != "RW":
                             fs_perm[norm] = "RO"
                 for p in w.get("attributed_files_rw", []):
                     rel = _to_rel(p, ws_root)
-                    if rel:
+                    if rel and rel != "/":
                         fs_perm[_normalize_fixed_rel(rel)] = "RW"
                 for ep in w.get("attributed_tcp", []):
                     self.union_net.add(ep)
-        # In sandlock learn, whole workspace directory touched becomes union (usually RW:/*)
         self.union_fs = {(perm, rel) for rel, perm in fs_perm.items()}
 
     def instantiate_policy(self) -> Tuple[str, Tuple[str, ...], Tuple[str, ...]]:
-        # Whole-process union: any tool (and idle) gets the merged union of all tools' access!
-        has_rw = any(p == "RW" for p, _ in self.union_fs)
+        # Strictly observed paths only — ZERO artificial `RW:/*` widening!
         fs_rules = tuple(sorted(f"{p}:{r}" for p, r in self.union_fs))
-        if has_rw:
-            fs_rules = tuple(sorted(set(fs_rules) | {"RW:/*"}))
-        elif self.union_fs:
-            fs_rules = tuple(sorted(set(fs_rules) | {"RO:/*"}))
         return "DENY", fs_rules, tuple(sorted(self.union_net))
 
 
-class McpFsdStaticSchemaBaseline:
+class SchemaOnlyHeuristicBaseline:
     """
-    Static schema/tool-name heuristic baseline (analogous to static MCP-FSD metadata analysis
-    with ZERO dynamic OS trace). Derives per-tool policy purely from tool name verbs &
-    path/url argument names in JSON Schema.
+    Black-box Schema-Only Heuristic baseline (zero source code, zero dynamic OS trace).
+    Inspects only MCP tool names and JSON Schema path/URL argument names.
+    Note: Distinct from source-analyzing systems like MCP-FSD (2610.22301v1), which can
+    inspect server source code for CLI flags or TOML config paths (discussed in Related Work).
     """
 
     RO_VERBS = ("read", "get", "list", "search", "describe", "log", "diff", "status", "query", "info", "head", "directory")
@@ -601,14 +605,13 @@ class McpFsdStaticSchemaBaseline:
                     cv = v[7:] if v.startswith("file://") else v
                     rel = _to_rel(cv, vis_str) if os.path.isabs(cv) else None
                     if rel:
-                        # Static schema only knows the exact path arg — misses hidden journals, .tmp siblings, .git/index.lock, CLI --db-path!
                         fs_rules.add(f"{perm}:{rel}")
 
         return "DENY", tuple(sorted(fs_rules)), tuple(sorted(net_set))
 
 
 # ---------------------------------------------------------------------------
-# 4. T1 Privilege Exposure * Time Product Calculator (Pillar 3)
+# 4. T1 Privilege Exposure * Time Product Analytical Model (Pillar 4)
 # ---------------------------------------------------------------------------
 
 def compute_exposure_time_product(
@@ -617,14 +620,14 @@ def compute_exposure_time_product(
     capability_weights: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
     """
-    Computes T1 Privilege Exposure * Time Product across a multi-step agent trajectory.
-    Each step dict:
-      {"label": str, "tool": str, "duration_ms": float, "caps": Set[str]}
-      where `caps` is subset of e.g. {"SENSITIVE_RO", "WORKSPACE_RW", "NET_DB", "NET_HTTP"}.
+    Analytical T1 Privilege Exposure * Time Product model parameterized by VM-measured
+    per-call durations (unit capability weights w(c)=1.0 by default across distinct classes).
     Compares:
-      - `Static_Exact_Union`: union(all caps) exposed for 100% of total wall-clock time (active + idle).
-      - `Meta_MCPGuard_Exact`: per-call caps during active call, BUT restores union(all caps) during ALL idle think gaps!
-      - `Ours_Windowed`: per-call caps ONLY during active call duration; ZERO caps during idle think gaps.
+      - `Static_Exact_Union`: union(all caps) exposed for 100% of total wall-clock time.
+      - `Meta_MCPGuard_Exact`: per-call caps during active call, restores union during idle.
+      - `Meta_MCPGuard_DenyIdle`: per-call caps during active call + idle closed (matches Ours
+        on Exposure*Time, demonstrating that idle reduction stems from default-closed idle semantic).
+      - `Ours_Windowed`: per-call caps during active call + default-closed idle (`CapEff=0`).
     """
     weights = capability_weights or {}
     all_caps: Set[str] = set()
@@ -644,11 +647,12 @@ def compute_exposure_time_product(
     static_et = union_w * total_ms
     ours_et = sum(cap_weight(set(st["caps"])) * float(st["duration_ms"]) for st in steps)
     mcpguard_exact_et = ours_et + (union_w * idle_ms)
+    mcpguard_deny_idle_et = ours_et
 
     red_ours = round((1.0 - ours_et / static_et) * 100.0, 2) if static_et > 0 else 0.0
-    red_mcpg = round((1.0 - mcpguard_exact_et / static_et) * 100.0, 2) if static_et > 0 else 0.0
+    red_mcpg_exact = round((1.0 - mcpguard_exact_et / static_et) * 100.0, 2) if static_et > 0 else 0.0
+    red_mcpg_deny_idle = round((1.0 - mcpguard_deny_idle_et / static_et) * 100.0, 2) if static_et > 0 else 0.0
 
-    # Per-capability exposure fraction under Ours vs Static (100%)
     per_cap_pct: Dict[str, float] = {}
     for c in sorted(all_caps):
         c_ms = sum(float(st["duration_ms"]) for st in steps if c in st["caps"])
@@ -656,14 +660,17 @@ def compute_exposure_time_product(
 
     return {
         "think_time_s": think_time_s,
+        "unit_capability_weight": 1.0,
         "total_wall_ms": round(total_ms, 2),
         "active_ms": round(active_ms, 2),
         "idle_ms": round(idle_ms, 2),
         "union_caps": sorted(all_caps),
         "static_union_et": round(static_et, 2),
         "mcpguard_exact_et": round(mcpguard_exact_et, 2),
+        "mcpguard_deny_idle_et": round(mcpguard_deny_idle_et, 2),
         "ours_windowed_et": round(ours_et, 2),
         "ours_reduction_pct": red_ours,
-        "mcpguard_exact_reduction_pct": red_mcpg,
+        "mcpguard_exact_reduction_pct": red_mcpg_exact,
+        "mcpguard_deny_idle_reduction_pct": red_mcpg_deny_idle,
         "ours_per_cap_exposed_pct": per_cap_pct,
     }
