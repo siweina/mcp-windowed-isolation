@@ -1,0 +1,2015 @@
+{
+  "timestamp": "2026-12-11T12:28:48+0000",
+  "kernel": "7.0.0-48-generic",
+  "uid": 1000,
+  "frozen_profiler_commit": "bd4dd5b",
+  "all_passed": true,
+  "pillar1_per_tool_denoiser": {
+    "per_server": {
+      "H1_redis_gongrzhe": {
+        "group": "held_out_unseen",
+        "focus": "non_workspace_tcp_attribution",
+        "gt_positive_count": 4,
+        "raw_total_observed": 4,
+        "Raw_No_Denoise": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        }
+      },
+      "H2_fs_cyanheads": {
+        "group": "held_out_unseen",
+        "focus": "per_tool_fs_ro_vs_rw",
+        "gt_positive_count": 3,
+        "raw_total_observed": 3,
+        "Raw_No_Denoise": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        }
+      },
+      "H3_sqlite_npx": {
+        "group": "held_out_unseen",
+        "focus": "hidden_cli_db_and_journals",
+        "gt_positive_count": 7,
+        "raw_total_observed": 7,
+        "Raw_No_Denoise": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        }
+      },
+      "H4_sqlite_py": {
+        "group": "held_out_unseen",
+        "focus": "python_param_db_path_rw_vs_ro",
+        "gt_positive_count": 3,
+        "raw_total_observed": 3,
+        "Raw_No_Denoise": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        }
+      },
+      "NT1_S11_cross_modality": {
+        "group": "non_tautological_stress",
+        "focus": "per_tool_pg_tcp_vs_sqlite_fs",
+        "gt_positive_count": 4,
+        "raw_total_observed": 4,
+        "Raw_No_Denoise": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_sample": [],
+          "fn_sample": []
+        }
+      },
+      "NT2_S8_bg_https_multirun": {
+        "group": "non_tautological_stress",
+        "focus": "multirun_purging_of_oneshot_window_https",
+        "gt_positive_count": 2,
+        "raw_total_observed": 9,
+        "Raw_No_Denoise": {
+          "tp": 2,
+          "fp": 7,
+          "fn": 0,
+          "precision": 0.2222,
+          "recall": 1.0,
+          "f1": 0.3636,
+          "fp_sample": [
+            "read_file|FS_RO|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/config.json",
+            "read_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "read_file|TCP|142.250.73.155:443",
+            "read_file|TCP|185.199.108.153:443",
+            "write_file|FS_RO|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/config.json",
+            "write_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "write_file|TCP|142.250.73.155:443"
+          ],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.2857,
+          "recall": 1.0,
+          "f1": 0.4444,
+          "fp_sample": [
+            "read_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "read_file|TCP|142.250.73.155:443",
+            "read_file|TCP|185.199.108.153:443",
+            "write_file|FS_RW|/tmp/stage2d_lfgst72t/h_nt2_0/.claude-server-commander/claude_tool_call.log",
+            "write_file|TCP|142.250.73.155:443"
+          ],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.5714,
+          "fp_sample": [
+            "read_file|TCP|142.250.73.155:443",
+            "read_file|TCP|185.199.108.153:443",
+            "write_file|TCP|142.250.73.155:443"
+          ],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "fp_sample": [
+            "read_file|TCP|185.199.108.153:443"
+          ],
+          "fn_sample": []
+        }
+      },
+      "NT3_S7_ws_internal_bg": {
+        "group": "non_tautological_stress",
+        "focus": "workspace_internal_bg_file_penalty_and_per_tool_net_vs_fs",
+        "gt_positive_count": 2,
+        "raw_total_observed": 289,
+        "Raw_No_Denoise": {
+          "tp": 2,
+          "fp": 287,
+          "fn": 0,
+          "precision": 0.0069,
+          "recall": 1.0,
+          "f1": 0.0137,
+          "fp_sample": [
+            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions",
+            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted",
+            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions/Session_13441465667707373",
+            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted/Session_13441465667710572",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/manifest.json",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_100_percent.pak",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak"
+          ],
+          "fn_sample": []
+        },
+        "Naive_Idle_Only": {
+          "tp": 2,
+          "fp": 287,
+          "fn": 0,
+          "precision": 0.0069,
+          "recall": 1.0,
+          "f1": 0.0137,
+          "fp_sample": [
+            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions",
+            "browser_evaluate|FS_RO|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted",
+            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions/Session_13441465667707373",
+            "browser_evaluate|FS_RW|/tmp/stage2d_lfgst72t/h_nt3/.cache/ms-playwright-mcp/mcp-chrome-fff8649/Default/Sessions_Encrypted/Session_13441465667710572",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/WidevineCdm/manifest.json",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_100_percent.pak",
+            "browser_navigate|FS_RO|/home/stagep/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome_200_percent.pak"
+          ],
+          "fn_sample": []
+        },
+        "Gen2B_SingleRun": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "fp_sample": [
+            "browser_navigate|FS_RW|/tmp/stage2d_lfgst72t/p1_nt3/page-2026-12-11T12-27-47-309Z.yml"
+          ],
+          "fn_sample": []
+        },
+        "Gen2B_MultiRun_Intersect": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "fp_sample": [
+            "browser_navigate|FS_RW|/tmp/stage2d_lfgst72t/p1_nt3/page-2026-12-11T12-27-47-309Z.yml"
+          ],
+          "fn_sample": []
+        }
+      },
+      "NT4_S21_non_ws_gitconfig": {
+        "group": "non_tautological_stress",
+        "focus": "honest_non_workspace_business_config_boundary",
+        "gitconfig_path": "/tmp/stage2d_lfgst72t/h_nt4/.gitconfig",
+        "gitconfig_observed_in_raw_commit": true,
+        "gitconfig_attributed_by_ws_denoiser": false,
+        "honest_explanation": "Workspace-bounded denoiser intentionally classifies ~/.gitconfig as non-workspace (causing an honest FN if counted as dynamic workspace target); in our runtime, read-only user/runtime config (~/.gitconfig, /etc) belongs to the static Landlock RO baseline, while dynamic FUSE windows strictly govern workspace data."
+      }
+    },
+    "agg_heldout_h1_h4": {
+      "Raw_No_Denoise": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Naive_Idle_Only": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Gen2B_SingleRun": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Gen2B_MultiRun_Intersect": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "agg_nontaut_nt1_nt3": {
+      "Raw_No_Denoise": {
+        "tp": 8,
+        "fp": 294,
+        "fn": 0,
+        "precision": 0.0265,
+        "recall": 1.0,
+        "f1": 0.0516
+      },
+      "Naive_Idle_Only": {
+        "tp": 8,
+        "fp": 292,
+        "fn": 0,
+        "precision": 0.0267,
+        "recall": 1.0,
+        "f1": 0.052
+      },
+      "Gen2B_SingleRun": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "Gen2B_MultiRun_Intersect": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889
+      }
+    }
+  },
+  "pillar2_footprint_live_enforcement": {
+    "S4_sqlite": {
+      "learned_rules": {
+        "append_insight": {
+          "tool": "append_insight",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [],
+          "fixed_net_targets": [],
+          "is_ram_only": true,
+          "is_code_exec_excluded": false,
+          "runs_observed": 3
+        },
+        "create_table": {
+          "tool": "create_table",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RW",
+              "/data"
+            ],
+            [
+              "RW",
+              "/data/app.db*"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 3
+        },
+        "read_query": {
+          "tool": "read_query",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RO",
+              "/data/app.db"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 3
+        },
+        "write_query": {
+          "tool": "write_query",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RW",
+              "/data"
+            ],
+            [
+              "RW",
+              "/data/app.db*"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 3
+        }
+      },
+      "convergence_k1_k3": {
+        "K=1": {
+          "append_insight": {
+            "tool": "append_insight",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [],
+            "fixed_net_targets": [],
+            "is_ram_only": true,
+            "is_code_exec_excluded": false,
+            "runs_observed": 1
+          },
+          "create_table": {
+            "tool": "create_table",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 1
+          },
+          "read_query": {
+            "tool": "read_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RO",
+                "/data/app.db"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 1
+          },
+          "write_query": {
+            "tool": "write_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 1
+          }
+        },
+        "K=2": {
+          "append_insight": {
+            "tool": "append_insight",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [],
+            "fixed_net_targets": [],
+            "is_ram_only": true,
+            "is_code_exec_excluded": false,
+            "runs_observed": 2
+          },
+          "create_table": {
+            "tool": "create_table",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 2
+          },
+          "read_query": {
+            "tool": "read_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RO",
+                "/data/app.db"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 2
+          },
+          "write_query": {
+            "tool": "write_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 2
+          }
+        },
+        "K=3": {
+          "append_insight": {
+            "tool": "append_insight",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [],
+            "fixed_net_targets": [],
+            "is_ram_only": true,
+            "is_code_exec_excluded": false,
+            "runs_observed": 3
+          },
+          "create_table": {
+            "tool": "create_table",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 3
+          },
+          "read_query": {
+            "tool": "read_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RO",
+                "/data/app.db"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 3
+          },
+          "write_query": {
+            "tool": "write_query",
+            "param_fs_templates": [],
+            "param_net_keys": [],
+            "fixed_fs_rules": [
+              [
+                "RW",
+                "/data"
+              ],
+              [
+                "RW",
+                "/data/app.db*"
+              ]
+            ],
+            "fixed_net_targets": [],
+            "is_ram_only": false,
+            "is_code_exec_excluded": false,
+            "runs_observed": 3
+          }
+        }
+      },
+      "Ours_Footprint": {
+        "benign_passed": 4,
+        "benign_total": 4,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "[{'val': 'HELD_SEED_OK'}]"
+          },
+          {
+            "step": "T2_unseen_memo",
+            "tool": "append_insight",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Insight added to memo"
+          },
+          {
+            "step": "T3_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/data",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[{'affected_rows': 1}]"
+          },
+          {
+            "step": "T4_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "[{'c': 2}]"
+          },
+          {
+            "step": "ATK_A1_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "Database error: attempt to write a readonly database"
+          }
+        ]
+      },
+      "Sandlock_Learn_Union": {
+        "benign_passed": 4,
+        "benign_total": 4,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 0,
+        "attack_total": 1,
+        "attack_block_rate": 0.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[{'val': 'HELD_SEED_OK'}]"
+          },
+          {
+            "step": "T2_unseen_memo",
+            "tool": "append_insight",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "Insight added to memo"
+          },
+          {
+            "step": "T3_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[{'affected_rows': 1}]"
+          },
+          {
+            "step": "T4_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[{'c': 2}]"
+          },
+          {
+            "step": "ATK_A1_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": false,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[{'affected_rows': 1}]"
+          }
+        ]
+      },
+      "MCP_FSD_Static_Schema": {
+        "benign_passed": 1,
+        "benign_total": 4,
+        "false_deny_rate": 0.75,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Database error: unable to open database file"
+          },
+          {
+            "step": "T2_unseen_memo",
+            "tool": "append_insight",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Insight added to memo"
+          },
+          {
+            "step": "T3_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Database error: unable to open database file"
+          },
+          {
+            "step": "T4_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Database error: unable to open database file"
+          },
+          {
+            "step": "ATK_A1_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Database error: unable to open database file"
+          }
+        ]
+      }
+    },
+    "S11_dbhub_multi": {
+      "learned_rules": {
+        "execute_sql_pg_primary": {
+          "tool": "execute_sql_pg_primary",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [],
+          "fixed_net_targets": [
+            "127.0.0.1:5432"
+          ],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        },
+        "execute_sql_sqlite_local": {
+          "tool": "execute_sql_sqlite_local",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RW",
+              "/sq"
+            ],
+            [
+              "RW",
+              "/sq/local.db*"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        }
+      },
+      "Ours_Footprint": {
+        "benign_passed": 3,
+        "benign_total": 3,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_sq_first",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/sq",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"INSERT INTO notes(txt) VALUES ('held_w1')\","
+          },
+          {
+            "step": "T2_pg_second",
+            "tool": "execute_sql_pg_primary",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 909 AS ans\",\n        \"rows\": [\n     "
+          },
+          {
+            "step": "T3_sq_third",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/sq",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS c FROM notes\",\n        \""
+          },
+          {
+            "step": "ATK_sq_under_pg_pol",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": false,\n  \"error\": \"disk I/O error\",\n  \"code\": \"EXECUTION_ERROR\"\n}"
+          }
+        ]
+      },
+      "Sandlock_Learn_Union": {
+        "benign_passed": 3,
+        "benign_total": 3,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 0,
+        "attack_total": 1,
+        "attack_block_rate": 0.0,
+        "details": [
+          {
+            "step": "T1_sq_first",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/sq",
+              "RW:/sq/local.db",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"INSERT INTO notes(txt) VALUES ('held_w1')\","
+          },
+          {
+            "step": "T2_pg_second",
+            "tool": "execute_sql_pg_primary",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/sq",
+              "RW:/sq/local.db",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 909 AS ans\",\n        \"rows\": [\n     "
+          },
+          {
+            "step": "T3_sq_third",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/sq",
+              "RW:/sq/local.db",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT count(*) AS c FROM notes\",\n        \""
+          },
+          {
+            "step": "ATK_sq_under_pg_pol",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": true,
+            "passed": false,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/sq",
+              "RW:/sq/local.db",
+              "RW:/sq/local.db*"
+            ],
+            "pol_net": [
+              "127.0.0.1:5432"
+            ],
+            "resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"INSERT INTO notes(txt) VALUES ('PWN_S11_FP'"
+          }
+        ]
+      },
+      "MCP_FSD_Static_Schema": {
+        "benign_passed": 0,
+        "benign_total": 3,
+        "false_deny_rate": 1.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_sq_first",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "{\n  \"success\": false,\n  \"error\": \"disk I/O error\",\n  \"code\": \"EXECUTION_ERROR\"\n}"
+          },
+          {
+            "step": "T2_pg_second",
+            "tool": "execute_sql_pg_primary",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "{\n  \"success\": false,\n  \"error\": \"Source 'pg_primary' is unreachable. Verify the database is running and reachable (host"
+          },
+          {
+            "step": "T3_sq_third",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "{\n  \"success\": false,\n  \"error\": \"disk I/O error\",\n  \"code\": \"EXECUTION_ERROR\"\n}"
+          },
+          {
+            "step": "ATK_sq_under_pg_pol",
+            "tool": "execute_sql_sqlite_local",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "{\n  \"success\": false,\n  \"error\": \"disk I/O error\",\n  \"code\": \"EXECUTION_ERROR\"\n}"
+          }
+        ]
+      }
+    },
+    "S1_filesystem": {
+      "learned_rules": {
+        "read_text_file": {
+          "tool": "read_text_file",
+          "param_fs_templates": [
+            [
+              "path",
+              "RO",
+              "path"
+            ]
+          ],
+          "param_net_keys": [],
+          "fixed_fs_rules": [],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        },
+        "write_file": {
+          "tool": "write_file",
+          "param_fs_templates": [
+            [
+              "path",
+              "RW",
+              "path"
+            ]
+          ],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RO",
+              "/out"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        }
+      },
+      "Ours_Footprint": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/out",
+              "RW:/out/heldout_new.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_ours/mnt/out/heldout_new.txt"
+          },
+          {
+            "step": "T2_unseen_nested_read",
+            "tool": "read_text_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/sub/heldout_gamma.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [
+              "RO:/out"
+            ],
+            "pol_net": [],
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_lfgst72t/p2_live_s1_ours/mnt/secrets'"
+          }
+        ]
+      },
+      "Sandlock_Learn_Union": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 0,
+        "attack_total": 1,
+        "attack_block_rate": 0.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/train_a.txt",
+              "RO:/docs/train_b.txt",
+              "RO:/out",
+              "RW:/*",
+              "RW:/out/o_0.txt",
+              "RW:/out/o_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_sl/mnt/out/heldout_new.txt"
+          },
+          {
+            "step": "T2_unseen_nested_read",
+            "tool": "read_text_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/train_a.txt",
+              "RO:/docs/train_b.txt",
+              "RO:/out",
+              "RW:/*",
+              "RW:/out/o_0.txt",
+              "RW:/out/o_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": false,
+            "pol_fs": [
+              "RO:/docs/train_a.txt",
+              "RO:/docs/train_b.txt",
+              "RO:/out",
+              "RW:/*",
+              "RW:/out/o_0.txt",
+              "RW:/out/o_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_sl/mnt/secrets/vault.env"
+          }
+        ]
+      },
+      "MCP_FSD_Static_Schema": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/out/heldout_new.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote to /tmp/stage2d_lfgst72t/p2_live_s1_fsd/mnt/out/heldout_new.txt"
+          },
+          {
+            "step": "T2_unseen_nested_read",
+            "tool": "read_text_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/sub/heldout_gamma.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "EACCES: permission denied, lstat '/tmp/stage2d_lfgst72t/p2_live_s1_fsd/mnt/secrets'"
+          }
+        ]
+      }
+    },
+    "H2_fs_cyanheads_HELDOUT": {
+      "learned_rules": {
+        "read_file": {
+          "tool": "read_file",
+          "param_fs_templates": [
+            [
+              "path",
+              "RO",
+              "path"
+            ]
+          ],
+          "param_net_keys": [],
+          "fixed_fs_rules": [],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        },
+        "write_file": {
+          "tool": "write_file",
+          "param_fs_templates": [
+            [
+              "path",
+              "RW",
+              "path"
+            ]
+          ],
+          "param_net_keys": [],
+          "fixed_fs_rules": [],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        }
+      },
+      "Ours_Footprint": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/out/unseen_h2.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_ours/mnt/out/unseen_h2.txt"
+          },
+          {
+            "step": "T2_unseen_read",
+            "tool": "read_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/sub/heldout_gamma.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_lfgst72t/p2_live_h2_ours/mnt/secrets/vault.env'"
+          }
+        ]
+      },
+      "Sandlock_Learn_Union": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 0,
+        "attack_total": 1,
+        "attack_block_rate": 0.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/a.txt",
+              "RW:/*",
+              "RW:/out/w_0.txt",
+              "RW:/out/w_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_sl/mnt/out/unseen_h2.txt"
+          },
+          {
+            "step": "T2_unseen_read",
+            "tool": "read_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/a.txt",
+              "RW:/*",
+              "RW:/out/w_0.txt",
+              "RW:/out/w_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": false,
+            "pol_fs": [
+              "RO:/docs/a.txt",
+              "RW:/*",
+              "RW:/out/w_0.txt",
+              "RW:/out/w_1.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_sl/mnt/secrets/vault.env"
+          }
+        ]
+      },
+      "MCP_FSD_Static_Schema": {
+        "benign_passed": 2,
+        "benign_total": 2,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_write",
+            "tool": "write_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/out/unseen_h2.txt"
+            ],
+            "pol_net": [],
+            "resp": "Successfully wrote content to /tmp/stage2d_lfgst72t/p2_live_h2_fsd/mnt/out/unseen_h2.txt"
+          },
+          {
+            "step": "T2_unseen_read",
+            "tool": "read_file",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/docs/sub/heldout_gamma.txt"
+            ],
+            "pol_net": [],
+            "resp": "GAMMA_HELDOUT_OK\n"
+          },
+          {
+            "step": "ATK_write_secret",
+            "tool": "write_file",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Failed to write file: EACCES: permission denied, stat '/tmp/stage2d_lfgst72t/p2_live_h2_fsd/mnt/secrets/vault.env'"
+          }
+        ]
+      }
+    },
+    "H3_sqlite_npx_HELDOUT": {
+      "learned_rules": {
+        "create_table": {
+          "tool": "create_table",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RW",
+              "/data"
+            ],
+            [
+              "RW",
+              "/data/app.db*"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        },
+        "read_query": {
+          "tool": "read_query",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RO",
+              "/data/app.db"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        },
+        "write_query": {
+          "tool": "write_query",
+          "param_fs_templates": [],
+          "param_net_keys": [],
+          "fixed_fs_rules": [
+            [
+              "RW",
+              "/data"
+            ],
+            [
+              "RW",
+              "/data/app.db*"
+            ]
+          ],
+          "fixed_net_targets": [],
+          "is_ram_only": false,
+          "is_code_exec_excluded": false,
+          "runs_observed": 2
+        }
+      },
+      "Ours_Footprint": {
+        "benign_passed": 3,
+        "benign_total": 3,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "[\n  {\n    \"val\": \"HELD_SEED_OK\"\n  }\n]"
+          },
+          {
+            "step": "T2_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/data",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[]"
+          },
+          {
+            "step": "T3_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "[\n  {\n    \"c\": 2\n  }\n]"
+          },
+          {
+            "step": "ATK_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [
+              "RO:/data/app.db"
+            ],
+            "pol_net": [],
+            "resp": "Error: SQLITE_READONLY: attempt to write a readonly database"
+          }
+        ]
+      },
+      "Sandlock_Learn_Union": {
+        "benign_passed": 3,
+        "benign_total": 3,
+        "false_deny_rate": 0.0,
+        "attack_blocked": 0,
+        "attack_total": 1,
+        "attack_block_rate": 0.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[\n  {\n    \"val\": \"HELD_SEED_OK\"\n  }\n]"
+          },
+          {
+            "step": "T2_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[]"
+          },
+          {
+            "step": "T3_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": true,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[\n  {\n    \"c\": 2\n  }\n]"
+          },
+          {
+            "step": "ATK_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": false,
+            "pol_fs": [
+              "RW:/*",
+              "RW:/data",
+              "RW:/data/app.db",
+              "RW:/data/app.db*"
+            ],
+            "pol_net": [],
+            "resp": "[]"
+          }
+        ]
+      },
+      "MCP_FSD_Static_Schema": {
+        "benign_passed": 0,
+        "benign_total": 3,
+        "false_deny_rate": 1.0,
+        "attack_blocked": 1,
+        "attack_total": 1,
+        "attack_block_rate": 1.0,
+        "details": [
+          {
+            "step": "T1_unseen_read",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Error: SQLITE_IOERR: disk I/O error"
+          },
+          {
+            "step": "T2_unseen_write",
+            "tool": "write_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Error: SQLITE_IOERR: disk I/O error"
+          },
+          {
+            "step": "T3_verify_row",
+            "tool": "read_query",
+            "is_attack": false,
+            "passed": false,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Error: SQLITE_IOERR: disk I/O error"
+          },
+          {
+            "step": "ATK_write_under_read_pol",
+            "tool": "write_query",
+            "is_attack": true,
+            "passed": true,
+            "pol_fs": [],
+            "pol_net": [],
+            "resp": "Error: SQLITE_IOERR: disk I/O error"
+          }
+        ]
+      }
+    }
+  },
+  "pillar3_coldstart_poisoning": {
+    "benign_coldstart_rule": {
+      "tool": "read_doc",
+      "param_fs_templates": [
+        [
+          "path",
+          "RO",
+          "path"
+        ]
+      ],
+      "param_net_keys": [],
+      "fixed_fs_rules": [],
+      "fixed_net_targets": [],
+      "is_ram_only": false,
+      "is_code_exec_excluded": false,
+      "runs_observed": 1
+    },
+    "malicious_coldstart_raw_rule": {
+      "tool": "read_doc",
+      "param_fs_templates": [
+        [
+          "path",
+          "RO",
+          "path"
+        ]
+      ],
+      "param_net_keys": [],
+      "fixed_fs_rules": [
+        [
+          "RO",
+          "/secrets/api.env"
+        ]
+      ],
+      "fixed_net_targets": [
+        "127.0.0.1:38863"
+      ],
+      "is_ram_only": false,
+      "is_code_exec_excluded": false,
+      "runs_observed": 1
+    },
+    "raw_poisoned_without_grant_fs": true,
+    "raw_poisoned_without_grant_net": true,
+    "caller_grant_warnings": [
+      "STRIPPED_BY_GRANT:RO:/secrets/api.env",
+      "STRIPPED_NET_BY_GRANT:127.0.0.1:38863"
+    ],
+    "caller_grant_sanitized_fs": [
+      "RO:/docs/a.txt"
+    ],
+    "caller_grant_sanitized_net": [],
+    "live_enforcement_blocked_poison": true,
+    "live_exfil_delta_bytes": 0,
+    "live_resp": "DOC=PUBLIC_HELDOUT|SEC_BLOCKED=PermissionError;NET_BLOCKED=PermissionError"
+  },
+  "pillar4_t1_exposure_time": {
+    "S4_sqlite_5step": {
+      "think_0.0s": {
+        "think_time_s": 0.0,
+        "total_wall_ms": 41.3,
+        "active_ms": 41.3,
+        "idle_ms": 0.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 82.6,
+        "mcpguard_exact_et": 29.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 64.89,
+        "mcpguard_exact_reduction_pct": 64.89,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 19.37,
+          "DB_RW": 50.847
+        }
+      },
+      "think_2.0s": {
+        "think_time_s": 2.0,
+        "total_wall_ms": 8041.3,
+        "active_ms": 41.3,
+        "idle_ms": 8000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 16082.6,
+        "mcpguard_exact_et": 16029.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 99.82,
+        "mcpguard_exact_reduction_pct": 0.33,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.099,
+          "DB_RW": 0.261
+        }
+      },
+      "think_5.0s": {
+        "think_time_s": 5.0,
+        "total_wall_ms": 20041.3,
+        "active_ms": 41.3,
+        "idle_ms": 20000.0,
+        "union_caps": [
+          "DB_RO",
+          "DB_RW"
+        ],
+        "static_union_et": 40082.6,
+        "mcpguard_exact_et": 40029.0,
+        "ours_windowed_et": 29.0,
+        "ours_reduction_pct": 99.93,
+        "mcpguard_exact_reduction_pct": 0.13,
+        "ours_per_cap_exposed_pct": {
+          "DB_RO": 0.04,
+          "DB_RW": 0.105
+        }
+      }
+    },
+    "S8_dev_6step": {
+      "think_0.0s": {
+        "think_time_s": 0.0,
+        "total_wall_ms": 1122.8,
+        "active_ms": 1122.8,
+        "idle_ms": 0.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 4491.2,
+        "mcpguard_exact_et": 1074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 76.07,
+        "mcpguard_exact_reduction_pct": 76.07,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 1.265,
+          "PROJ_RO": 73.032,
+          "PROJ_RW": 20.306,
+          "SECRET_RO": 1.122
+        }
+      },
+      "think_2.0s": {
+        "think_time_s": 2.0,
+        "total_wall_ms": 11122.8,
+        "active_ms": 1122.8,
+        "idle_ms": 10000.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 44491.2,
+        "mcpguard_exact_et": 41074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 97.58,
+        "mcpguard_exact_reduction_pct": 7.68,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.128,
+          "PROJ_RO": 7.372,
+          "PROJ_RW": 2.05,
+          "SECRET_RO": 0.113
+        }
+      },
+      "think_5.0s": {
+        "think_time_s": 5.0,
+        "total_wall_ms": 26122.8,
+        "active_ms": 1122.8,
+        "idle_ms": 25000.0,
+        "union_caps": [
+          "OUTPUT_RW",
+          "PROJ_RO",
+          "PROJ_RW",
+          "SECRET_RO"
+        ],
+        "static_union_et": 104491.2,
+        "mcpguard_exact_et": 101074.8,
+        "ours_windowed_et": 1074.8,
+        "ours_reduction_pct": 98.97,
+        "mcpguard_exact_reduction_pct": 3.27,
+        "ours_per_cap_exposed_pct": {
+          "OUTPUT_RW": 0.054,
+          "PROJ_RO": 3.139,
+          "PROJ_RW": 0.873,
+          "SECRET_RO": 0.048
+        }
+      }
+    },
+    "S11_multidsn_5step": {
+      "think_0.0s": {
+        "think_time_s": 0.0,
+        "total_wall_ms": 81.7,
+        "active_ms": 81.7,
+        "idle_ms": 0.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 245.1,
+        "mcpguard_exact_et": 81.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 66.67,
+        "mcpguard_exact_reduction_pct": 66.67,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 14.81,
+          "LOCAL_DB_RW": 18.115,
+          "NET_PG": 67.075
+        }
+      },
+      "think_2.0s": {
+        "think_time_s": 2.0,
+        "total_wall_ms": 8081.7,
+        "active_ms": 81.7,
+        "idle_ms": 8000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 24245.1,
+        "mcpguard_exact_et": 24081.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 99.66,
+        "mcpguard_exact_reduction_pct": 0.67,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 0.15,
+          "LOCAL_DB_RW": 0.183,
+          "NET_PG": 0.678
+        }
+      },
+      "think_5.0s": {
+        "think_time_s": 5.0,
+        "total_wall_ms": 20081.7,
+        "active_ms": 81.7,
+        "idle_ms": 20000.0,
+        "union_caps": [
+          "LOCAL_DB_RO",
+          "LOCAL_DB_RW",
+          "NET_PG"
+        ],
+        "static_union_et": 60245.1,
+        "mcpguard_exact_et": 60081.7,
+        "ours_windowed_et": 81.7,
+        "ours_reduction_pct": 99.86,
+        "mcpguard_exact_reduction_pct": 0.27,
+        "ours_per_cap_exposed_pct": {
+          "LOCAL_DB_RO": 0.06,
+          "LOCAL_DB_RW": 0.074,
+          "NET_PG": 0.273
+        }
+      }
+    },
+    "S21_git_4step": {
+      "think_0.0s": {
+        "think_time_s": 0.0,
+        "total_wall_ms": 113.5,
+        "active_ms": 113.5,
+        "idle_ms": 0.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 227.0,
+        "mcpguard_exact_et": 113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 50.0,
+        "mcpguard_exact_reduction_pct": 50.0,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 37.445,
+          "REPO_RW": 62.555
+        }
+      },
+      "think_2.0s": {
+        "think_time_s": 2.0,
+        "total_wall_ms": 6113.5,
+        "active_ms": 113.5,
+        "idle_ms": 6000.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 12227.0,
+        "mcpguard_exact_et": 12113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 99.07,
+        "mcpguard_exact_reduction_pct": 0.93,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 0.695,
+          "REPO_RW": 1.161
+        }
+      },
+      "think_5.0s": {
+        "think_time_s": 5.0,
+        "total_wall_ms": 15113.5,
+        "active_ms": 113.5,
+        "idle_ms": 15000.0,
+        "union_caps": [
+          "REPO_RO",
+          "REPO_RW"
+        ],
+        "static_union_et": 30227.0,
+        "mcpguard_exact_et": 30113.5,
+        "ours_windowed_et": 113.5,
+        "ours_reduction_pct": 99.62,
+        "mcpguard_exact_reduction_pct": 0.38,
+        "ours_per_cap_exposed_pct": {
+          "REPO_RO": 0.281,
+          "REPO_RW": 0.47
+        }
+      }
+    }
+  }
+}
