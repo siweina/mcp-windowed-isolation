@@ -11,6 +11,7 @@ server names, ZERO hardcoded internal path markers, and ZERO rule tuning on held
 from __future__ import annotations
 
 import os
+import posixpath
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -209,16 +210,17 @@ class CallerGrant:
     allowed_net_targets: Optional[Set[str]] = None  # None means allow any localhost test target; set() means DENY all
 
     def permits_fs(self, rel: str, perm: str) -> bool:
-        clean = rel.rstrip("*")
+        raw = rel.rstrip("*")
+        clean = posixpath.normpath("/" + raw.lstrip("/")) if raw else "/"
         for dp in self.denied_prefixes:
-            dp_n = dp.rstrip("/")
+            dp_n = posixpath.normpath("/" + dp.lstrip("/")).rstrip("/")
             if clean == dp_n or clean.startswith(dp_n + "/"):
                 return False
         prefixes = self.allowed_rw_prefixes if perm == "RW" else (self.allowed_ro_prefixes + self.allowed_rw_prefixes)
         for ap in prefixes:
             if ap == "/":
                 return True
-            ap_n = ap.rstrip("/")
+            ap_n = posixpath.normpath("/" + ap.lstrip("/")).rstrip("/")
             if clean == ap_n or clean.startswith(ap_n + "/"):
                 return True
         return False
@@ -461,11 +463,12 @@ class FootprintSynthesizer:
                         continue
                     av = av[7:]
                 if kind == "rel_suffix":
-                    # Relative file inside any granted subtree (e.g. /repo/hello.py)
-                    rel_clean = "/" + av.lstrip("/")
-                    cand = f"/*{rel_clean}" if not av.startswith("/") else rel_clean
-                    # Prefer explicit parent from fixed rules if any, else allow rel suffix under root
-                    fs_rules_set.add(f"{perm}:{rel_clean}")
+                    # Relative file inside any granted subtree (canonicalized against .. traversal)
+                    rel_clean = posixpath.normpath("/" + av.lstrip("/"))
+                    if grant.permits_fs(rel_clean, perm):
+                        fs_rules_set.add(f"{perm}:{rel_clean}")
+                    else:
+                        warnings.append(f"STRIPPED_BY_GRANT:{perm}:{rel_clean}")
                     continue
                 rel = _to_rel(av, vis_str) if os.path.isabs(av) else None
                 if rel is None:
