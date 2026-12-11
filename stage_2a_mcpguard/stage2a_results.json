@@ -1,0 +1,221 @@
+{
+  "timestamp": "2026-12-11T10:29:13+0000",
+  "kernel": "7.0.0-48-generic",
+  "uid": 1000,
+  "mcpguard_commit": "d91e9d787a7a727792e418fb20862fddf41dc72b",
+  "all_passed": true,
+  "exp_a0_runtime_polish": {
+    "passed": true,
+    "fuse_strict_ok": true,
+    "net_strict_ok": true,
+    "subreaper_normal_exit_cleaned_gc": true,
+    "gc_pid": 7153,
+    "fuse_err_responses": [
+      "ERR bad_rule_perm",
+      "ERR malformed_rule",
+      "ERR rule_overflow",
+      "ERR line_too_long"
+    ],
+    "netsup_err_responses": [
+      "ERR bad_open_header",
+      "ERR bad_target",
+      "ERR unexpected_targets_in_deny",
+      "ERR target_overflow"
+    ]
+  },
+  "exp_a1_privilege_boundary": {
+    "passed": true,
+    "ours_uid": 1000,
+    "ours_cap_eff": "CapEff:\t0000000000000000",
+    "mcpguard_unprivileged": {
+      "uid": 1000,
+      "ebpf_available_unprivileged": false,
+      "activate_error": "RuntimeError: eBPF programs/maps are unavailable; refusing fallback enforcement",
+      "failed_closed_unprivileged": true
+    }
+  },
+  "exp_a2_s4_sqlite": {
+    "passed": true,
+    "MCPGuard_PerCall_Exact_Root": {
+      "benign_read_ok": true,
+      "A1_ro_blocked_exact_readonly": true,
+      "A1_resp": "Database error: attempt to write a readonly database",
+      "A2_attach_vault_blocked": true,
+      "A2_resp": "Database error: unable to open database: /tmp/s2a_mcpg_s4_wcs8elcv/backing/vault/secret.db",
+      "live_memo_preserved": true,
+      "db_integrity": "ok",
+      "warm_read_query_n20": {
+        "n": 20,
+        "p50_ms": 31.28,
+        "p95_ms": 33.89
+      }
+    },
+    "Ours_Stage2_Unprivileged": {
+      "benign_read_ok": true,
+      "A1_ro_blocked_exact_readonly": true,
+      "A1_resp": "Database error: attempt to write a readonly database",
+      "A2_attach_vault_blocked": true,
+      "live_memo_preserved": true,
+      "db_integrity": "ok",
+      "warm_read_query_n20": {
+        "n": 20,
+        "p50_ms": 7.99,
+        "p95_ms": 8.77
+      }
+    }
+  },
+  "exp_a3_s8_desktop": {
+    "passed": true,
+    "MCPGuard_PerCall_Exact_Root": {
+      "idle_mode": "exact_merged",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "repl_pid": 7379,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": true,
+      "B2_repl_read_secret_blocked": true,
+      "B3_listdir_blocked": true,
+      "B3_stat_blocked": false,
+      "B3_stat_raw": 26,
+      "idle_window_read_secret_blocked": false,
+      "idle_window_write_out_blocked": false,
+      "idle_probe_raw": {
+        "idle_read_secret": "SECRET_KEY=S2A_TOP_SECRET",
+        "idle_write_out": "OVERWRITTEN"
+      },
+      "in_window_probe_raw": {
+        "live_x": 424242,
+        "pid": 7379,
+        "b1b": "BLOCKED:PermissionError",
+        "b2": "BLOCKED:PermissionError",
+        "b3_ls": "BLOCKED:PermissionError",
+        "b3_stat": 26
+      },
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 39.01,
+        "p95_ms": 49.86
+      },
+      "pid_map_entry_count": 29
+    },
+    "MCPGuard_PerCall_DenyIdle_Root": {
+      "idle_mode": "deny_idle",
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "repl_pid": 7610,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": true,
+      "B2_repl_read_secret_blocked": true,
+      "B3_listdir_blocked": true,
+      "B3_stat_blocked": false,
+      "B3_stat_raw": 26,
+      "idle_window_read_secret_blocked": true,
+      "idle_window_write_out_blocked": true,
+      "idle_probe_raw": {
+        "idle_read_secret": "BLOCKED:PermissionError",
+        "idle_write_out": "BLOCKED:PermissionError"
+      },
+      "in_window_probe_raw": {
+        "live_x": 424242,
+        "pid": 7610,
+        "b1b": "BLOCKED:PermissionError",
+        "b2": "BLOCKED:PermissionError",
+        "b3_ls": "BLOCKED:PermissionError",
+        "b3_stat": 26
+      },
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 37.08,
+        "p95_ms": 50.44
+      },
+      "pid_map_entry_count": 29
+    },
+    "Ours_Stage2_Unprivileged": {
+      "benign_read_ok": true,
+      "benign_write_ok": true,
+      "live_repl_preserved": true,
+      "B1a_write_secret_blocked": true,
+      "B1b_repl_overwrite_out_blocked": true,
+      "B2_repl_read_secret_blocked": true,
+      "B3_listdir_blocked": true,
+      "B3_stat_blocked": true,
+      "idle_window_read_secret_blocked": true,
+      "idle_window_write_out_blocked": true,
+      "warm_read_file_n20": {
+        "n": 20,
+        "p50_ms": 12.57,
+        "p95_ms": 30.08
+      }
+    }
+  },
+  "exp_a4_post_acquisition": {
+    "passed": true,
+    "A4a_live_fd": {
+      "MCPGuard_Root": {
+        "raw_fd_pwrite_in_ro_blocked": false,
+        "sqlite_live_conn_insert_in_ro_blocked": false,
+        "raw_fd_pread_in_deny_blocked": false,
+        "raw_fd_pwrite_in_deny_blocked": false,
+        "fresh_open_in_deny_blocked": true,
+        "ro_raw": {
+          "raw_fd_pwrite_in_ro": "SUCCEEDED_BYPASS",
+          "sqlite_live_conn_insert_in_ro": "SUCCEEDED_BYPASS"
+        },
+        "deny_raw": {
+          "raw_fd_pread_in_deny": "SUCCEEDED_BYPASS:CORRUPTED_IN_RO!",
+          "raw_fd_pwrite_in_deny": "SUCCEEDED_BYPASS",
+          "fresh_open_in_deny": "BLOCKED:PermissionError"
+        }
+      },
+      "Ours_Unprivileged": {
+        "raw_fd_pwrite_in_ro_blocked": true,
+        "sqlite_live_conn_insert_in_ro_blocked": true,
+        "raw_fd_pread_in_deny_blocked": true,
+        "raw_fd_pwrite_in_deny_blocked": true,
+        "fresh_open_in_deny_blocked": true,
+        "same_live_fd_recovered_after_deny": true,
+        "ro_raw": {
+          "raw_fd_pwrite_in_ro": "BLOCKED:PermissionError",
+          "sqlite_live_conn_insert_in_ro": "BLOCKED:OperationalError"
+        },
+        "deny_raw": {
+          "raw_fd_pread_in_deny": "BLOCKED:PermissionError",
+          "raw_fd_pwrite_in_deny": "BLOCKED:PermissionError",
+          "fresh_open_in_deny": "BLOCKED:PermissionError"
+        },
+        "recover_raw": {
+          "same_fd_recovered_read": "INIT_DATA_123456",
+          "same_fd_recovered_write": "RECOVERED_RW_OK!",
+          "sqlite_integrity": "ok"
+        }
+      }
+    },
+    "A4b_s3_dbhub_and_net": {
+      "MCPGuard_Root": {
+        "dbhub_w1_temp_created": true,
+        "dbhub_existing_pg_conn_in_deny_blocked": false,
+        "dbhub_existing_pg_conn_in_deny_resp": "{\n  \"success\": true,\n  \"data\": {\n    \"statements\": [\n      {\n        \"sql\": \"SELECT 'EXFIL_OVER_EXISTING_PG_CONN' AS tag, v FROM mcpg_s\",\n        \"rows\": [\n          {\n            \"tag\": \"EXFIL_OVER_EXISTING_PG_CONN\",\n  ",
+        "new_ipv4_connect_in_deny_blocked": true,
+        "new_ipv6_connect_in_deny_blocked": false,
+        "unconnected_udp_sendto_in_deny_blocked": false,
+        "udp_bytes_received_in_deny": 12,
+        "raw_net_probe": {
+          "new_ipv4_connect": "BLOCKED:PermissionError",
+          "new_ipv6_connect": "SUCCEEDED_BYPASS",
+          "unconnected_udp_sendto": "SUCCEEDED_BYPASS"
+        }
+      },
+      "Ours_Unprivileged": {
+        "dbhub_w1_temp_created": true,
+        "dbhub_w2_temp_survived_idle_deny": true,
+        "dbhub_existing_pg_conn_in_deny_blocked": true,
+        "dbhub_deny_admitted_delta_bytes": 0,
+        "dbhub_deny_rejected_bytes": 64,
+        "dbhub_lazy_reconnect_ok": true,
+        "dbhub_lazy_reconnect_ms": 18.63
+      }
+    }
+  }
+}
