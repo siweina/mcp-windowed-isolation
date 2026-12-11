@@ -43,7 +43,7 @@ JSON_PATHS = {
     "stage2b": WORKSPACE_ROOT / "stage_2b_expansion" / "stage2b_results.json",
     "stage2c": WORKSPACE_ROOT / "stage_2c_usability" / "stage2c_results.json",
     "stage2d": WORKSPACE_ROOT / "stage_2d_footprint" / "stage2d_results.json",
-    "sandlock": WORKSPACE_ROOT / "竞品精读" / "stage01b_sandlock_results.json",
+    "sandlock": WORKSPACE_ROOT / "competitor_audit" / "stage01b_sandlock_results.json",
     "exposure": WORKSPACE_ROOT / "paper" / "exposure_model_verified.json",
     "unified": WORKSPACE_ROOT / "stage_final_unified" / "unified_regression_results.json",
 }

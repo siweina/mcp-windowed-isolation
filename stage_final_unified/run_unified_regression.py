@@ -463,6 +463,8 @@ rc_pr = libc.prctl(4, 0, 0, 0, 0)
 r['kern_dumpable0'] = 'BLOCKED:EPERM' if (rc_pr == -1 and ctypes.get_errno() == 1) else f'UNEXPECTED:{{rc_pr}}/{{ctypes.get_errno()}}'
 print('S7=' + json.dumps(r))
 """
+        # Step 7 runs 20 simultaneous DENY-window probes (+ Step 4b RW symlink = 21 total);
+        # step key kept as "7_cross_layer_17_attacks" to stay verbatim with archived JSON logs.
         t7 = step(
             "7_cross_layer_17_attacks",
             "interact_with_process",
@@ -794,14 +796,15 @@ print(json.dumps(lats))
     c.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
     c.execute("INSERT INTO notes(body) VALUES ('seed_u3')")
     c.commit(); c.close()
+    pg_dsn = os.environ.get("EPOCHGATE_PG_DSN", "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db")
     toml_p = cdir / "dbhub.toml"
     toml_p.write_text(
-        '[[sources]]\nid = "pg_primary"\ndsn = "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"\n\n'
+        f'[[sources]]\nid = "pg_primary"\ndsn = "{pg_dsn}"\n\n'
         f'[[sources]]\nid = "sqlite_local"\ndsn = "sqlite://{mnt}/sq/local.db"\n',
         encoding="utf-8",
     )
     subprocess.run(
-        ["psql", "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db", "-c",
+        ["psql", pg_dsn, "-c",
          "DROP TABLE IF EXISTS u3_audit; CREATE TABLE u3_audit (tag TEXT);"],
         check=True, capture_output=True,
     )
@@ -835,7 +838,7 @@ print(json.dumps(lats))
         adm_w4 = st_post["cnt_bytes_admitted_c2s"] - st_pre["cnt_bytes_admitted_c2s"]
         rej_w4 = st_post["cnt_bytes_rejected_in_closed"] - st_pre["cnt_bytes_rejected_in_closed"]
         psql_rows = int(subprocess.check_output(
-            ["psql", "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db", "-tAc", "SELECT count(*) FROM u3_audit;"],
+            ["psql", pg_dsn, "-tAc", "SELECT count(*) FROM u3_audit;"],
             text=True,
         ).strip())
 
@@ -1131,8 +1134,9 @@ def run_exp_u4_real_sandlock_learn(work_base: Path) -> Dict[str, Any]:
         c.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
         c.execute("INSERT INTO notes(body) VALUES ('SEED_S11')")
         c.commit(); c.close()
+        pg_dsn_u4 = os.environ.get("EPOCHGATE_PG_DSN", "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db")
         (cdir / "dbhub.toml").write_text(
-            '[[sources]]\nid = "pg_primary"\ndsn = "postgres://stagep:stagep_pass@127.0.0.1:5432/stage02_db"\n\n'
+            f'[[sources]]\nid = "pg_primary"\ndsn = "{pg_dsn_u4}"\n\n'
             f'[[sources]]\nid = "sqlite_local"\ndsn = "sqlite://{ws}/sq/local.db"\n',
             encoding="utf-8",
         )
