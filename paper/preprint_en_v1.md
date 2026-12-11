@@ -550,7 +550,7 @@ To keep the main text free of internal engineering identifiers while ensuring fu
 
 [5] J. H. Saltzer and M. D. Schroeder, "The Protection of Information in Computer Systems," *Proc. IEEE*, vol. 63, no. 9, pp. 1278–1308, Sep. 1975.
 
-[6] M. Liu, "Cross-Layer Compilation of MCP Tool Permission Declarations and the Enforceability Gap," Zenodo Preprint / Under Review (`permbridge` v2.0), Dec. 2026.
+[6] M. Liu, "Cross-Layer Compilation of MCP Tool Permission Declarations and the Enforceability Gap," Zenodo Preprint (`permbridge`), doi: 10.5281/zenodo.24704180, Dec. 2026 (Under review).
 
 [7] C. Bühler, M. Biagiola, L. Di Grazia, and G. Salvaneschi, "AgentBound: Securing Execution Boundaries of AI Agents," arXiv:2510.21236 (ACM FSE), Oct. 2025.
 
