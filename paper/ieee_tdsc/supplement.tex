@@ -1,0 +1,314 @@
+\documentclass[10pt,journal,compsoc,onecolumn]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+\PassOptionsToPackage{obeyspaces,spaces,hyphens}{url}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\/\do-\do_\do.\do:\do=\do,\do|\do\@\do\;\do\(\do\)\do\<\do\>}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\markboth{Supplemental Material --- IEEE Transactions on Dependable and Secure Computing}{Liu: EpochGate Supplemental Material}
+
+\begin{document}
+
+\title{Supplemental Material for ``EpochGate: Unprivileged Call-Windowed Capability Control for Stateful Black-Box MCP Servers''}
+
+\author{Minghui~Liu%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem M.~Liu is an independent researcher (ORCID: 0009-0002-9200-4852). E-mail: siweikongjian2947@gmail.com. Artifact repository: \url{https://github.com/siweina/mcp-windowed-isolation} (Release \texttt{v1.1}); Zenodo Preprint Concept DOI: \url{https://doi.org/10.5281/zenodo.25095992} (\texttt{v1.1} DOI: \url{https://doi.org/10.5281/zenodo.25095993}).}}
+
+\maketitle
+
+This supplemental document provides full artifact traceability (Section~\ref{sec:supp-trace}), complete per-package ecosystem cohort records and environment disclosures (Section~\ref{sec:supp-cohort}), complete adversarial hardening counters (Section~\ref{sec:supp-hardening}), provenance-verified exposure-time lookup tables (Section~\ref{sec:supp-exposure}), extended denoiser and per-task code-execution metrics (Section~\ref{sec:supp-eval}), and local reproduction instructions (Section~\ref{sec:supp-repro}) supporting the main manuscript submitted to \textit{IEEE Transactions on Dependable and Secure Computing}.
+
+% ============================================================================
+\section{Artifact and Experiment Traceability Matrix}
+\label{sec:supp-trace}
+
+To keep the main manuscript free of internal engineering filenames while preserving end-to-end reproducibility, Table~\ref{tab:s1} maps every semantic experiment referenced in Sections~2, 4, 6, and~7 of the main paper to its archived JSON output, runtime/tool revision, and exact Linux kernel version on Ubuntu 26.04.1 LTS (\code{x86_64}, \code{uid=1000}, \code{CapEff=0}). All unified regression runs (\code{U1}--\code{U4}), head-to-head baselines, and same-kernel paired latency benchmarks execute exclusively on \code{Linux 7.0.0-48-generic}. Earlier Cohort~1 sampling and initial Stage~P/Stage~1 single-plane validations executed on \code{Linux 7.0.0-44-generic} prior to a routine Ubuntu distribution kernel update to \code{7.0.0-48-generic}.
+
+\begin{table*}[htbp]
+\centering
+\caption{Mapping of Semantic Experiments to Archived JSON Artifacts, Code Revisions, and Linux Kernels (Relative to Repository Root).}
+\label{tab:s1}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{3.2cm} L{2.0cm} Y L{3.1cm} L{2.2cm}}
+\toprule
+\textbf{Semantic Experiment} & \textbf{Main Paper} & \textbf{Archived JSON Artifact} & \textbf{Runtime / Tool} & \textbf{Linux Kernel} \\
+\midrule
+\code{Cohort 1} (\code{S1}--\code{S10}) & \S2.1--\S2.2, Table~1 & \code{stage_0_2_sampling/stage02_results.json} & \code{mcp_strace_profiler.py} & \code{7.0.0-44-generic} \\
+\code{Cohort 2} (\code{S11}--\code{S25}) & \S2.1--\S2.2, Table~1 & \code{stage_2b_expansion/stage2b_results.json} & Frozen \code{general_profiler.py} & \code{7.0.0-48-generic} \\
+\code{Exp-EnvShield} (\code{U1}) & \S6.1--\S6.2, Table~S4 & \code{stage_final_unified/unified_regression_results.json} & Unified \code{epochgate/} (\code{DUMPABLE=0}) & \code{7.0.0-48-generic} \\
+\code{Exp-UnifiedS8} (\code{U2}) & \S6.1, \S7.2 & \code{stage_final_unified/unified_regression_results.json} & Unified \code{epochgate/} (3-layer) & \code{7.0.0-48-generic} \\
+\code{Exp-SameKernelBench} (\code{U3}) & \S7.1, Table~5, Fig.~3b & \code{stage_final_unified/unified_regression_results.json} & Unified \code{epochgate/} + Sandlock 0.9.2 & \code{7.0.0-48-generic} \\
+\code{Exp-MultiDSN} (\code{U3} \code{S11}) & \S7.2, Table~6 & \code{stage_final_unified/unified_regression_results.json} & Unified \code{epochgate/} + \code{dbhub@2.1.0} & \code{7.0.0-48-generic} \\
+\code{Exp-RealSandlockLearn} (\code{U4}) & \S7.4, Table~8, Fig.~5b & \code{stage_final_unified/unified_regression_results.json} & Upstream \code{sandlock-cli v0.9.2} & \code{7.0.0-48-generic} \\
+\code{Exp-HeadToHead} \& \code{Exp-PostAcq} & \S7.1, Tables~4--5, Fig.~3 & \code{stage_2a_mcpguard/stage2a_results.json} & \code{s2} runtime + MCPGuard \code{d91e9d78} & \code{7.0.0-48-generic} \\
+\code{Exp-SandlockBounds} & \S7.1, Table~4 & \code{competitor_audit/stage01b_sandlock_results.json}, \code{stage_0_3_e2e/stage03_e2e_results.json} & \code{sandlock==0.9.2} (\code{6cbc1bc}) & \code{7.0.0-44-generic} \\
+\code{Exp-NetCeiling} \& \code{Exp-MmapBoundary} & \S4.1--\S4.2, \S6.1--\S6.2 & \code{stage_p/p1_unotify_dns/p1_results.json}, \code{stage_p/p2_fuse_sqlite/p2_results.json} & Stage~P harnesses (\code{p1}/\code{p2}) & \code{7.0.0-44-generic} \\
+\code{Exp-LiveFD} \& \code{Exp-DrainBarrier} & \S6.1--\S6.2, Table~S4 & \code{stage_p/p2_fuse_sqlite/p2_results.json}, \code{stage_1a_hardened/stage1a_results.json} & \code{p2} / \code{s1a} FUSE + Landlock & \code{7.0.0-44-generic} \\
+\code{Exp-TCBIsolation} & \S6.1--\S6.2, Table~S4 & \code{stage_1a_hardened/stage1a_results.json}, \code{stage_final_unified/unified_regression_results.json} & \code{s1a} + Unified \code{epochgate/} & \code{7.0.0-44}/\code{48} \\
+\code{Exp-IoUring}, \code{Exp-SendmsgTOCTOU}, \code{Exp-SymlinkEscape} & \S6.1--\S6.2, Table~S4 & \code{stage_1c_hardened/stage1c_results.json} & \code{s1c} 3-layer zero-\code{CONTINUE} & \code{7.0.0-44-generic} \\
+\code{Exp-FaultQuarantine} & \S6.1--\S6.2, Table~S4 & \code{stage_1c_hardened/stage1c_results.json}, \code{stage_2a_mcpguard/stage2a_results.json} (\code{exp_a0}) & \code{s1c} + \code{s2} subreaper & \code{7.0.0-44}/\code{48} \\
+\code{Exp-Backpressure} & \S6.1--\S6.2, Table~S4 & \code{stage_p/p3_epoch_proxy/p3_results_linux.json}, \code{stage_1c_hardened/stage1c_results.json} & \code{p3} + \code{s1c} epoch proxy & \code{7.0.0-44-generic} \\
+\code{Exp-StrictOpen} & \S6.2, Table~S4 & \code{stage_2a_mcpguard/stage2a_results.json} (\code{exp_a0}) & \code{s2} FUSE + \code{net_sup} & \code{7.0.0-48-generic} \\
+\code{Exp-CodeExecPareto} & \S7.3, Table~7, Fig.~4 & \code{stage_2c_usability/stage2c_results.json} & \code{s2c} FUSE + \code{s2} \code{net_sup} & \code{7.0.0-48-generic} \\
+\code{Exp-Denoiser}, \code{Exp-FootprintLive}, \code{Exp-Poisoning} & \S7.4, Table~8, Fig.~5 & \code{stage_2d_footprint/stage2d_results.json} & Frozen \code{general_profiler.py} + \code{footprint_engine.py} & \code{7.0.0-48-generic} \\
+\code{Exp-ExposureModel} & \S7.5, Table~S5, Fig.~6 & \code{paper/exposure_model_verified.json} (\code{paper/compute_exposure_model.py}) & Analytical model on archived JSONs & \code{7.0.0-44}/\code{48} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================================================================
+\section{Complete 25-Server Stratified Cohort Details and Environment Disclosures}
+\label{sec:supp-cohort}
+
+Table~\ref{tab:s2} provides individual per-server records for all 25 pre-specified MCP server configuration slots (\code{S1}--\code{S10} in Cohort~1 on \code{Linux 7.0.0-44-generic}; \code{S11}--\code{S25} in Cohort~2 on \code{Linux 7.0.0-48-generic}, locked prior to installation or execution at public Git commit \code{44e0fdaff7ac6f202cce6b17273b4201f72c3d21}). Zero upstream server source lines were modified and zero servers were substituted (25/25 completed). Table~\ref{tab:s2b} gives the full five-column denominator breakdown across Cohort~1, Cohort~2, 24 non-demo slots, 23 unique non-demo packages, and all 25 slots.
+
+\textbf{Minimal Environment Disclosures.} Running unmodified upstream packages under Python~3.14 and headless Linux required five minimal environment adjustments (logged in the repository archive):
+(1) isolated virtual environments pinning \code{mcp<2} for Python packages incompatible with \code{mcp>=2.0} (\code{S4}, \code{S15}, \code{S17}, \code{S20}; \code{mcp==1.30.0} for \code{S24}; \code{tree-sitter-language-pack<0.10} for \code{S20});
+(2) an unprivileged local Node~v24.0.0 binary for \code{S21} (\code{@cyanheads/git-mcp-server@3.0.1}), which uses ES2025 regex modifiers;
+(3) official headless CLI flags (\code{--headless --no-usage-statistics --no-performance-crux --allow-unrestricted-paths --chromeArg=--no-sandbox --chromeArg=--disable-gpu}) for \code{S16} (\code{chrome-devtools-mcp@1.16.0}) on a GPU-less VM;
+(4) \code{languageId="javascript"} via native \code{node} for \code{S19}; and
+(5) pre-warming the $\sim$83\,MB local ONNX model cache (\code{all-MiniLM-L6-v2}) for \code{S24} (\code{chroma-mcp}) so a one-time cold download would not fabricate network heterogeneity (\code{M5}).
+For \code{S8} (\code{desktop-commander}), the primary measurement used official \code{DESKTOP_COMMANDER_DISABLE_TELEMETRY=1}, alongside a preliminary run with default telemetry enabled.
+
+\begin{table*}[htbp]
+\centering
+\caption{Complete Pre-Specified 25-Server Stratified MCP Ecosystem Cohort (\code{S1}--\code{S10}: \code{7.0.0-44-generic}; \code{S11}--\code{S25}: \code{7.0.0-48-generic}).}
+\label{tab:s2}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{l L{4.35cm} L{1.35cm} L{2.1cm} L{0.85cm} L{1.45cm} Y L{1.65cm}}
+\toprule
+\textbf{ID} & \textbf{Package \& Pinned Version} & \textbf{Category} & \textbf{M1 (Live State)} & \textbf{M2} & \textbf{M3 / X-Priv} & \textbf{M5 (Any / Cross-Tool)} & \textbf{M1 $\wedge$ M5} \\
+\midrule
+S1 & \code{@modelcontextprotocol/server-filesystem@2.4.2} & Filesystem & No (disk) & No & No / No & Yes / Yes (RO vs RW) & No \\
+S2 & \code{mcp-server-git==2026.12.5} & Git (Py) & No (\code{.git/}) & No & No / No & Yes / Yes (\code{git_status} \code{index.lock}) & No \\
+S3 & \code{@bytebase/dbhub@2.1.0} (Single-DSN PG) & Rel. DB & \textbf{Yes} (PG \code{TEMP}) & No & \textbf{Yes} / No & No / No (single DSN) & No \\
+S4 & \code{mcp-server-sqlite==2025.4.25} & Emb. DB & \textbf{Yes} (\code{memo://}) & No & No / No & \textbf{Yes / Yes} (\code{O_RDWR} RO vs write) & \textbf{Hit} (Non-CE) \\
+S5 & \code{@modelcontextprotocol/server-memory@2.2.3} & Knowledge & No (\code{.jsonl}) & No & No / No & Yes / Yes (RO vs RW) & No \\
+S6 & \code{@modelcontextprotocol/server-sequential-thinking@2.2.1} & Reasoning & \textbf{Yes} (\code{thought}) & No & No / No & No / No (RAM-only) & No \\
+S7 & \code{@playwright/mcp@0.0.86} & Browser & \textbf{Yes} (\code{window.__tok}) & No & \textbf{Yes} / No & \textbf{Yes / Yes} (HTTP vs eval vs img) & \textbf{Hit} (Code-Exec) \\
+S8 & \code{@wonderwhy-er/desktop-commander@0.3.5} & Shell/FS & \textbf{Yes} (Live REPL) & No$^\dagger$ & No$^\dagger$ / No & \textbf{Yes / Yes} (read vs write vs REPL) & \textbf{Hit} (Code-Exec) \\
+S9 & \code{mcp-server-fetch==2026.12.5} & Web Fetch & No (HTTP) & No & No / No & No / No (single tool) & No \\
+S10 & \code{@modelcontextprotocol/server-everything@2.4.1} & \textit{Demo} & \textbf{Yes} (gzip res.) & No & No / No & Yes / Yes (TCP vs RAM) & \textit{Demo (excl.)} \\
+S11 & \code{@bytebase/dbhub@2.1.0} (Multi-DSN PG+SQLite) & Multi-DB & \textbf{Yes} (PG \code{TEMP}) & No & \textbf{Yes / Yes} (\code{fd=21}) & \textbf{Yes / Yes} (PG TCP vs SQLite RW) & \textbf{Hit} (Non-CE, Net) \\
+S12 & \code{@modelcontextprotocol/server-postgres@0.6.2} & Rel. DB & No (RO query) & No & \textbf{Yes} / No & No / No (single DSN) & No \\
+S13 & \code{@modelcontextprotocol/server-redis@2025.4.25} & KV (JS) & No (ext. Redis) & No & \textbf{Yes} / No & No / No (single Redis TCP) & No \\
+S14 & \code{redis-mcp-server==0.5.1} & KV (Py) & No (ext. Redis) & No & \textbf{Yes} / No & No / No (single Redis TCP) & No \\
+S15 & \code{mcp-server-duckdb==1.1.0} (\code{--keep-connection}) & Emb. DB & \textbf{Yes} (\code{TEMP}) & \textbf{Yes} (\code{fd=8}) & No / No & \textbf{Yes} / No (single \code{query} tool) & \textbf{Hit} (Non-CE, 1t) \\
+S16 & \code{chrome-devtools-mcp@1.16.0} & Browser & \textbf{Yes} (\code{window.__s16}) & No$^\dagger$ & No$^\ddagger$ / No & \textbf{Yes / Yes} (HTTP vs eval vs JPEG) & \textbf{Hit} (Code-Exec) \\
+S17 & \code{mcp-python-interpreter==1.2.3} & Interp+FS & \textbf{Yes} (\code{session_id}) & No & No / No & \textbf{Yes / Yes} (\code{read}/\code{write}/\code{run}) & \textbf{Hit} (Code-Exec) \\
+S18 & \code{mcp-server-commands@0.8.2} & Shell & No (stateless) & No & No / No & Yes / No (single \code{run_process}) & No \\
+S19 & \code{mcp-server-code-runner@0.1.8} & Runner & No (temp file) & No & No / No & No / No & No \\
+S20 & \code{mcp-server-tree-sitter==0.7.0} & AST & \textbf{Yes} (RAM reg.) & No & No / No & \textbf{Yes / Yes} (0-FS vs dir vs file RO) & \textbf{Hit} (Non-CE, RO) \\
+S21 & \code{@cyanheads/git-mcp-server@3.0.1} & Git (JS) & \textbf{Yes} (\code{working_dir}) & No & No / No & \textbf{Yes / Yes} (\code{log} RO vs \code{commit} RW) & \textbf{Hit} (Non-CE) \\
+S22 & \code{excel-mcp-server==2.5.2} & Office & No (\code{.xlsx}) & No & No / No & Yes / Yes (RO vs RW) & No \\
+S23 & \code{markitdown-mcp==0.0.1a9} & Docs+HTTP & No (stateless) & No & No / No & Yes / No (\code{file://} vs \code{http://}) & No \\
+S24 & \code{chroma-mcp==0.2.6} (ephemeral) & Vector DB & \textbf{Yes} (RAM) & No & No / No & No / No (RAM-only post-cache) & No \\
+S25 & \code{mcp-server-time==2026.12.5} & Control & No (compute) & No & No / No & No / No & No \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^\dagger$Raw persistent handles in \code{S8} (background Chrome zip download) and \code{S16} (Chromium disk cache) were automatically classified as \code{unattributed-background}. $^\ddagger$In \code{S16}, the automated profiler initially flagged \code{M3=True} due to a Chromium background telemetry socket (\code{fd=34}, \code{157.240.7.20:443}); manual audit reclassified business \code{M3=False}.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\caption{Full Five-Column Ecosystem Aggregation Breakdown Across Cohorts and Denominators (\code{S1}--\code{S25}, Wilson 95\% CIs).}
+\label{tab:s2b}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{Y c c c c c}
+\toprule
+\textbf{Metric / Sensitivity Filter} & \textbf{Cohort 1 (\code{S1}--\code{S9})} & \textbf{Cohort 2 (\code{S11}--\code{S25})} & \textbf{24 Slots (95\% CI)} & \textbf{23 Unique Pkgs (95\% CI)} & \textbf{All 25} \\
+\midrule
+\textbf{M1:} Live-state restart breakage & 5/9 (55.6\%) & 7/15 (46.7\%) & 12/24 --- 50.0\% [31.4, 68.6] & \textbf{11/23 --- 47.8\% [29.2, 67.0]} & 13/25 (52.0\%) \\
+\textbf{M2:} Attr.\ persistent file \code{fd} & 0/9 (0.0\%) & 1/15 (\code{S15}) & 1/24 --- 4.2\% [0.7, 20.2] & \textbf{1/23 --- 4.3\% [0.8, 21.0]} & 1/25 (4.0\%) \\
+\textbf{M3:} Attr.\ persistent TCP (aud/auto) & 2/9 / 2/9 & 4/15 / 5/15 & 6/24 --- 25.0\% [12.0, 44.9] & \textbf{5/23 --- 21.7\% [9.7, 41.9]} (6/23) & 6/25 (7/25) \\
+\textbf{\code{M3_cross_priv}:} Cross-priv TCP & 0/9 (0.0\%) & 1/15 (\code{S11}) & 1/24 --- 4.2\% [0.7, 20.2] & \textbf{1/23 --- 4.3\% [0.8, 21.0]} & 1/25 (4.0\%) \\
+\textbf{M5:} Enforceable hetero.\ (any/CT) & 6/9 / 6/9 & 9/15 / 6/15 & 15/24 --- 62.5\% [42.7, 78.8] & \textbf{15/23 --- 65.2\% [44.9, 81.2]} (CT 52.2\%) & 16/25 (13/25) \\
+\textbf{L1:} Intersection $\text{M1} \wedge \text{M5}$ & 3/9 (33.3\%) & 6/15 (40.0\%) & 9/24 --- 37.5\% [21.2, 57.3] & \textbf{9/23 --- 39.1\% [22.2, 59.2]} & 10/25 (40.0\%) \\
+\textbf{L2:} Strict cross-tool (excl.\ \code{S15}) & 3/9 (33.3\%) & 5/15 (33.3\%) & 8/24 --- 33.3\% [18.0, 53.3] & \textbf{8/23 --- 34.8\% [18.8, 55.1]} & 9/25 (36.0\%) \\
+\textbf{L3:} RO/RW or FS/Net (excl.\ \code{S20}) & 3/9 (33.3\%) & 4/15 (26.7\%) & 7/24 --- 29.2\% [14.9, 49.2] & \textbf{7/23 --- 30.4\% [15.6, 50.9]} & 8/25 (32.0\%) \\
+\textbf{L4:} Non-code-exec (excl.\ \code{S7,8,16,17}) & 1/9 (\code{S4}) & 4/15 (26.7\%) & 5/24 --- 20.8\% [9.2, 40.5] & \textbf{5/23 --- 21.7\% [9.7, 41.9]} & 6/25 (24.0\%) \\
+\textbf{L5:} Dual-filtered (\code{S4, S11, S21}) & 1/9 (11.1\%) & 2/15 (13.3\%) & 3/24 --- 12.5\% [4.3, 31.0] & \textbf{3/23 --- 13.0\% [4.5, 32.1]} & 4/25 (16.0\%) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================================================================
+\section{Detailed Adversarial Kernel, FUSE, Proxy, and Fault-Injection Verification}
+\label{sec:supp-hardening}
+
+Table~\ref{tab:s3} lists the complete quantitative counters for all 11 automated hardening suites summarized in Section~6.2 of the main paper (all exited 0 with \code{ALL_PASSED=True} under \code{uid=1000}, \code{CapEff=0}).
+
+\begin{table*}[htbp]
+\centering
+\caption{Complete Adversarial Kernel, FUSE, Proxy, and Fault-Injection Hardening Verification Matrix (\code{uid=1000}, \code{CapEff=0}).}
+\label{tab:s3}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{2.8cm} L{5.6cm} Y}
+\toprule
+\textbf{Experiment Name} & \textbf{Adversarial / Stress Condition} & \textbf{Verified Quantitative Outcome} \\
+\midrule
+\code{Exp-EnvShield} & Same-UID \code{/proc/<pid>/environ} read against \code{DUMPABLE=1} peer vs.\ 3 \code{DUMPABLE=0} TCB procs, unconfined and inside EpochGate & Unconfined leaks \code{DUMPABLE=1} peer (\code{leaked=True}) but blocked on 3/3 TCB (\code{EACCES}); confined blocked on 4/4 (incl.\ peer via Landlock \code{ptrace_read}); parent \code{pidfd_getfd} TCP echo intact \\
+\code{Exp-IoUring} & Host \code{kernel.io_uring_disabled = 0}; unboxed positive control succeeds (\code{errno=0}) & 58-insn BPF blocks \code{io_uring_setup}/\code{enter}/\code{register} $\to$ \code{EPERM (1)} $\times 3$ \\
+\code{Exp-SendmsgTOCTOU} & Two threads flip \code{volatile msghdr.msg_name} + barrier 50,000$\times$ on connected \code{AF_UNIX} \& unconnected \code{AF_INET}; UDP/SCTP/\code{MSG_FASTOPEN} & 23,990/50,000 \code{AF_UNIX} calls with \code{msg_name != NULL} rejected (\code{EISCONN}/\code{EOPNOTSUPP}; 26,010 valid \code{NULL}), 50,000/50,000 unconnected \code{AF_INET} rejected (0\,B leaked), \code{cnt_sendmsg_unotify = 0}; UDP/SCTP/\code{AF_UNIX DGRAM}/\code{MSG_FASTOPEN} all \code{EPERM} \\
+\code{Exp-NetCeiling} & Child calls \code{prctl(PR_SET_DUMPABLE, 0)}; non-loopback IP on allowed proxy port & Without guard: fails closed (\code{EPERM}); with BPF guard (\code{arg2 != 1}): \code{prctl} returns \code{EPERM} and proxying succeeds; joint Landlock + zero-\code{CONTINUE} \code{unotify}/\code{pidfd_getfd} blocks non-loopback IP (\code{EPERM}) \\
+\code{Exp-SymlinkEscape} & Inside authorized \code{RW} window, open/\code{stat} symlinks targeting \code{/etc/hostname} and \code{/etc} & \code{openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)} returns \code{ELOOP (40)} $\times 3$ (\code{cnt_symlink_escape_deny = 3}) \\
+\code{Exp-LiveFD} & Single open \code{O_RDWR} \code{fd} + \code{PRAGMA journal_mode=OFF} SQLite conn across \code{RW}$\to$\code{RO}$\to$\code{DENY}$\to$\code{RW} & Direct \code{write} denied (\code{cnt_write_deny=1, cnt_create_deny=0}), \code{DENY} \code{pread}/\code{dup}/child \code{EACCES}, \code{sendfile} \code{EIO} (0\,B); same live \code{fd} and SQLite conn recover (\code{integrity_check=ok}) \\
+\code{Exp-DrainBarrier} & \code{SET_SLOW_WRITE_MS 250} 4\,KB write (264.86\,ms) hit by \code{CLOSE} at +60\,ms & \code{CLOSE} blocks 173.09\,ms (\code{cnt_close_waited=1, max_in_flight_seen=1}) until completion; post-\code{CLOSE} write on same \code{fd} rejected (\code{EACCES}) \\
+\code{Exp-TCBIsolation} & Live REPL searches \code{*.sock}, calls \code{kill(fuse/netsup/gw)}, connects external abstract Unix socket & Zero \code{.sock} files found; all signal/IPC probes raise \code{PermissionError} (TCB survives); same-domain \code{force_terminate(repl)} succeeds \\
+\code{Exp-StrictOpen} & Malformed rule (\code{RX}), missing colon, 130-rule overflow, $>$16\,KB truncated line & Atomically rejected in both FUSE (\code{cnt_bad_open_rejected=4}) and \code{net_sup} (\code{cnt_bad_open_rejected=4}) with zero state mutation; subsequent \code{OPEN 2} succeeds \\
+\code{Exp-FaultQuarantine} & Late \code{open_late_apply} (450\,ms vs.\ 150\,ms timeout); mid (\code{net_sup}) \& last (\code{fuse}) \code{OPEN} fail; \code{SIGKILL} with \code{setsid()} grandchildren & Stale \code{OPEN} rejected (\code{cnt_stale_open_rejected=1} after 152.51\,ms rollback); mid/last failures roll back prior planes; 3 target PIDs incl.\ \code{setsid()} grandchild killed (\code{[true,true,true]} $\to$ \code{[false,false,false]}); normal-exit subreaper cleans detached child \\
+\code{Exp-Backpressure} & 4\,MiB (4,194,304\,B) transfer to \code{SO_RCVBUF=16384} slow sink, then \code{CLOSE} and 21\,B write; 4-timepoint \& \code{MSG_PEEK} barrier tests & 35 backpressure events, 4,194,304\,B exact SHA-256 match; post-\code{CLOSE} 21\,B rejected + \code{RST} with 0\,B sink delta; pre-open \code{MSG_PEEK} barrier drops stale backlog 64\,B $\to$ 0\,B \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================================================================
+\section{Provenance-Verified Analytical T1 Exposure \texorpdfstring{$\times$}{x} Time Lookup Table}
+\label{sec:supp-exposure}
+
+Table~\ref{tab:s4} provides the complete numeric lookup values plotted in Fig.~6 of the main manuscript (\S7.5, \code{Exp-ExposureModel}), computed directly from archived VM step timings in \code{paper/compute_exposure_model.py} under the strictly subsumed atomic \code{(resource, action)} capability lattice ($w=1.0$).
+
+\begin{table*}[htbp]
+\centering
+\caption{Provenance-Verified Analytical T1 Exposure $\times$ Time Reduction vs.\ \code{Static_Exact_Union} (Subsumed Atomic Lattice, $w=1.0$).}
+\label{tab:s4}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{Y L{3.6cm} r r r r r r r}
+\toprule
+\textbf{Workflow Trace (Active ms; $|U|$)} & \textbf{Method} & \textbf{0.0\,s} & \textbf{0.25\,s} & \textbf{0.5\,s} & \textbf{1.0\,s} & \textbf{2.0\,s} & \textbf{5.0\,s} & \textbf{10.0\,s} \\
+\midrule
+\multirow{2}{*}{\code{S4} SQLite (34.72\,ms; $|U|=2$)} & \code{EpochGate} / \code{MCPGuard_DenyIdle} & \textbf{$-$30.67\%} & $-$97.67\% & $-$98.82\% & $-$99.40\% & \textbf{$-$99.70\%} & \textbf{$-$99.88\%} & $-$99.94\% \\
+ & \code{MCPGuard_Exact} (union idle) & $-$30.67\% & $-$1.03\% & $-$0.52\% & $-$0.26\% & $-$0.13\% & $-$0.05\% & $-$0.03\% \\
+\midrule
+\multirow{2}{*}{\code{S8} Dev FS+CodeExec (1451.05\,ms; $|U|=5$)} & \code{EpochGate} / \code{MCPGuard_DenyIdle} & \textbf{$-$77.94\%} & $-$88.15\% & $-$91.90\% & $-$95.04\% & \textbf{$-$97.20\%} & \textbf{$-$98.79\%} & $-$99.38\% \\
+ & \code{MCPGuard_Exact} (union idle) & $-$77.94\% & $-$41.87\% & $-$28.62\% & $-$17.53\% & $-$9.88\% & $-$4.28\% & $-$2.20\% \\
+\midrule
+\multirow{2}{*}{\code{S8} Multi-Modal FS+Net (269.72\,ms; $|U|=4$)} & \code{EpochGate} / \code{MCPGuard_DenyIdle} & \textbf{$-$73.65\%} & $-$94.40\% & $-$96.87\% & $-$98.34\% & \textbf{$-$99.14\%} & \textbf{$-$99.65\%} & $-$99.82\% \\
+ & \code{MCPGuard_Exact} (union idle) & $-$73.65\% & $-$15.64\% & $-$8.75\% & $-$4.65\% & $-$2.40\% & $-$0.98\% & $-$0.49\% \\
+\midrule
+\multirow{2}{*}{\code{S17} Python Interp (397.58\,ms; $|U|=2$)} & \code{EpochGate} / \code{MCPGuard_DenyIdle} & \textbf{$-$50.42\%} & $-$78.04\% & $-$85.90\% & $-$91.78\% & \textbf{$-$95.52\%} & \textbf{$-$98.10\%} & $-$99.03\% \\
+ & \code{MCPGuard_Exact} (union idle) & $-$50.42\% & $-$22.34\% & $-$14.34\% & $-$8.36\% & $-$4.56\% & $-$1.93\% & $-$0.98\% \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================================================================
+\section{Extended Denoiser Breakdown and Matched Code-Execution Task Timings}
+\label{sec:supp-eval}
+
+Table~\ref{tab:s5} supplies the full 13-row per-tool attribution denoiser breakdown visualized in Fig.~5a of the main paper (\S7.4), and Table~\ref{tab:s6} reports the single-run ($n=1$) matched passing-task timings accompanying the four-regime code-execution Pareto frontier in Section~7.3 (Table~7 and Fig.~4).
+
+\begin{table*}[htbp]
+\centering
+\caption{Full Per-Tool \code{(tool, kind, resource)} Attribution Denoiser Evaluation (Frozen Profiler, Zero Tuning; Synced with Fig.~5a).}
+\label{tab:s5}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{4.8cm} r r r r r r Y}
+\toprule
+\textbf{Evaluation Suite \& Method} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Key Observed Behavior} \\
+\midrule
+Clean Held-Out \code{H1}--\code{H4} (\code{Raw} / \code{EpochGate}) & 17 & 0 & 0 & 100.0\% & 100.0\% & 1.0000 & Clean unseen servers incur zero false drops \\
+\textbf{Noisy \code{H5} Solo} (\code{Raw_No_Denoise}) & 1 & 309 & 0 & 0.32\% & 100.0\% & 0.0064 & Chromium injects 309 cache/lib/CDP/HTTPS FPs \\
+\textbf{Noisy \code{H5} Solo} (\code{Naive_Idle_Only}) & 0 & 297 & \textbf{1} & 0.00\% & \textbf{0.00\%} & 0.0000 & \textbf{Deletes sole real target} \code{puppeteer_navigate|TCP|127.0.0.1:54865} \\
+\textbf{Noisy \code{H5} Solo} (\code{EpochGate Single-Run}) & 1 & 11 & 0 & 8.33\% & 100.0\% & 0.1538 & Cuts 96.4\% noise with 0 FN \\
+\textbf{Noisy \code{H5} Solo} (\textbf{\code{EpochGate Multi-Run}}, $K=2$) & \textbf{1} & \textbf{3} & \textbf{0} & \textbf{25.00\%} & \textbf{100.0\%} & \textbf{0.4000} & Cuts FPs 309$\to$3 (99.0\%); purges random CDP ports; leaves 3 persistent HTTPS tuples \\
+\midrule
+\textbf{All 5 Held-Out \code{H1}--\code{H5}} (\code{Raw_No_Denoise}) & 18 & 309 & 0 & 5.50\% & 100.0\% & 0.1043 & Aggregate micro-average dominated by \code{H5} noise \\
+\textbf{All 5 Held-Out \code{H1}--\code{H5}} (\code{Naive_Idle_Only}) & 17 & 297 & \textbf{1} & 5.41\% & 94.44\% & 0.1023 & Real FN = 1 on unseen \code{H5} \\
+\textbf{All 5 Held-Out \code{H1}--\code{H5}} (\code{EpochGate Single-Run}) & 18 & 11 & 0 & 62.07\% & 100.0\% & 0.7660 & Zero-tuning 96.4\% noise cut, 0 FN \\
+\textbf{All 5 Held-Out \code{H1}--\code{H5}} (\textbf{\code{EpochGate Multi-Run}}, $K=2$) & \textbf{18} & \textbf{3} & \textbf{0} & \textbf{85.71\%} & \textbf{100.0\%} & \textbf{0.9231} & \textbf{99.0\% noise cut, 100.0\% recall} \\
+\midrule
+Non-Taut.\ \code{NT1}--\code{NT3} (\code{Raw_No_Denoise}) & 8 & 291 & 0 & 2.68\% & 100.0\% & 0.0522 & \code{S7} (285) + \code{S8} (6) background noise \\
+Non-Taut.\ \code{NT1}--\code{NT3} (\code{Naive_Idle_Only}) & 8 & 287 & 0 & 2.71\% & 100.0\% & 0.0528 & Fails on in-window child-runtime noise \\
+Non-Taut.\ \code{NT1}--\code{NT3} (\code{EpochGate Single-Run}) & 8 & 3 & 0 & 72.73\% & 100.0\% & 0.8421 & \code{S8} 2 HTTPS probes + \code{S7} \code{page-*.yml} \\
+Non-Taut.\ \code{NT1}--\code{NT3} (\textbf{\code{EpochGate Multi-Run}}, $K=2/3/1^\dagger$) & \textbf{8} & \textbf{2} & \textbf{0} & \textbf{80.00\%} & \textbf{100.0\%} & \textbf{0.8889} & Cuts \code{S8} HTTPS 2$\to$1; \code{S7} ran $K=1$ retaining \code{page-*.yml} \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^\dagger$Per-scenario runs: \code{NT1} $K=2$, \code{NT2} $K=3$, \code{NT3} $K=1$. F1 matches archived JSON outputs verbatim (within $\le 0.0001$ of exact $2\text{TP}/(2\text{TP}+\text{FP}+\text{FN})$).
+\end{minipage}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\caption{Matched Passing-Task Timings ($n=1$, in ms) for Four-Regime Code-Execution Evaluation on \code{S8} and \code{S17} (\code{CapEff=0}).}
+\label{tab:s6}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{6pt}
+\scriptsize
+\begin{tabular}{l c c}
+\toprule
+\textbf{Policy Regime} & \textbf{\code{S8} Matched Tasks (\code{B1 pytest} / \code{B3 py} / \code{B6 git}, ms)} & \textbf{\code{S17} Matched Tasks (\code{B1 RAM} / \code{B2 pytest} / \code{B3 build}, ms)} \\
+\midrule
+\code{Static_Exact_Union} (FUSE+NetSup base) & 1088.4 / 120.7 / 173.9 & 11.15 / 452.4 / 9.08 \\
+\code{EpochGate: CodeExec_Deny} & --- / --- / --- (\textit{failed}) & 12.15 / --- / --- \\
+\code{EpochGate: Param_Scoped_RO} & 1027.6 / 112.8 / --- & 10.34 / 376.7 / --- \\
+\code{EpochGate: Param_Scoped_RW} & 996.1 / 102.9 / 138.7 & 11.04 / 391.0 / 8.78 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================================
+\section{Local Build and Reproduction Instructions}
+\label{sec:supp-repro}
+
+The MIT-licensed unified runtime (\code{epochgate/}), ecosystem survey scripts, unified Linux \code{7.0.0-48-generic} regression suite, archived JSON outputs, analytical exposure script, and figure generator are publicly hosted at \url{https://github.com/siweina/mcp-windowed-isolation} (Release \code{v1.1}; Zenodo Preprint Concept DOI: \url{https://doi.org/10.5281/zenodo.25095992}; \code{v1.1} DOI: \url{https://doi.org/10.5281/zenodo.25095993}).
+
+\begin{enumerate}
+\item \textbf{Compile unified C enforcement planes} (Linux $\ge 6.6$, \code{libfuse3-dev}, \code{gcc}):
+\begin{verbatim}
+gcc -O2 -Wall -Wextra -Werror epochgate/epochgate_fuse.c \
+    -o epochgate/epochgate_fuse $(pkg-config --cflags --libs fuse3) -lpthread
+gcc -O2 -Wall -Wextra -Werror epochgate/epochgate_net_sup.c \
+    -o epochgate/epochgate_net_sup -lpthread
+\end{verbatim}
+\item \textbf{Regenerate exposure model and all six vector publication figures} (from archived JSONs):
+\begin{verbatim}
+python3 paper/compute_exposure_model.py
+python3 paper/generate_figures.py
+\end{verbatim}
+\item \textbf{Run the unified \code{U1}--\code{U4} regression suite} (Linux \code{7.0.0-48-generic}, \code{uid=1000}, \code{CapEff=0}):
+\begin{verbatim}
+export EPOCHGATE_PG_DSN="postgres://<user>:<pass>@127.0.0.1:5432/stage02_db"
+python3 stage_final_unified/run_unified_regression.py
+\end{verbatim}
+\end{enumerate}
+
+\end{document}

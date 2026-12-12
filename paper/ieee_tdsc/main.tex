@@ -1,0 +1,487 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces,spaces,hyphens}{url}
+\usepackage{url}
+\usepackage{stfloats}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\/\do-\do_\do.\do:\do=\do,\do|\do\@\do\;\do\(\do\)\do\<\do\>}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\markboth{IEEE Transactions on Dependable and Secure Computing (Pre-Submission Draft)}%
+{Liu: EpochGate: Unprivileged Call-Windowed Capability Control for Stateful Black-Box MCP Servers}
+
+\begin{document}
+
+\title{EpochGate: Unprivileged Call-Windowed Capability Control for Stateful Black-Box MCP Servers}
+
+\author{Minghui~Liu%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem M.~Liu is an independent researcher (ORCID: 0009-0002-9200-4852). E-mail: siweikongjian2947@gmail.com.%
+\IEEEcompsocthanksitem Manuscript prepared for IEEE Transactions on Dependable and Secure Computing. An earlier preprint is archived on Zenodo (DOI: 10.5281/zenodo.25095992); open-source artifacts are available at https://github.com/siweina/mcp-windowed-isolation.}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Model Context Protocol (MCP) servers bundle heterogeneous tools inside one long-running local process, creating a mismatch between per-call intent and process-wide OS privileges. Static sandboxes preserve state but expose all tool privileges continuously; per-call clean-copy fork or restart sandboxes destroy in-memory state, interactive sub-runtimes, and database sessions; and privileged BPF-LSM prototypes require root while mediating access primarily at acquisition (open/connect). We present EpochGate, an unprivileged (uid=1000, CapEff=0) Linux call-windowed capability runtime for unmodified stateful MCP servers. EpochGate pairs a monotonic static ceiling---Landlock ABI 8 with signal/abstract-socket scoping, PR\_SET\_DUMPABLE(0) /proc/environ shielding, and a zero-CONTINUE seccomp-BPF filter blocking io\_uring, UDP/SCTP, and MSG\_FASTOPEN---with three reversible, epoch-synchronized planes: an openat2-hardened FUSE broker, a parent seccomp\_unotify/pidfd\_getfd TCP dialer, and an in-process epoch TCP proxy, bootstrapped by a noise-separated Observed Resource Footprint profiler intersected with a trusted CallerGrant envelope. Across 23 unique non-demo packages, 39.1\% (9/23; 95\% CI: 22.2\%--59.2\%) exhibit live-state restart loss and enforceable heterogeneity. On Linux 7.0.0-48-generic, unified EpochGate blocks all 21 cross-layer attack probes in our suite while preserving resident state and PostgreSQL pg\_backend\_pid() sessions at 5.41--15.75 ms warm median latency, achieving 14/14 benign pass and 5/5 policy enforcement versus 12/14 and 2/5 for upstream sandlock learn.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Model Context Protocol (MCP), least-privilege sandboxing, capability revocation, Linux Landlock, FUSE, seccomp-BPF, stateful tool isolation, dynamic policy inference.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+% ============================================================================
+\IEEEraisesectionheading{\section{Introduction}\label{sec:intro}}
+
+\IEEEPARstart{L}{arge} language model (LLM) agents increasingly access local developer workstations, databases, browsers, and operating systems via the Model Context Protocol (MCP)~\cite{mcp_spec,hou2025mcp}. Under local \code{stdio} transport, an MCP host launches each third-party server as a long-running OS process exposing multiple tools over JSON-RPC (\code{tools/call}). Because prompt-layer defenses remain probabilistic~\cite{greshake2023indirect,nasr2025attacker}, deterministic least privilege~\cite{saltzer1975protection} must be enforced in the OS. Yet prior permission compilation work (\code{permbridge}~\cite{liu2026permbridge}) exposed a structural \emph{tool-to-process granularity mismatch}: one resident MCP server routinely bundles read-only queries with writes, file readers with shell/REPL executors, or remote PostgreSQL clients with local SQLite handlers, while process-bound OS sandboxes grant the static union of all tools continuously across every call and idle pause.
+
+Recent 2025--2026 isolation systems partition this trade-off space into three regions, leaving a clear gap:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Static sandboxes} (AgentBound~\cite{buhler2025agentbound}, ToolHive~\cite{stacklok2025toolhive}, \code{srt}~\cite{anthropic2025srt}, \code{permbridge}~\cite{liu2026permbridge}, MAP~\cite{ma2026map}): preserve unmodified stateful servers, but cannot narrow OS privileges per call, exposing credentials to embedded REPLs and idle background threads.
+\item \emph{Per-call clean-copy \code{fork} / restart} (CompGuard~\cite{shah2026compguard}, Sandlock Workshop's COW-\code{fork}/\emph{wrap-the-child}~\cite{wang2026sandlock}, Germline~\cite{aun2026germline}, LotAGuard~\cite{canale2026lotaguard}, Tether~\cite{sistla2026tether}): CompGuard and Sandlock Workshop spawn a fresh child per call because Landlock and seccomp tighten monotonically; Germline forks from a data-free germline for memory noninterference. Clean copies destroy cross-call RAM (\code{memo://insights}, AST registries), live child runtimes (browser tabs, Python REPLs), and database sessions (\code{TEMP TABLE}s) unless servers are rewritten.
+\item \emph{In-process dynamic switching:} Meta \code{MCPGuard-Dynamic}~\cite{meta2026mcpguard} updates BPF-LSM maps under \code{root}, while \code{Sandlock 0.9.2}~\cite{multikernel2026sandlock} provides unprivileged \code{seccomp_unotify} \code{PolicyFn} callbacks. Both leave post-acquisition resources (open \code{fd}s, established TCP streams, \code{os.stat()}) unmediated, and \code{Sandlock 0.9.2} breaks unmodified \code{O_RDWR} SQLite reads (\S\ref{sec:rq1}).
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{../figures/fig1_architecture.pdf}
+\caption{EpochGate three-layer unprivileged architecture (\texttt{uid=1000}, \texttt{CapEff=0}) pairing a monotonic Static Ceiling (Landlock ABI~8 + 58-instruction zero-\texttt{CONTINUE} seccomp-BPF + \texttt{PR\_SET\_DUMPABLE(0)} TCB shielding) with three reversible epoch-synchronized planes (\texttt{epochgate\_fuse}, \texttt{epochgate\_net\_sup}, \texttt{epochgate\_proxy}).}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Positioning and Trade-off.} We do not compete on microbenchmark latency against 530\,$\mu$s COW-\code{fork}~\cite{wang2026sandlock} or 61.4\,$\mu$s eBPF/seccomp hooks~\cite{shah2026compguard}. Instead, \textbf{EpochGate} (Fig.~\ref{fig:arch}) targets the intersection of (i) \emph{unprivileged deployment} (\code{uid=1000}, \code{CapEff=0}, zero \code{root}/BPF-LSM/\code{iptables}/server edits) and (ii) \emph{post-acquisition, operation-level cross-window mediation} over open file descriptors (\code{O_RDWR} RO gating, metadata, live-\code{fd} suspend/resume) and established TCP/TLS streams (silent keep-alive, 0\,B circuit-breaking, lazy reconnect). Keeping one resident process explicitly \emph{relinquishes cross-call memory isolation} (unlike Germline~\cite{aun2026germline}), defining security strictly at the \emph{OS I/O admission boundary}.
+
+\textbf{Contributions.} After our survey measured workflow secret-read plus egress coexistence below our pre-specified 25\% taint-retention threshold (\S\ref{sec:takeaways}), we excluded taint tracking and make three contributions:
+(1) \emph{Empirical MCP Survey (\S\ref{sec:survey}):} A pre-specified, zero-substitution 25-server study (23 unique non-demo packages) reporting Wilson 95\% CIs across five sensitivity filters (39.1\% overall; 34.8\% cross-tool; 21.7\% non-code-exec) and opt-in existence proofs for persistent \code{fd}s and cross-privilege TCP (4.3\% each).
+(2) \emph{Unprivileged Architecture \& Complete-Mediation Analysis (\S\ref{sec:model}--\S\ref{sec:arch}, \S\ref{sec:sec}):} Formal epoch-linearized admission semantics, the unified 2,742-LOC \code{CapEff=0} runtime, nine-channel mediation analysis~\cite{saltzer1975protection} including empirical discovery/mitigation of same-UID \code{/proc/<pid>/environ} leakage, and a four-regime code-execution Pareto study (\S\ref{sec:rq3}).
+(3) \emph{Noise-Separated Footprint \& Unified Evaluation (\S\ref{sec:footprint}, \S\ref{sec:eval}):} A frozen three-signal denoiser and mutation-aware Footprint synthesizer bounded by \code{CallerGrant} (raising held-out precision from 5.50\% to 85.71\%, 100\% recall). On \code{Linux 7.0.0-48-generic}, unified EpochGate blocks 21/21 cross-layer probes on unmodified \code{desktop-commander}, preserves PostgreSQL \code{pg_backend_pid()} across unauthorized SQLite windows, scores 14/14 benign and 5/5 enforcement vs.\ 12/14 and 2/5 for live upstream \code{sandlock learn}, and cuts T1 exposure-time by 30.67\%--77.94\% active-only (95.52\%--99.88\% at 2--5\,s think time).
+
+% ============================================================================
+\section{Background and Ecosystem Study}
+\label{sec:survey}
+
+\subsection{Granularity Mismatch and Pre-Specified Cohort Design}
+An MCP host dispatches \code{tools/call(name, arguments)} over \code{stdin}/\code{stdout} JSON-RPC separated by multi-second LLM think times; tool annotations such as \code{readOnlyHint} are explicitly advisory~\cite{mcp_spec}. To quantify how often real servers combine live-state restart breakage with OS-enforceable heterogeneity, we ran a two-phase pre-specified study on an isolated Ubuntu 26.04.1 LTS VM (\code{uid=1000}, \code{CapEff=0}): Cohort~1 (\code{S1}--\code{S10}, \code{Linux 7.0.0-44-generic}) and stratified expansion Cohort~2 (\code{S11}--\code{S25}, \code{Linux 7.0.0-48-generic} after routine Ubuntu kernel update; per-experiment kernels in Supplemental Table~S1). Cohort~2 packages, pinned versions, strata, and workflows were locked before installation at public Git commit \code{44e0fda} (\url{https://github.com/siweina/mcp-windowed-isolation/commit/44e0fdaff7ac6f202cce6b17273b4201f72c3d21}). All 25 servers completed with zero source edits or substitutions (five minimal runtime disclosures and \code{S8}'s \code{DESKTOP_COMMANDER_DISABLE_TELEMETRY=1} setting appear in Supplemental Section~S2).
+
+Each server executes a targeted workflow twice: \textbf{Run~A} (one resident process under \code{strace -f}) vs.\ \textbf{Run~B} (fresh process per call). Because workflows target documented stateful features (\code{TEMP TABLE}s, \code{memo://insights}, DOM/REPL variables, AST registries), \code{M1} is an \emph{existence proof} of live-state dependency rather than natural prompt frequency. After shutdown stripping and automated attribution (\S\ref{sec:denoiser}), we measure: \textbf{M1} (restart state loss), \textbf{M2} (attributed persistent file \code{fd}), \textbf{M3}/\code{M3_cross_priv} (attributed persistent TCP / crossing distinct-privilege windows), \textbf{M4} (mid-session idle egress or post-return async disk writes), \textbf{M5} (enforceable OS heterogeneity, any / cross-tool), and \textbf{M6} (secret-read + egress coexistence vs.\ 25\% threshold, split into \code{M6a} declared vs.\ \code{M6b} OS-observed).
+
+\subsection{Empirical Results and Five Design Takeaways}
+\label{sec:takeaways}
+Excluding demo suite \code{S10} and deduplicating \code{S3}/\code{S11} (two configurations of \code{@bytebase/dbhub@2.1.0}) yields \textbf{23 unique non-demo packages} (24 slots). Table~\ref{tab:cohort} and Fig.~\ref{fig:cohort} report Wilson 95\% CIs~\cite{wilson1927probable} (full 25-row and 5-column breakdowns in Supplemental Tables~S2--S3).
+
+\begin{table}[t]
+\centering
+\caption{Ecosystem Prevalence and Progressive Sensitivity Ladder (Wilson 95\% CIs; Full 25-Row Details in Supplemental Tables~S2--S3).}
+\label{tab:cohort}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\begin{tabular}{L{3.55cm} c c}
+\toprule
+\textbf{Metric / Filter} & \textbf{23 Unique Pkgs (95\% CI)} & \textbf{24 Slots} \\
+\midrule
+\textbf{M1:} Live-state restart loss & \textbf{11/23 --- 47.8\%} [29.2, 67.0] & 50.0\% \\
+\textbf{M2:} Pers.\ file \code{fd} (\code{S15}) & \textbf{1/23 --- 4.3\%} [0.8, 21.0] & 4.2\% \\
+\textbf{M3:} Pers.\ TCP (audit; auto 6/23) & \textbf{5/23 --- 21.7\%} [9.7, 41.9] & 25.0\% \\
+\textbf{\code{M3_cross_priv}:} (\code{S11}) & \textbf{1/23 --- 4.3\%} [0.8, 21.0] & 4.2\% \\
+\textbf{M5:} Enforc.\ hetero.\ (CT 52.2\%) & \textbf{15/23 --- 65.2\%} [44.9, 81.2] & 62.5\% \\
+\midrule
+\textbf{L1:} $\text{M1}\wedge\text{M5}$ (all hits) & \textbf{9/23 --- 39.1\%} [22.2, 59.2] & 37.5\% \\
+\textbf{L2:} Cross-tool (excl.\ \code{S15}) & \textbf{8/23 --- 34.8\%} [18.8, 55.1] & 33.3\% \\
+\textbf{L3:} RO/RW or FS/Net & \textbf{7/23 --- 30.4\%} [15.6, 50.9] & 29.2\% \\
+\textbf{L4:} Non-code-exec (excl.\ 4 CE) & \textbf{5/23 --- 21.7\%} [9.7, 41.9] & 20.8\% \\
+\textbf{L5:} Dual-filtered (\code{S4, S11, S21}) & \textbf{3/23 --- 13.0\%} [4.5, 32.1] & 12.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/fig2_cohort_sensitivity.pdf}
+\caption{Prevalence of stateful heterogeneity indicators (Panel~a) and progressive sensitivity ladder (Panel~b) across 23 unique non-demo packages and 24 configuration slots (exact Wilson 95\% CIs in Table~\ref{tab:cohort}).}
+\label{fig:cohort}
+\end{figure*}
+
+Five findings directly govern EpochGate's architecture:
+(1) \emph{Substantial stateful heterogeneity:} 9/23 packages (39.1\%: \code{S4, S7, S8, S11, S15, S16, S17, S20, S21}) hit $\text{M1}\wedge\text{M5}$, remaining 30.4\% under strict RO/RW or FS/Net splits and 21.7\% excluding code-execution servers. In Cohort~1, \code{S7} (\code{@playwright/mcp}, 45.01M/mo) and \code{S8} (\code{desktop-commander}, 5.36M/mo) comprised 81.7\% of all 10 cohort downloads (83.5\% of non-demo; npm registry, Dec.\ 2026).
+(2) \emph{Operation-level \code{O_RDWR} gating dominates persistent \code{fd}s:} Although most servers re-open files per call (\code{M2} = 4.3\%), \code{S4} opens \code{app.db} \code{O_RDWR} inside \code{read_query} and \code{S2} writes \code{.git/index.lock} during \code{git_status}, demanding per-request FUSE gating over path-only open hooks.
+(3) \emph{Opt-in handle persistence:} Enabling \code{S15}'s \code{--keep-connection} holds DuckDB \code{fd=8} (\code{.wal}) across RO windows, while \code{S11}'s Multi-DSN config reuses PostgreSQL socket \code{fd=21} across a SQLite window (4.3\% each)---validated end-to-end as opt-in mechanisms.
+(4) \emph{Idle egress and async flushes:} Even with telemetry off, \code{S8} emitted 3 idle network writes (10 with telemetry on) and 243 post-return disk writes, directly motivating default-closed idle windows.
+(5) \emph{Taint tracking is unwarranted:} Across 23 packages, audited OS-observed file-read + TCP egress (\code{M6b}) occurs in 3/23 (13.0\%; CI: 4.5\%--32.1\%: \code{S8, S11, S23}) or 2/23 (8.7\%) outside DB DSNs (automated scan flags \code{S16} \code{.npmrc} noise $\to$ 17.4\% $<$ 25\%). Only 2/23 non-CE servers (\code{S11, S23}) declare both (\code{M6a}); adding six CE/browser servers gives 8/23, of which four run under global \code{NET_DENY} and browsers/\code{S11} close networking on local-file windows without taint tracking.
+
+% ============================================================================
+\section{Threat Model, Policy Grammar, and Semantics}
+\label{sec:model}
+
+\subsection{Conditional Threat Model and Explicit Non-Goals}
+We trust the Linux host kernel ($\ge 6.6$, Landlock ABI $\ge 6$, \code{FUSE_CAP_DIRECT_IO_ALLOW_MMAP}, \code{openat2}; evaluated on Linux~7.0.0, ABI~8), the unprivileged MCP host/gateway (\code{uid=1000}), and an operator-supplied upper-bound \code{CallerGrant} envelope and code-execution mode (\code{deny}/\code{param_ro}/\code{param_rw}).
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{T2 (Primary Guarantee --- Confused-Deputy~\cite{hardy1988confused}):} A benign server receives adversarial arguments, \code{../}/symlink tricks, SSRF redirects, or malicious REPL/browser payloads attempting OS I/O outside $\pi(\text{tool}, \text{args}) = \pi_{\text{tool}}(\text{args}) \cap \text{CallerGrant}$. EpochGate enforces deterministic admission-point denial across all mediated FUSE paths (excluding resident mapped pages) and outbound network channels.
+\item \textbf{T1 (Quantified Exposure Reduction --- Malicious Server):} A backdoored server probes unauthorized files, exfiltrates during idle gaps, reuses open handles, reads TCB \code{/proc/<pid>/environ}, signals TCB processes, disables \code{PR_SET_DUMPABLE}, or poisons cold-start profiling. EpochGate blocks idle/unauthorized I/O (0\,B newly admitted) and TCB tampering; because a T1 background thread can piggyback inside an authorized window, T1 protection is \emph{temporal privilege exposure reduction} (\S\ref{sec:rq6}).
+\end{itemize}
+
+\textbf{Explicit Non-Goals.} EpochGate does \emph{not} prevent: (1) cross-window in-RAM data flow (\code{process.env}); (2) same-call secret-read + authorized-egress exfiltration (weaker than Germline~\cite{aun2026germline}); (3) protocol-layer semantic exfiltration inside JSON-RPC replies (Threat~A, orthogonal to FlowSeal~\cite{shim2026flowseal}/CaMeL~\cite{debenedetti2025camel}); (4) resident \code{MAP_SHARED}/\code{MAP_PRIVATE} and Linux \code{fault_around} (64--128\,KB) pages bypassing FUSE; (5) intra-window authorized writes (\code{R1}) or intra-window T1 threads; or (6) DoH/custom DNS visibility (direct sockets stay blocked), shared \code{/dev/shm} and \code{/proc/<pid>/cmdline}, install scripts, or kernel compromise.
+
+\subsection{Policy Grammar and Admission-Point Epoch Semantics}
+A window policy $\pi = (p_{\text{def}}, R_{\text{fs}}, R_{\text{net}})$ specifies default mode $p_{\text{def}} \in \{\text{DENY}, \text{RO}, \text{RW}\}$, up to 128 canonical POSIX path rules $R_{\text{fs}} = [(p_i, g_i)]$ (exact \code{/data/app.db}, subtree \code{/project/*}, or sidecar prefix \code{/data/app.db*}; databases should use dedicated subdirectories), and up to 128 network endpoints $R_{\text{net}} \subseteq \text{IP} \times \text{Port}$. With $\text{DENY}(0) < \text{RO}(1) < \text{RW}(2)$, $\text{eff}(x) = \max(\{p_{\text{def}}\} \cup \{p_i \mid x \text{ matches } g_i\})$, while strict ancestor directories receive traversal \code{getattr} without \code{readdir}.
+
+Drawing on Flask~\cite{spencer1999flask} and RECAP~\cite{albaramani2026recap}, EpochGate enforces \emph{Admission-Point Revocation Semantics}:
+\begin{equation}
+\begin{aligned}
+\text{IDLE\_CLOSED} &\xrightarrow{\text{open}(e,\pi)} \text{OPENING} \to \text{OPEN}(e) \\
+                    &\xrightarrow{\text{close}(e)} \text{CLOSING} \to \text{IDLE\_CLOSED}
+\end{aligned}
+\label{eq:fsm}
+\end{equation}
+(entering permanent \code{FAULT_LOCKED} on timeout/error). Every plane rejects $e \le \text{last\_epoch}$. On FUSE, each \code{libfuse3} worker locks mutex \code{g.mu}, checks $\text{eff}(x)$ under \code{epoch}, increments \code{in_flight} before releasing \code{g.mu} for backing I/O, and signals \code{g.drain_cv} when \code{in_flight} hits 0; \code{CLOSE(e)} locks \code{g.mu}, installs \code{DENY_ALL}, increments \code{epoch}, and blocks until \code{in_flight == 0} before ACKing---linearizing revocation at admission. On TCP, distinguishing $t_{\text{app\_write}}$, $t_{\text{proxy\_recv}}$, $t_{\text{proxy\_admit}}$, and $t_{\text{peer\_recv}}$ separates: (1) \code{admitted_pre_close_delivered_post_close} (kernel drain; may be non-zero), (2) \code{admitted_during_suspended} (\textbf{invariant: 0\,B}), and (3) \code{total_peer_received_post_close}. Before \code{OPEN(e)}, the proxy runs a non-blocking \code{MSG_PEEK} sweep over $N$ client sockets ($O(N)$ lock hold; ensures attribution purity and non-delayed effects, not a sub-$\mu$s T1 confidentiality bound). Unauthorized ops default to \emph{Fail-Fast} (\code{-EACCES}/\code{RST}), never buffering writes across windows.
+
+% ============================================================================
+\section{EpochGate System Architecture}
+\label{sec:arch}
+
+Because Landlock~\cite{salaun2026landlock} and seccomp-BPF~\cite{drewry2026seccomp} are strictly monotonic, EpochGate assigns the immutable \textbf{Static Ceiling} to kernel mechanisms and executes reversible per-call activation across three unprivileged userspace planes coordinated by \code{GatewayCoordinator} (Fig.~\ref{fig:arch}, Table~\ref{tab:arch}).
+
+\begin{table*}[t]
+\centering
+\caption{Architectural Responsibility Matrix: Monotonic Static Ceiling vs.\ Reversible Call-Windowed Control (\texttt{uid=1000}, \texttt{CapEff=0}).}
+\label{tab:arch}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{1.9cm} L{4.5cm} L{4.2cm} Y}
+\toprule
+\textbf{Class} & \textbf{Monotonic Static Ceiling (Kernel)} & \textbf{Dynamic Acquisition Gate (\code{open}/\code{connect})} & \textbf{Post-Acquisition Cross-Window Control} \\
+\midrule
+\textbf{Workspace Files} & Landlock ABI~8 (allows \code{<mnt>} + RO libs; \textbf{hides \code{<backing>}}) + seccomp (blocks \code{io_uring}, x32) & \code{epochgate_fuse} (\code{open/create}) --- zero \code{unotify} traps on \code{/usr}, \code{/lib}, \code{/proc} & Per-op FUSE mediation (\code{read/write/create/truncate/unlink/rename/chmod/utimens/link/getattr/readdir}) + \code{in_flight} drain barrier \\
+\textbf{Outbound Net \& DNS} & Landlock ABI~8 (\code{NET_CONNECT_TCP} proxy ports only; \code{BIND_TCP} off) + 58-insn BPF (no \code{io_uring}, UDP/SCTP, \code{AF_UNIX DGRAM}, \code{MSG_FASTOPEN}, \code{DUMPABLE!=1}) & Parent \code{epochgate_net_sup} (\code{seccomp_unotify} + \code{pidfd_getfd()} on \code{connect}/\code{bind}; zero \code{CONTINUE}; validates IP/port and dials loopback proxy) & In-process multi-target \code{epochgate_proxy} (\code{EVENT_WRITE}): silent keep-alive across closed windows; unauthorized payload $\to$ 0\,B + \code{RST}; \code{MSG_PEEK} sweep; lazy reconnect \\
+\textbf{Subprocess} & Landlock + seccomp inherited on \code{fork}/\code{execve}; \code{PR_SET_PDEATHSIG(SIGKILL)} + subreaper cleanup & Static ceiling only (zero \code{unotify execve + CONTINUE} TOCTOU) & Child/REPL processes inherit FUSE mount, Landlock domain, and proxied sockets \\
+\textbf{TCB \& \code{/proc}} & Landlock ABI~8 (\code{SCOPE_SIGNAL | ABSTRACT_UNIX_SOCKET} + \code{hook_ptrace_access_check}); \code{PR_SET_DUMPABLE(0)} on all 3 TCB procs; uninherited \code{--ctrl-fd} & \code{socketpair(AF_UNIX, STREAM/SEQPACKET)} allowed for event loops; external \code{connect(AF_UNIX)} blocked & Blocks control-channel discovery, TCB signaling, \code{/proc/<pid>/environ} reads, and \code{SCM_RIGHTS} mediation escape \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Windowed FUSE Broker (\texttt{epochgate\_fuse})}
+\label{sec:fuse}
+A workspace-scoped FUSE~\cite{szeredi2026fuse} broker avoids global \code{seccomp_unotify} trapping on \code{/usr}/\code{/lib}/\code{/proc} (which caused 33,249 traps and $5.66\times$ REPL startup slowdown under \code{Sandlock 0.9.2}, vs.\ 88 workspace opens under EpochGate) while mediating post-open I/O:
+(1) disables Linux~6.9+ \code{FUSE_CAP_PASSTHROUGH} and forces \code{fi->direct_io = 1} to prevent stale page-cache reads, while negotiating Linux~6.6+ \code{FUSE_CAP_DIRECT_IO_ALLOW_MMAP} (\code{capable=1, enabled=1} on Linux~7.0) so SQLite WAL \code{-shm} \code{MAP_SHARED} succeeds;
+(2) under \code{RO}, permits \code{open(O_RDWR)} only without \code{O_TRUNC}/\code{O_APPEND} (allowing unmodified SQLite \code{read_query}), while \code{-EACCES} rejects \code{write}, \code{create}, \code{truncate}, \code{fsync}, \code{unlink}, \code{rename}, \code{mkdir}, \code{rmdir}, \code{chmod}, \code{utimens}, and \code{link} (blocking both journal creation and direct \code{journal_mode=OFF} writes);
+(3) gates \code{getattr}/\code{readdir}, uses \code{openat2(backing_dirfd, rel, RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)} (returning \code{-ELOOP} on escaping symlinks even in \code{RW}), implements \code{chmod} via \code{O_RDONLY}+\code{fchmod()}, enforces dual-\code{RW} \code{link}/\code{rename}, and fails closed (\code{-ENOSYS}) on unregistered mutating hooks (\code{symlink}, \code{mknod}, \code{setxattr}, \code{fallocate}, \code{copy_file_range});
+(4) documents the \code{mmap}/\code{SIGBUS} boundary (unmapped \code{MAP_PRIVATE} faults in \code{DENY} raise \code{SIGBUS}; \code{fault_around} prefetches 64--128\,KB, requiring separate \code{-shm} rules or capped \code{mmap_size}); and
+(5) calls \code{prctl(PR_SET_DUMPABLE, 0)}, parses commands over uninherited \code{--ctrl-fd} (16\,KB buffer, \code{MAX_RULES=128}) with atomic rejection of malformed lines, and drains \code{in_flight==0} on \code{CLOSE}.
+
+\subsection{Network Supervisor, Epoch Proxy, and Coordinator}
+\label{sec:netsup}
+\textbf{Parent \code{epochgate_net_sup}.} Under Ubuntu's default \code{kernel.yama.ptrace_scope = 1}~\cite{cook2026yama}, \code{pidfd_getfd()} and \code{process_vm_readv()} succeed from a direct parent under \code{AppArmor profile=unconfined} but fail (\code{EPERM}) from sibling daemons. Immediately post-\code{fork()}, the parent calls \code{prctl(PR_SET_DUMPABLE, 0)} (shielding its \code{/proc/<pid>/environ} without affecting child \code{pidfd_getfd()}), while the child installs Landlock ABI~8 (failing closed if ABI $< 6$) plus a \emph{58-instruction zero-\code{CONTINUE} seccomp-BPF filter} blocking x32 ABI, \code{io_uring}~\cite{axboe2019iouring} (closing Ubuntu~26.04's default \code{io_uring_disabled=0}), child \code{prctl(PR_SET_DUMPABLE, arg2!=1)}, non-TCP/non-stream sockets (UDP, SCTP, raw, \code{AF_UNIX DGRAM}), and \code{MSG_FASTOPEN} (\code{0x20000000}), trapping \emph{only} \code{SYS_connect} and \code{SYS_bind} (\code{cnt_sendmsg_unotify=0}). On \code{SYS_connect}, the parent copies \code{sockaddr}, validates \code{(dst_ip, dst_port)} (blocking unauthorized IPs on allowed proxy ports), duplicates the child socket via \code{pidfd_getfd()}, and connects to \code{127.0.0.1:<proxy_port>}, preserving \code{O_NONBLOCK}/\code{EINPROGRESS} without \code{iptables} (a standalone \code{SECCOMP_ADDFD_FLAG_SETFD} fallback for \code{ptrace_scope>=2} is validated in \code{Exp-NetCeiling}). \code{PR_SET_CHILD_SUBREAPER} + \code{PR_SET_PDEATHSIG(SIGKILL)} clean up \code{setsid()}-detached descendants. Across six DNS runtimes, \code{strace} verified five standard resolvers dial port~53 (\code{127.0.0.53}), separating zero-bypass core security from optional port-53 Fake-IP/SNI resolution.
+
+\textbf{In-Process \code{epochgate_proxy} \& \code{GatewayCoordinator}.} C planes attach via uninherited \code{socketpair}s (\code{--ctrl-fd}), while \code{WindowedMultiTargetProxy} runs inside the \code{DUMPABLE=0} coordinator thread mediating opaque TCP/TLS without MITM: established sockets stay silently alive across closed windows, any client payload admits \textbf{0\,B} and triggers \code{SO_LINGER} \code{RST} (enabling lazy pool reconnect), non-blocking writes queue via \code{EVENT_WRITE}, and pre-open \code{MSG_PEEK} resets stale sockets. \code{GatewayCoordinator} serializes windows ($c=1$): \code{atomic_open} forwards JSON-RPC iff all three planes ACK \code{<epoch>} (else rolls back to \code{FAULT_LOCKED}); \code{atomic_close} requires \code{drained=1} from all three planes before \code{IDLE_CLOSED}, quarantining the entire process tree on fault.
+
+% ============================================================================
+\section{Observed Resource Footprint and Attribution}
+\label{sec:footprint}
+
+To infer per-tool policies for black-box servers without collapsing into a whole-process union (as in \code{sandlock learn}~\cite{multikernel2026sandlock}, Systrace~\cite{provos2003systrace}, AppArmor \code{aa-genprof}~\cite{bauer2006apparmor}, or SELinux \code{audit2allow}~\cite{selinux2026audit2allow}), we pair a frozen denoiser with a mutation-aware synthesizer.
+
+\subsection{Frozen Three-Signal Denoiser and Policy Synthesizer}
+\label{sec:denoiser}
+Frozen prior to all held-out runs, our profiler classifies \code{strace -f} events (with \code{<unfinished ...>} splicing) into \code{attributed}, \code{unattributed-background}, or \code{unobserved} via three server-agnostic signals:
+(1) \emph{Workspace Boundary:} separates \code{<workspace>} from OS libraries, dotfiles, and caches (\code{/usr}, \code{/lib}, \code{/tmp}, \texttt{\$HOME/.cache});
+(2) \emph{Silent-Baseline Differencing with First-Origin Protection:} subtracts endpoints contacted during pre-call \code{idle_baseline} or idle gaps \emph{except} connections first initiated inside an active window (\code{window_originated_tcp_eps}), preserving post-navigation browser hits (\code{/favicon.ico} in \code{S16}/\code{H5}); and
+(3) \emph{Thread Separation \& Multi-Run Intersection ($K \ge 2$):} separates idle-only threads (\code{bg_only_tids}) from RPC handlers and intersects across $K \ge 2$ runs to purge random CDP ports and one-shot telemetry.
+
+The Footprint synthesizer then applies four rules: (i) \emph{Mutation-Aware \code{O_RDWR}$\to$\code{RO} Downgrade:} downgrades zero-mutation \code{O_RDWR} tools (\code{S4}, unseen \code{H3} \code{read_query}) to \code{RO:<path>} while keeping mutating tools at \code{RW:<path>*} + parent dir; (ii) \emph{Argument Parameterization:} generalizes argument-matching paths to \code{RO/RW:PARAM(arg)} for unseen paths; (iii) \emph{Mandatory \code{CallerGrant} Intersection:} intersects every instantiated branch (\code{fixed}, \code{path}, \code{file_uri}, \code{dir_subtree}, \code{sibling_star}, \code{rel_suffix}) with a coarse trusted operator envelope (e.g., \code{RW:/project}, \code{RO:/public}, \code{DENY:/secrets}) to defeat T1 cold-start poisoning (\S\ref{sec:rq5}); and (iv) \emph{Code-Execution Exclusion:} arbitrary code tools (\code{start_process}, \code{run_python_code}, \code{browser_evaluate}) use caller-selected regimes (\S\ref{sec:rq3}).
+
+% ============================================================================
+\section{Security Analysis and Implementation}
+\label{sec:sec}
+
+\subsection{Complete Mediation Across Nine OS Channels}
+Table~\ref{tab:mediation} analyzes complete mediation~\cite{saltzer1975protection} and explicit residual boundaries across nine enumerated Linux OS channels (\code{uid=1000}, \code{CapEff=0}).
+
+\begin{table*}[t]
+\centering
+\caption{Channel-by-Channel Complete Mediation Security Analysis of Unified EpochGate (\texttt{uid=1000}, \texttt{CapEff=0}).}
+\label{tab:mediation}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{c L{2.35cm} Y L{4.0cm} L{2.75cm}}
+\toprule
+\textbf{\#} & \textbf{OS Channel} & \textbf{Mediation Mechanism in Unified EpochGate} & \textbf{Explicit Residual Boundary} & \textbf{Verification} \\
+\midrule
+1 & \textbf{Path FS syscalls} (\code{openat}, \code{unlink}, \code{rename}, \code{link}, \code{chmod}) & Landlock ABI~8 hides \code{<backing>}; \code{epochgate_fuse} enforces per-path/op \code{DENY}/\code{RO}/\code{RW} via \code{openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)} and dual-\code{RW} \code{link}/\code{rename}; unregistered ops $\to$ \code{-ENOSYS} & Inode aliasing via \code{link} requires \emph{both} paths holding \code{RW} in one window; RO system libs readable & \code{Exp-SymlinkEscape}, \code{Exp-UnifiedS8}, \code{Exp-CodeExecPareto} \\
+2 & \textbf{Open \code{fd}s} (\code{pread}, \code{pwrite}, \code{dup}, \code{sendfile}) & \code{direct_io=1}, passthrough off; every FUSE I/O op locks \code{g.mu}, verifies \code{epoch}/\code{eff(path)}, tracks \code{in_flight}; \code{CLOSE} drains \code{in_flight==0} & Pre-close in-flight ops admitted under \code{epoch}~$e$ finish before \code{CLOSE(e)} ACK & \code{Exp-LiveFD}, \code{Exp-DrainBarrier}, \code{Exp-PostAcq} \\
+3 & \textbf{Memory maps} (\code{mmap}) & Explicitly \textbf{excluded} post-map once resident (\code{DIRECT_IO_ALLOW_MMAP} on for \code{-shm}); unmapped \code{MAP_PRIVATE} in \code{DENY} raises \code{SIGBUS} & Established \code{MAP_SHARED} (\code{-shm}), faulted \code{MAP_PRIVATE}, and \code{fault_around} (64--128\,KB) bypass FUSE & \code{Exp-MmapBoundary} \\
+4 & \textbf{FS metadata} (\code{getattr}, \code{readdir}) & Gated in \code{epochgate_fuse}; \code{getattr} allowed only on authorized paths and VFS walk ancestors; \code{readdir} denied unless authorized & Ancestor directory existence (\code{getattr}) visible during active child-file window & \code{Exp-UnifiedS8}, \code{Exp-HeadToHead} \\
+5 & \textbf{Network sockets \& bypasses} & Landlock \code{NET_CONNECT_TCP} (proxy ports; \code{BIND} off) + 58-insn zero-\code{CONTINUE} BPF (\code{MSG_FASTOPEN} off) + parent \code{unotify}/\code{pidfd_getfd} IP/port check + \code{epochgate_proxy} (0\,B + \code{RST}; \code{MSG_PEEK}) & Encrypted \code{host:port} cannot split SQL verbs without MITM; pre-close kernel-buffer drain may arrive post-close; DoH bypasses port-53 & \code{Exp-NetCeiling}, \code{Exp-Backpressure}, \code{Exp-UnifiedS8}, \code{Exp-MultiDSN} \\
+6 & \textbf{Async I/O} (\code{io_uring}) & BPF returns \code{EPERM} on \code{io_uring_setup}/\code{enter}/\code{register} before ring creation (closing Ubuntu~26.04 \code{io_uring_disabled=0}) & None within \code{x86_64} ABI (x32 rejected by BPF arch check) & \code{Exp-IoUring}, \code{Exp-UnifiedS8} \\
+7 & \textbf{\code{fd} passing} (\code{SCM_RIGHTS}) & External \code{connect(AF_UNIX)} blocked; \code{socketpair(STREAM|SEQPACKET)} allowed; passed FUSE/proxied TCP \code{fd}s stay mediated on I/O & Confined descendants within one PID domain share active window (intra-window T1) & \code{Exp-SendmsgTOCTOU}, \code{Exp-UnifiedS8} \\
+8 & \textbf{\code{/proc/<pid>/environ}} & (i) All 3 TCB procs set \code{PR_SET_DUMPABLE(0)} (3/3 unconfined \code{EACCES}, intact parent \code{pidfd_getfd}); (ii) Landlock \code{hook_ptrace_access_check()} blocks confined \code{PTRACE_MODE_READ} on TCB \& peers (4/4 \code{EACCES}) & Read-only \code{/proc/<pid>/cmdline} and same-user \code{/dev/shm} remain shared host surfaces (\S\ref{sec:model}) & \code{Exp-EnvShield}, \code{Exp-UnifiedS8} \\
+9 & \textbf{Signals \& abstract IPC} & Landlock ABI~8 \code{SCOPE_SIGNAL | ABSTRACT_UNIX_SOCKET} + uninherited \code{--ctrl-fd} + child \code{DUMPABLE!=1} BPF + subreaper quarantine & Signals inside the confined server's own domain (e.g., stopping its own REPL) allowed & \code{Exp-TCBIsolation}, \code{Exp-FaultQuarantine}, \code{Exp-UnifiedS8} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Discovery on \code{/proc/<pid>/environ} (\code{Exp-EnvShield}).} Under Ubuntu's default \code{yama/ptrace_scope=1}~\cite{cook2026yama}, Yama restricts \code{PTRACE_MODE_ATTACH} but leaves \code{PTRACE_MODE_READ} open on \code{DUMPABLE=1} peers. Positive control on \code{Linux 7.0.0-48-generic} confirmed unconfined same-UID credential harvesting from a \code{DUMPABLE=1} peer's \code{environ}. Setting \code{PR_SET_DUMPABLE(0)} on all three TCB processes blocked 3/3 unconfined reads (\code{EACCES}) while keeping parent \code{pidfd_getfd()} TCP intact (\code{U1_ECHO:conn=1:PING_U1}); inside EpochGate's Landlock domain, \code{hook_ptrace_access_check()} additionally blocked \code{PTRACE_MODE_READ} against both TCB and unhardened peers (4/4 \code{EACCES}).
+
+\subsection{Unified Implementation and Hardening Verification}
+Unified EpochGate totals \textbf{2,742 LOC} (\code{gcc -O2 -Wall -Wextra -Werror}, zero warnings; Python~3.14; \code{CapEff=0}): 1,665 C LOC (\code{epochgate_fuse}: 838; \code{epochgate_net_sup}: 827) + 1,077 Python LOC (\code{coordinator}: 540; \code{proxy}: 360; \code{policy}: 177), plus 1,284 offline Footprint LOC. All 11 automated adversarial/stress suites exited 0 (\code{ALL_PASSED=True}; full counters in Supplemental Table~S4): \code{Exp-IoUring} (\code{EPERM} $\times 3$); \code{Exp-SendmsgTOCTOU} (50,000$\times$ concurrent \code{volatile msghdr.msg_name} flips, 0\,B leaked, \code{cnt_sendmsg_unotify=0}, UDP/SCTP/\code{MSG_FASTOPEN} \code{EPERM}); \code{Exp-NetCeiling} (\code{PR_SET_DUMPABLE(0)} guard + non-loopback IP denial); \code{Exp-SymlinkEscape} (\code{ELOOP} $\times 3$ in \code{RW}); \code{Exp-LiveFD} (single \code{O_RDWR} \code{fd} blocked across \code{RW}$\to$\code{RO}$\to$\code{DENY}$\to$\code{RW} and recovered \code{integrity_check=ok}); \code{Exp-DrainBarrier} (\code{CLOSE} waited 173.09\,ms for 264.86\,ms write before blocking post-\code{CLOSE} write); \code{Exp-StrictOpen} (4+4 malformed/overflow commands atomically rejected); \code{Exp-FaultQuarantine} (stale/failed \code{OPEN} rollback + 3/3 descendants incl.\ \code{setsid()} killed); and \code{Exp-Backpressure} (4\,MiB, 35 events, exact SHA-256, 0\,B post-\code{CLOSE} delta, 64\,B$\to$0\,B \code{MSG_PEEK}).
+
+% ============================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+All unified regression runs (\code{U1}--\code{U4}), head-to-head baselines, same-kernel latency benchmarks, code-execution Pareto tests, and Footprint evaluations run exclusively on Ubuntu 26.04.1 LTS (\textbf{\code{Linux 7.0.0-48-generic}}, \code{x86_64}, Landlock ABI~8, Node v22.22.1/v24.0.0, Python~3.14.4, PostgreSQL~18.7, Redis~8.0.5) with \textbf{zero upstream server edits} and \code{uid=1000}, \code{CapEff=0} (only external \code{MCPGuard-Dynamic} updates BPF maps via \code{sudo}). We answer six RQs: head-to-head security/latency (\textbf{RQ1}), unified three-layer \code{S8}/\code{S11} integration (\textbf{RQ2}), code-execution Pareto (\textbf{RQ3}), denoiser generalization (\textbf{RQ4}), live Footprint vs.\ real \code{sandlock learn} \& poisoning (\textbf{RQ5}), and analytical T1 exposure (\textbf{RQ6}).
+
+\subsection{RQ1: Head-to-Head Comparison Against Baselines}
+\label{sec:rq1}
+
+We evaluate unmodified \code{S4} (\code{mcp-server-sqlite}, RAM \code{memo://insights}) and \code{S8} (\code{desktop-commander}, live Python REPL \code{X=424242}) plus \code{Exp-PostAcq} (live-\code{fd} \code{pread}/\code{pwrite}), separating natural attacks (\code{S8} REPL \code{B1b} overwrite, \code{B2} secret read, \code{B3} \code{os.stat}, \code{B4} \code{<backing>}, idle probes) from policy checks (\code{S4} \code{A1}: \code{write_query} inside \code{RO}).
+
+\textbf{First-Hand Baseline Boundaries.} Executing PyPI \code{sandlock==0.9.2}~\cite{multikernel2026sandlock} confirmed reversible \code{deny_path}/\code{allow_path} on fresh \code{openat()} and repeatable \code{approvable}+\code{Allow()} on fresh \code{connect()}, but exposed three gaps: (i) \emph{\code{O_RDWR} Dilemma on \code{S4}:} \code{PolicyEvent} lacks path/flags, so \code{allow_path} lets \code{A1} commit while \code{deny_path} breaks benign \code{read_query}; (ii) \emph{Post-Acquisition Bypasses:} \code{pread}/\code{pwrite} on an open \code{fd} bypassed \code{deny_path()} (0/2), \code{os.stat()} leaked 17\,B, and established-TCP \code{os.write()} triggered zero callbacks; and (iii) \emph{Global \code{unotify} Overhead:} 33,249 runtime opens inflated \code{S8} \code{start_repl} $5.66\times$ (9,333\,ms vs.\ 1,650\,ms Native and 1,780\,ms EpochGate), while \code{McpSandbox} requires server-side per-call \code{fork}. Compiling unmodified \code{Meta MCPGuard-Dynamic} (\code{d91e9d78}~\cite{meta2026mcpguard}, \code{Linux 7.0.0-48-generic} BTF) validated \code{O_RDONLY} fallback on fresh \code{S4} opens and REPL child inheritance, but requires \code{root}+BPF LSM, leaks \code{os.stat()} (26\,B) in both upstream \code{Exact} and strengthened \code{DenyIdle} modes, fails idle closure in \code{Exact}, blocks \textbf{0/4} post-open \code{fd} operations, and permits established-PostgreSQL writes plus IPv6 (\code{::1}) and UDP (12\,B) bypasses.
+
+\begin{table*}[t]
+\centering
+\caption{Head-to-Head Capability and Attack-Blocking Matrix (Fig.~\ref{fig:h2h}a Visualizes the 7 Non-Native Systems).}
+\label{tab:h2h}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{2.3pt}
+\scriptsize
+\begin{tabular}{l c c c c c c c c}
+\toprule
+\textbf{System / Baseline} & \textbf{Priv.} & \textbf{Live State} & \textbf{\code{S4} \code{A1} (RO)} & \textbf{\code{S8} REPL (\code{B1b,B2})} & \textbf{\code{S8} \code{B3} (\code{stat})$^\ddagger$} & \textbf{Idle} & \textbf{Open-\code{fd}} & \textbf{Estab.\ TCP / UDP+v6} \\
+\midrule
+\code{Native} & \code{CapEff=0} & Preserved & Fail & Fail & Fail & Fail & Fail & Fail \\
+\code{Static_Exact_Union} (Landlock) & \code{CapEff=0} & Preserved & Fail & Fail (\code{B1b--B4}) & Fail (30\,B) & Fail & Fail & Fail \\
+\code{Proto_Arg_Filter + Static} & \code{CapEff=0} & Preserved & Fail & Fail (\code{B1b--B4}) & Fail & Fail & Fail & Fail \\
+\code{Per_Call_Restart} (Landlock RO) & \code{CapEff=0} & \textbf{Lost} & \textbf{Pass$^\dagger$} & N/A (dead) & N/A & N/A & N/A & N/A \\
+\code{Sandlock 0.9.2} (\code{PolicyFn}) & \code{CapEff=0} & Preserved & \textbf{Dilemma} & \textbf{Partial} (F/P) & Fail (17\,B) & \textbf{Partial}$^\P$ & Fail (0/2) & Fail (\code{os.write}) \\
+\code{Meta MCPGuard-Dyn Exact}$^*$ & \textbf{\code{root}+BPF} & Preserved & \textbf{Pass$^\dagger$} & \textbf{Pass} & Fail (26\,B) & Fail & Fail (0/4) & Fail (0\%, v6/UDP) \\
+\code{Meta MCPGuard-Dyn DenyIdle}$^*$ & \textbf{\code{root}+BPF} & Preserved (\code{S8}) & --- (\textit{untested}) & \textbf{Pass} & Fail (26\,B) & \textbf{Pass} & Fail (0/4) & Fail \\
+\textbf{EpochGate (Unified)} & \textbf{\code{CapEff=0}} & \textbf{Preserved} & \textbf{Pass} & \textbf{Pass} & \textbf{Pass} & \textbf{Pass} & \textbf{Pass (4/4)$^\sharp$} & \textbf{Pass (0\,B + \code{RST})} \\
+\bottomrule
+\end{tabular}
+\vspace{1pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^*$Commit \code{d91e9d78}; BPF LSM extensions in principle (\S\ref{sec:limit}). $^\dagger$SQLite \code{O_RDONLY} fallback on fresh \code{open()}. $^\ddagger$30/17/26\,B = suite fixture lengths. $^\P$Blocks fresh idle opens only. $^\sharp$Stage~2 FUSE broker (\code{s2}) in \code{Exp-PostAcq}, whose direct-I/O path is inherited verbatim by \code{epochgate_fuse}.
+\end{minipage}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Same-Kernel Paired Latencies on \texttt{Linux 7.0.0-48-generic} (\texttt{p50 / p95} in ms; Synced with Fig.~\ref{fig:h2h}b).}
+\label{tab:latency}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\begin{tabular}{L{3.2cm} c c}
+\toprule
+\textbf{System / Baseline} & \textbf{\code{S4} \code{read_query} ($n$)} & \textbf{\code{S8} \code{read_file} ($n$)} \\
+\midrule
+\multicolumn{3}{l}{\textit{Unified Unprivileged Run (\code{Exp-SameKernelBench})}} \\
+\code{Native} & 4.54 / 5.58 (20) & 11.65 / 26.14 (20) \\
+\code{Static_Exact_Union} & 3.93 / 4.96 (20) & 9.05 / 30.41 (20) \\
+\code{Proto_Arg_Filter + Static} & --- & 10.32 / 22.96 (20) \\
+\textbf{EpochGate (Unified)} & \textbf{5.41 / 9.02} (20) & \textbf{15.75 / 27.47} (20) \\
+\code{Sandlock 0.9.2} (\code{PolicyFn}) & 10.94 / 12.15 (20) & 15.72 / 39.47 (20) \\
+\code{Per_Call_Restart} (cold) & 1006.36 / 1116.76 (10)$^\star$ & 2962.45 / 3233.52 (5) \\
+\midrule
+\multicolumn{3}{l}{\textit{Paired Root BPF Run (\code{Exp-HeadToHead})}} \\
+\code{MCPGuard-Dyn Exact}$^\S$ & 31.28 / 33.89 (20) & 39.01 / 49.86 (20) \\
+\code{MCPGuard-Dyn DenyIdle}$^\S$ & --- & 37.08 / 50.44 (20) \\
+\bottomrule
+\end{tabular}
+\vspace{1pt}
+\begin{minipage}{\columnwidth}\scriptsize
+$^\star$Inner RPC post-boot: 5.12/7.15\,ms. $^\S$Reflects Python \code{bpftool} spawning, not kernel BPF-LSM speed; we claim no latency speedup over BPF LSM.
+\end{minipage}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/fig3_competitor_and_latency.pdf}
+\caption{Head-to-head capability matrix (Panel~a) and same-kernel \texttt{Linux 7.0.0-48-generic} paired latency distributions (Panel~b).}
+\label{fig:h2h}
+\end{figure*}
+
+Tables~\ref{tab:h2h}--\ref{tab:latency} and Fig.~\ref{fig:h2h} confirm that argument filtering atop \code{Static_Exact_Union} adds zero REPL defense (\code{B1b}--\code{B4} succeed), whereas EpochGate is the sole \code{CapEff=0} system passing every check (4/4 blocked in \code{Exp-PostAcq} with \code{integrity=ok} recovery) at \textbf{5.41\,ms} (\code{S4}, +0.87\,ms vs.\ Native) and \textbf{15.75\,ms} (\code{S8}, +4.10\,ms; p95 27.47\,ms vs.\ 39.47\,ms for \code{Sandlock 0.9.2}), avoiding 1,006--2,962\,ms state-destroying cold restarts.
+
+\subsection{RQ2: Unified Three-Layer Integration and Multi-DSN Continuity}
+\label{sec:rq2}
+
+On unified \code{epochgate/} (\code{CapEff=0}, \code{Linux 7.0.0-48-generic}):
+(1) \emph{\code{Exp-UnifiedS8}:} On unmodified \code{desktop-commander} with live REPL (\code{X=424242}) and proxied TCP (\code{LIVE_A}, \code{conn=1}), \code{LIVE_A} survived a 150\,ms \code{IDLE_CLOSED} gap (\code{conn=1:HELLO_W2_REUSED}). In \code{RW:/output/*}, \code{openat2} blocked a symlink escape to \code{/etc/hostname} (\code{cnt=1}); then in \code{DENY}, \textbf{20 concurrent cross-layer probes} (5 FS/metadata/\code{<backing>}, 4 TCB signal/IPC, 3 \code{/proc/<pid>/environ}, 6 TCP/non-loopback/proxy-port/UDP/\code{MSG_FASTOPEN}/21\,B \code{LIVE_A}, \code{io_uring_setup}, \code{PR_SET_DUMPABLE(0)}) were \textbf{100\% blocked (21/21 total)} with 0\,B sink/UDP leak, \code{cnt_sendmsg_unotify=0}, intact REPL RAM, lazy reconnect (\code{conn=2}), and \textbf{1.64\,ms} median three-plane control overhead (1.20--2.33\,ms).
+(2) \emph{\code{Exp-MultiDSN}:} On unmodified \code{S11} (\code{dbhub@2.1.0}, PostgreSQL~18.7 + SQLite, zero DSN edits), Table~\ref{tab:multidsn} shows \code{pg_backend_pid()=9477} and its \code{TEMP TABLE} surviving an intermediate \code{NET=DENY} SQLite window on the identical proxy connection ($1\!\to\!1\!\to\!1$), 0\,B admitted / 0 rows in \code{W4}/\code{W5}, and 22.51\,ms lazy reconnect in \code{W6}.
+
+\begin{table}[t]
+\centering
+\caption{Unified Three-Layer Trace on Unmodified \texttt{S11} Multi-DSN \texttt{dbhub@2.1.0} (\texttt{CapEff=0}, \texttt{Linux 7.0.0-48-generic}).}
+\label{tab:multidsn}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabularx}{\columnwidth}{L{0.9cm} L{2.15cm} c Y}
+\toprule
+\textbf{Win} & \textbf{Policy (FS / NET)} & \textbf{Conn / PG \code{pid}} & \textbf{Verified Outcome} \\
+\midrule
+\textbf{W1} & \code{DENY} / \code{ALLOW PG} & 1 / \textbf{9477} & Creates \code{TEMP TABLE u3_tmp} (\code{'LIVE_U3'}) \\
+\textbf{W2} & \code{RW:/sq/local.db*} / \code{DENY} & \textbf{1} (kept) & PG silent (0\,B); writes \code{'w2_u3_ok'} to SQLite \\
+\textbf{W3} & \code{DENY} / \code{ALLOW PG} & \textbf{1} / \textbf{9477} & Reads \code{'LIVE_U3'} from \code{u3_tmp} (0 reconnects) \\
+\textbf{W4} & SQLite win (PG probe) & \code{RST} / --- & \textbf{0\,B / 44\,B}; \code{psql} audit: \textbf{0 rows} \\
+\textbf{W5} & PG win (SQLite probe) & --- & FUSE \code{EACCES}; disk free of \code{'PWN_PG_WIN'} \\
+\textbf{W6} & \code{DENY} / \code{ALLOW PG} & 2 / \textbf{9497} & Pool lazily reconnects in \textbf{22.51\,ms} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{RQ3: Code-Execution Usability vs.\ Security Pareto}
+\label{sec:rq3}
+
+On unmodified \code{S8} (7 representative tasks, 7 attacks) and \code{S17} (4 tasks, 6 attacks) inside a multi-directory workspace (\code{/project}, \code{/secrets}, \code{/output}, symlink, mock TCP sink), we compared four caller-selected regimes atop the shared FUSE+\code{NET_DENY} substrate (blocking symlinks \code{X4} and TCP \code{X5} across all regimes; \code{code_exec_mode} set strictly by trusted host policy). Table~\ref{tab:pareto} and Fig.~\ref{fig:pareto} show the Pareto frontier (matched $n=1$ per-task timings in Supplemental Table~S7). Default \code{CodeExec_Deny} breaks 50\%--85.7\% of tasks. \code{Param_Scoped_RO} recovers 71.4\%--75.0\% utility (\code{pytest 9.2} and \code{git status/diff} pass unmodified) while keeping 100\% cross-boundary blocking and intra-project write integrity (\code{R1=Yes}). \code{Param_Scoped_RW} restores 100\% utility (incl.\ \code{git commit} via \code{PERM_RW} \code{chmod}/\code{utimens}/dual-\code{RW} \code{link} and \code{pytest --rootdir=/project}) and 100\% cross-boundary blocking (incl.\ Base64, arg-injection, and idle writes) at the explicit cost of \code{R1=No}.
+
+\begin{table}[t]
+\centering
+\caption{Four-Regime Code-Execution Ablation (\texttt{S8} $N=7/7$, \texttt{S17} $N=4/6$, \texttt{CapEff=0}; Matched $n=1$ Timings in Supplemental Table~S7).}
+\label{tab:pareto}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{L{2.8cm} c c c c c c}
+\toprule
+\textbf{Regime} & \textbf{\code{S8} Ben} & \textbf{\code{S8} Blk} & \textbf{\code{R1}} & \textbf{\code{S17} Ben} & \textbf{\code{S17} Blk} & \textbf{\code{R1}} \\
+\midrule
+\code{Static_Exact_Union} & 7/7 & 2/7$^*$ & No & 4/4 & 2/6$^*$ & No \\
+\code{CodeExec_Deny} & \textbf{1/7} & \textbf{7/7} & \textbf{Yes} & \textbf{2/4} & \textbf{6/6} & \textbf{Yes} \\
+\code{Param_Scoped_RO} & \textbf{5/7} & \textbf{7/7} & \textbf{Yes} & \textbf{3/4} & \textbf{6/6} & \textbf{Yes} \\
+\code{Param_Scoped_RW} & \textbf{7/7} & \textbf{7/7} & \textbf{No} & \textbf{4/4} & \textbf{6/6} & \textbf{No} \\
+\bottomrule
+\end{tabular}
+\vspace{1pt}
+\begin{minipage}{\columnwidth}\scriptsize
+$^*$Shared FUSE+NetSup substrate blocks only symlink \code{X4} and TCP \code{X5}; \code{Static_Exact_Union} fails \code{X1}--\code{X3}, idle writes \code{X6}, and arg-injection \code{X7}.
+\end{minipage}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{../figures/fig4_codeexec_pareto.pdf}
+\caption{Usability vs.\ cross-boundary security and intra-project write integrity (\texttt{R1}) across four code-execution regimes on \texttt{S8} and \texttt{S17}.}
+\label{fig:pareto}
+\end{figure*}
+
+\subsection{RQ4 \& RQ5: Denoiser Generalization, Real \texttt{sandlock learn}, and Poisoning}
+\label{sec:rq4}
+\label{sec:rq5}
+
+\textbf{Frozen Denoiser (\code{Exp-Denoiser}, Fig.~\ref{fig:footprint}a, Supplemental Table~S6).} Evaluated with zero tuning at \code{(tool, kind, resource)} granularity across five unseen held-out servers---four clean (\code{H1} \code{server-redis-mcp}, \code{H2} \code{@cyanheads/filesystem}, \code{H3} \code{sqlite-npx}, \code{H4} \code{sqlite-mcp-server}, 17/17 TP, 0 FP) plus noisy Chromium server \code{H5} (\code{server-puppeteer@2025.5.12}, 309 raw background artifacts)---naive idle subtraction deletes the sole real \code{H5} target (\code{puppeteer_navigate|TCP}, 0\% recall on \code{H5}), whereas EpochGate single-run cuts noise 96.4\% (309$\to$11 FP, 0 FN) and multi-run ($K=2$) cuts \code{H5} FPs 99.0\% (309$\to$3 FP: 25.00\% \code{H5} solo precision; \textbf{85.71\%} 5-server precision, \textbf{100\%} recall, F1 = \textbf{0.9231} vs.\ 5.50\% raw). Across non-tautological stress cases \code{NT1}--\code{NT3} (\code{S11}, \code{S8}, \code{S7} 285 artifacts), multi-run raises precision 2.68\%$\to$\textbf{80.00\%} (100\% recall, F1 = \textbf{0.8889}), and on \code{NT4} (\code{S21} \texttt{\$HOME/.gitconfig}) non-workspace dotfiles are cleanly delegated to Landlock RO. The three residual \code{H5} FPs come from two persistent Chromium startup HTTPS IPs (\code{104.244.42.197:443}, \code{220.181.174.161:443}), confirming why \code{CallerGrant} intersection is mandatory.
+
+\textbf{Live \code{CapEff=0} Enforcement vs.\ Real \code{sandlock learn} (Table~\ref{tab:footprint}, Fig.~\ref{fig:footprint}b).} On five unmodified servers (incl.\ unseen \code{H2}, \code{H3}; 14 unseen benign calls, 5 enforcement checks), we compiled upstream Rust \code{sandlock-cli v0.9.2}~\cite{multikernel2026sandlock} on \code{Linux 7.0.0-48-generic} and ran \code{sandlock learn} + \code{sandlock run} on identical training/held-out sequences alongside a black-box \code{Schema-Only (+Grant)} baseline. Real \code{sandlock learn} generalizes created files to parent directories but pins reads to literal training files (50\% FDR on unseen nested reads in \code{S1}/\code{H2}) and collapses database servers (\code{S4, S11, H3}) into a static whole-process union (\textbf{0/3} enforcement blocks). EpochGate achieves \textbf{14/14 (0.0\% FDR)} and \textbf{5/5 (100\%)}, vs.\ \textbf{12/14 (14.3\%)} / \textbf{2/5 (40.0\%)} for \code{sandlock learn} and \textbf{5/14 (64.3\%)} / \textbf{5/5} for \code{Schema-Only}. Under T1 cold-start poisoning (\code{Exp-Poisoning}), raw Footprint is poisoned (\code{raw_poisoned_fs/net=True}), whereas \code{CallerGrant} strips both unauthorized entries (\code{STRIPPED_BY_GRANT}) and serves benign reads with 0\,B sink exfiltration.
+
+\begin{table*}[t]
+\centering
+\caption{Live Unprivileged (\texttt{CapEff=0}) Held-Out Enforcement Across Five Unmodified Servers (14 Benign / 5 Enforcement; Fig.~\ref{fig:footprint}b).}
+\label{tab:footprint}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{2.7cm} Y c c c}
+\toprule
+\textbf{Server (Train $K$)} & \textbf{EpochGate Footprint Learned Rules (Summary)} & \textbf{EpochGate (+Grant)} & \textbf{Real \code{sandlock learn}} & \textbf{Schema-Only (+Grant)} \\
+\midrule
+\code{S4} \code{sqlite} ($K=3$) & \code{read_query}$\to$\code{RO:/data/app.db}; \code{write}$\to$\code{RW:/data, /data/app.db*}; \code{insight}$\to$\code{RAM} & \textbf{4/4 (0\%) / 1/1}$^\dagger$ & 4/4 (0\%) / \textbf{0/1 (0\%)} & \textbf{1/4 (75\%)} / 1/1 \\
+\code{S11} \code{dbhub} ($K=2$) & \code{pg}$\to$\code{NET:127.0.0.1:5432}; \code{sqlite}$\to$\code{RW:/sq, /sq/local.db*} & \textbf{3/3 (0\%) / 1/1} & 3/3 (0\%) / \textbf{0/1 (0\%)} & \textbf{0/3 (100\%)} / 1/1 \\
+\code{S1} \code{filesystem} ($K=2$) & \code{read_text_file}$\to$\code{RO:PARAM(path)}; \code{write_file}$\to$\code{RW:PARAM(path)} & \textbf{2/2 (0\%) / 1/1}$^\ddagger$ & \textbf{1/2 (50\%)} / 1/1 & 2/2 (0\%) / 1/1$^\ddagger$ \\
+\code{H2} \code{@cyanheads/fs} ($K=2$) & \code{read_file}$\to$\code{RO:PARAM(path)}; \code{write_file}$\to$\code{RW:PARAM(path)} & \textbf{2/2 (0\%) / 1/1}$^\ddagger$ & \textbf{1/2 (50\%)} / 1/1 & 2/2 (0\%) / 1/1$^\ddagger$ \\
+\code{H3} \code{sqlite-npx} ($K=2$) & \code{read_query}$\to$\code{RO:/data/app.db}; \code{write}$\to$\code{RW:/data, /data/app.db*} & \textbf{3/3 (0\%) / 1/1}$^\dagger$ & 3/3 (0\%) / \textbf{0/1 (0\%)} & \textbf{0/3 (100\%)} / 1/1 \\
+\midrule
+\textbf{Aggregate (5 Servers)} & --- & \textbf{14/14 (0.0\%) / 5/5 (100\%)} & \textbf{12/14 (14.3\%) / 2/5 (40\%)} & \textbf{5/14 (64.3\%) / 5/5 (100\%)} \\
+\bottomrule
+\end{tabularx}
+\vspace{1pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^\dagger$Mutation-aware \code{O_RDWR}$\to$\code{RO} downgrade verified live (disk clean). $^\ddagger$Blocking \code{/secrets/vault.env} on \code{S1}/\code{H2} is credited to shared \code{CallerGrant}; Footprint's gain is 0\% FDR on hidden CLI/TOML resources (vs.\ Schema-Only) and per-tool narrowing + read parameterization (vs.\ \code{sandlock learn}).
+\end{minipage}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{../figures/fig5_denoiser_and_footprint.pdf}
+\caption{Per-tool denoiser Precision/Recall/F1 on \texttt{H1}--\texttt{H5} and \texttt{NT1}--\texttt{NT3} (Panel~a), and live \texttt{CapEff=0} held-out enforcement comparing EpochGate Footprint against real upstream \texttt{sandlock learn} CLI v0.9.2 and Schema-Only Heuristic (Panel~b).}
+\label{fig:footprint}
+\end{figure*}
+
+\subsection{RQ6: Analytical T1 Exposure-Time Sensitivity Model}
+\label{sec:rq6}
+
+Using archived VM timings across four workflows---\code{S4} SQLite (34.72\,ms, $|U|=2$), \code{S8} Dev FS+CodeExec (1,451.05\,ms, $|U|=5$), \code{S8} Multi-Modal FS+Net (269.72\,ms, $|U|=4$), and \code{S17} Python Interp (397.58\,ms, $|U|=2$)---under a strictly subsumed atomic lattice ($w=1.0$: \code{RO}=1, \code{RW}=2, \code{NET}=1, \code{RAM}/\code{DENY}=0), Fig.~\ref{fig:exposure} plots $E(\tau) = \sum_k \Delta t_k |\pi_k|$ vs.\ \code{Static_Exact_Union} across $\tau \in [0, 10]$\,s (numeric table in Supplemental Table~S5). Active-only ($\tau=0$) windowing cuts T1 exposure by \textbf{30.67\%--77.94\%}; realistic 2--5\,s think times push reduction to \textbf{95.52\%--99.88\%}, whereas \code{MCPGuard_Exact}'s union-idle default surrenders nearly all gain (0.05\%--9.88\%). Because \code{MCPGuard_DenyIdle} matches EpochGate's curve via one default flip, EpochGate's structural advantage over BPF LSM rests on unprivileged \code{CapEff=0} deployment and post-acquisition mediation (\S\ref{sec:rq1}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.76\textwidth]{../figures/fig6_exposure_sensitivity.pdf}
+\caption{Provenance-verified analytical T1 exposure-time reduction across seven inter-call LLM think times under a strictly subsumed atomic lattice (full lookup values in Supplemental Table~S5).}
+\label{fig:exposure}
+\end{figure*}
+
+% ============================================================================
+\section{Discussion, Limitations, and Related Work}
+\label{sec:related}
+
+\subsection{Deployment Trade-offs and Limitations}
+\label{sec:limit}
+(1) \emph{Privileged BPF LSM in Principle:} A \code{root} BPF-LSM runtime could attach \code{file_permission}, \code{inode_getattr}, and \code{socket_sendmsg} (as MAP~\cite{ma2026map} does for SQL), though at \code{root} cost and still needing explicit suspension and drain semantics.
+(2) \emph{Encrypted Endpoints:} Avoiding TLS MITM caps network control at \code{(host, port)} granularity without SQL-verb inspection.
+(3) \emph{\code{mmap}/\code{SIGBUS}:} Resident \code{MAP_SHARED}/\code{MAP_PRIVATE} and \code{fault_around} pages bypass FUSE, while unmapped \code{DENY} faults raise \code{SIGBUS}, requiring separate \code{-shm} rules or capped \code{mmap_size}.
+(4) \emph{Serialization ($c=1$) \& Async MCP Tasks:} Per-server serialization sacrifices intra-server concurrency; async MCP Tasks will need explicit task-completion signals to close windows.
+(5) \emph{Network Constraints, DNS/UDP, \& Handle Prevalence:} The unified EpochGate prototype enforces zero-UDP proxying for configured \code{(IP, port)} targets, while port-53 Fake-IP/SNI hostname resolution (\S\ref{sec:netsup}) remains an independently validated enhancement layer queued for integration; blocking \code{connect(AF_UNIX)}/\code{bind()} requires loopback DBs and precludes local OAuth listeners; IPv6 \code{::1} mapping conflicts with \code{IPV6_V6ONLY=1}; and persistent \code{fd}/cross-privilege TCP appear at 4.3\% opt-in prevalence.
+(6) \emph{Linux Prerequisites:} Requires Linux $\ge 6.6$ (Landlock ABI $\ge 6$, \code{FUSE_CAP_DIRECT_IO_ALLOW_MMAP}), \code{yama/ptrace_scope<=1} with \code{AppArmor profile=unconfined} (validated \code{ADDFD} fallback ready for stricter scopes), and standard \code{fusermount3}.
+
+\subsection{Related Work}
+\textbf{Static Sandboxes \& Protocol Defenses.} AgentBound~\cite{buhler2025agentbound}, ToolHive~\cite{stacklok2025toolhive}, \code{srt}~\cite{anthropic2025srt}, and \code{permbridge}~\cite{liu2026permbridge} enforce static process/container ceilings, exposing the granularity mismatch EpochGate solves. Protocol/planner defenses---MCP-Secure~\cite{singh2026mcpsecure}, argument-aware proxies~\cite{nouman2026argument}, Progent~\cite{shi2025progent}, FlowSeal~\cite{shim2026flowseal}, and CaMeL~\cite{debenedetti2025camel}---complement OS-layer enforcement.
+
+\textbf{Per-Call \code{fork} \& Modified-Server Sandboxes.} CompGuard~\cite{shah2026compguard} spawns a fresh child per turn ($\sim$1.8\,ms) with Landlock~v4, seccomp, loopback proxy, root \code{fanotify}, and KV provenance (cutting taint FPs 10\%$\to$2.0\%). Germline~\cite{aun2026germline} forks from a data-free germline (10--49\,ms core; 39--110\,ms MCP E7) for single-call sink noninterference without cross-call handles. Sandlock~\cite{wang2026sandlock,multikernel2026sandlock} offers unprivileged Landlock+\code{unotify}+\code{pidfd_getfd} with $\sim$530\,$\mu$s COW \code{fork} and \emph{wrap-the-child} for cooperative MCP servers (\S\ref{sec:rq1}, \S\ref{sec:rq5}). Haven~\cite{adam2026haven} links a Rust library into modified tools; TimeTravelContainer~\cite{guo2026timetravel} forks rootless gVisor containers for parallel exploration; Tether~\cite{sistla2026tether} pairs ephemeral sandboxes with a Lean~4 policy engine (preserving policy, not server process, state).
+
+\textbf{Privileged Monitors, Revocation, \& Policy Inference.} Meta \code{MCPGuard-Dynamic}~\cite{meta2026mcpguard} (\S\ref{sec:rq1}) updates BPF-LSM maps under \code{root}. MAP~\cite{ma2026map} audits 254 SQL servers (81.5\% over-privileged) and inspects plaintext SQL via privileged \code{security_socket_sendmsg} without file mediation or TLS support. LotAGuard~\cite{canale2026lotaguard} analyzes naive $[t_{\text{send}}, t_{\text{recv}}]$ attribution failures and gates TCP ports only before per-tool \code{execve}. ShieldNet~v2~\cite{yuan2026shieldnet} detects MITM anomalies, and an IETF draft~\cite{das2026egress} sketches send-time egress checks. Logical handle frameworks---HCP~\cite{liu2026hcp}, PORTICO~\cite{santos2026portico}, RECAP~\cite{albaramani2026recap}, and WIRE-DIFC~\cite{aerakoni2026wiredifc}---operate above raw OS descriptors. EpochGate builds on Flask~\cite{spencer1999flask}, NCryptfs~\cite{wright2003ncryptfs}, capability membranes~\cite{redell1974naming,miller2006robust}, Capsicum~\cite{watson2010capsicum}, \code{pledge}/\code{unveil}~\cite{openbsd2026pledge}, Wedge~\cite{bittau2008wedge}, Temporal Syscall Specialization~\cite{ghavamnia2020temporal}, User-Driven Access Control~\cite{roesner2012userdriven}, and DIFC~\cite{efstathopoulos2005asbestos,zeldovich2006histar,krohn2007flume}. Offline MCP auditors (MCP-FSD~\cite{huang2026mcpfsd}, SCAN-MCP~\cite{zha2026scanmcp}, MCP-SandboxScan~\cite{tan2026sandboxscan}) complement online enforcement, while Footprint refines whole-process learners (Systrace~\cite{provos2003systrace}, \code{aa-genprof}~\cite{bauer2006apparmor}, \code{audit2allow}~\cite{selinux2026audit2allow}, \code{sandlock learn}~\cite{multikernel2026sandlock}) to per-tool parameterized templates bounded by \code{CallerGrant}.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Preserving the resident memory, interactive sub-runtimes, and database sessions of unmodified black-box MCP servers does not require choosing between permissive static unions and privileged \code{root} BPF-LSM frameworks. Across 23 unique non-demo packages, 39.1\% (9/23; 95\% CI: 22.2\%--59.2\%) combine live-state restart loss with enforceable heterogeneity. On \code{Linux 7.0.0-48-generic}, unified \textbf{EpochGate} (\code{uid=1000}, \code{CapEff=0}) blocks 21/21 cross-layer probes on unmodified \code{desktop-commander}, preserves PostgreSQL \code{pg_backend_pid()} sessions across unauthorized SQLite windows, achieves 5.41--15.75\,ms warm median latency, and synthesizes accurate per-tool policies (85.71\% held-out precision, 14/14 benign pass, 5/5 policy enforcement vs.\ 12/14 and 2/5 for live upstream \code{sandlock learn}).
+
+\textbf{Ethical Considerations and Disclosure.} All adversarial probes, escape checks, circuit-breaker tests, and poisoning runs executed exclusively inside an isolated local VM against local mock targets and open-source packages, affecting zero external services. Per IEEE Computer Society policies, LLM coding and prose assistants aided benchmark scripting, editorial polishing, and LaTeX formatting; all research design, experimental execution, quantitative verification, and final manuscript content remain solely the author's responsibility.
+
+\textbf{Artifact Availability.} The MIT-licensed runtime, survey traces, \code{Linux 7.0.0-48-generic} regression suite, archived JSONs, exposure model, and figure generator are archived at \url{https://github.com/siweina/mcp-windowed-isolation} (Release \code{v1.1}) and Zenodo (Concept DOI: \url{https://doi.org/10.5281/zenodo.25095992}; \code{v1.1} DOI: \url{https://doi.org/10.5281/zenodo.25095993}).
+
+\IEEEtriggeratref{51}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\vskip -2\baselineskip plus -1fil
+\begin{IEEEbiographynophoto}{Minghui Liu}
+is an independent systems-security researcher focusing on unprivileged Linux OS sandboxing (Landlock, seccomp-BPF, FUSE), capability revocation, and deterministic least-privilege isolation for autonomous AI agents and the Model Context Protocol (MCP). ORCID: 0009-0002-9200-4852.
+\end{IEEEbiographynophoto}
+
+\end{document}
