@@ -58,9 +58,11 @@ E-mail: siweikongjian2947@gmail.com
 
 ## 4. Step-by-Step Submission Workflow When Ready
 
-1. **Optional Final Check via IEEE Author Portal / IEEE PDF eXpress**:
-   - Sign in to the IEEE Author Portal for IEEE TDSC (`https://ieee.atyponrex.com/journal/tdsc-ieee` or ScholarOne link from `https://www.computer.org/csdl/journal/tq/write-for-us/14974`).
-   - Verify the latest Regular Paper page limit notice on the portal (currently 12 formatted pages before MOPC).
+1. **Verify Author Info & Sign In to IEEE TDSC Submission Portal (Research Exchange)**:
+   - Official TDSC Homepage: `https://www.computer.org/csdl/journal/tq`
+   - Official TDSC Author Information (verified live): `https://www.computer.org/csdl/journal/tq/write-for-us/15068` (confirms Regular Paper = **12 double-column pages** incl. references & biographies before MOPC, up to 18 pages with MOPC; Supplemental Material must be uploaded as a separate file with no page limit).
+   - Official Overlength Policy: `https://www.computer.org/csdl/journal/tq/write-for-us/201973`
+   - Direct Submission Portal (**Submit a Manuscript**): `https://ieee.atyponrex.com/journal/tdsc-cs` (redirects to IEEE Research Exchange `https://ieee.submission.researchexchange.com/submission/dashboard?siteName=tdsc-cs`).
 2. **Upload Files**:
    - Upload `EpochGate_TDSC_Main.pdf` as **Main Document** (12 pages).
    - Upload `EpochGate_TDSC_Supplemental.pdf` as **Supplemental Material** (5 pages — never merge into Main PDF).
