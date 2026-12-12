@@ -24,13 +24,13 @@
 {Model Context Protocol Project (Agentic AI Foundation, Linux Foundation)}, ``Model context protocol ({MCP}) specification,'' \url{https://modelcontextprotocol.io/}, 2024--2026.
 
 \bibitem{hou2025mcp}
-X.~Hou, Y.~Zhao, S.~Wang, and H.~Wang, ``Model context protocol ({MCP}): Landscape, security threats, and future research directions,'' \emph{arXiv preprint arXiv:2503.23278}, Mar. 2025.
+X.~Hou, Y.~Zhao, S.~Wang, and H.~Wang, ``Model context protocol ({MCP}): Landscape, security threats, and future research directions,'' \emph{ACM Transactions on Software Engineering and Methodology (TOSEM) (arXiv:2503.23278)}, 2026.
 
 \bibitem{greshake2023indirect}
 K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and M.~Fritz, ``Not what you've signed up for: Compromising real-world {LLM}-integrated applications with indirect prompt injection,'' in \emph{Proc. ACM Workshop on Artificial Intelligence and Security (AISec)}, 2023, pp. 79--90.
 
 \bibitem{nasr2025attacker}
-M.~Nasr, N.~Carlini, F.~Tram{\`e}r \emph{et~al.}, ``The attacker moves second: Stronger adaptive attacks bypass defenses against {LLM} jailbreaks and prompt injections,'' \emph{arXiv preprint arXiv:2510.09023}, Oct. 2025.
+M.~Nasr, N.~Carlini, F.~Tram{\`e}r \emph{et~al.}, ``The attacker moves second: Stronger adaptive attacks bypass defenses against {LLM} jailbreaks and prompt injections,'' in \emph{Proc. USENIX Security Symposium (arXiv:2510.09023)}, 2026.
 
 \bibitem{saltzer1975protection}
 J.~H. Saltzer and M.~D. Schroeder, ``The protection of information in computer systems,'' \emph{Proceedings of the IEEE}, vol.~63, no.~9, pp. 1278--1308, Sep. 1975.
@@ -39,13 +39,13 @@ J.~H. Saltzer and M.~D. Schroeder, ``The protection of information in computer s
 M.~Liu, ``Cross-layer compilation of {MCP} tool permission declarations and the enforceability gap,'' Zenodo Preprint (\texttt{permbridge}), doi: 10.5281/zenodo.24704180, under review, Dec. 2026.
 
 \bibitem{buhler2025agentbound}
-C.~B{\"u}hler, M.~Biagiola, L.~Di~Grazia, and G.~Salvaneschi, ``{AgentBound}: Securing execution boundaries of {AI} agents,'' \emph{arXiv preprint arXiv:2510.21236 (ACM FSE)}, Oct. 2025.
+C.~B{\"u}hler, M.~Biagiola, L.~Di~Grazia, and G.~Salvaneschi, ``{AgentBound}: Securing execution boundaries of {AI} agents,'' \emph{Proc. ACM on Software Engineering (PACMSE / FSE) (arXiv:2510.21236)}, 2026.
 
 \bibitem{stacklok2025toolhive}
 {Stacklok}, ``{ToolHive}: Containerized runtime and registry for {MCP} servers,'' Open-Source Software, \url{https://github.com/stacklok/toolhive}, 2025.
 
 \bibitem{anthropic2025srt}
-{Anthropic}, ``Sandbox runtime (\texttt{srt}): {OS}-level process sandboxing for coding agents,'' Open-Source Software, \url{https://github.com/anthropic-experimental/sandbox-runtime}, 2025.
+{Anthropic}, ``Sandbox runtime (\texttt{srt}): {OS}-level process sandboxing for coding agents,'' Open-Source Software, \url{https://github.com/anthropics/sandbox-runtime}, 2025.
 
 \bibitem{ma2026map}
 B.~Ma, X.~Dai, M.~Xu, J.~Li, and Y.~Zhang, ``{MAP}: Remapping runtime intent in database-backed model context protocol ({MCP}) servers,'' \emph{arXiv preprint arXiv:2611.35948v1}, Nov. 2026.
@@ -54,7 +54,7 @@ B.~Ma, X.~Dai, M.~Xu, J.~Li, and Y.~Zhang, ``{MAP}: Remapping runtime intent in 
 D.~Shah and N.~Kathrotia, ``Compositional exploits in autonomous coding agents: Attack mechanics and ephemeral defense,'' \emph{arXiv preprint arXiv:2611.19764v1 (Google)}, Nov. 2026.
 
 \bibitem{wang2026sandlock}
-C.~Wang and Y.~Zheng, ``Sandlock: Confining {AI} agent code with unprivileged {Linux} primitives,'' in \emph{Proc. AgenticOS Workshop, Mar. 2026 (arXiv:2605.26298v1)}, 2026.
+C.~Wang and Y.~Zheng, ``Sandlock: Confining {AI} agent code with unprivileged {Linux} primitives,'' in \emph{Proc. AgenticOS Workshop (arXiv:2605.26298v1)}, Mar. 2026.
 
 \bibitem{aun2026germline}
 Y.~Aun, M.~A. Alhartomi, J.~J. Tan, W.~Nadeem, A.~Salh, S.~Karuppayah, and S.~C. Tan, ``Signed, sealed, leaked: Trust beyond signature for {MCP} toolchains,'' \emph{arXiv preprint arXiv:2611.06585v1}, Nov. 2026.
@@ -81,7 +81,7 @@ N.~Hardy, ``The confused deputy: (or why capabilities might have been invented),
 M.~Shim, R.~R. Karim, R.~Jakkula, K.~Zhou, X.~Liu, X.~E. Wang, and Z.~Li, ``Confuse the model, control the flow: Understanding and mitigating privacy leakage from {LLM} agents with information flow control ({FlowSeal}),'' \emph{arXiv preprint arXiv:2609.14003}, Sep. 2026.
 
 \bibitem{debenedetti2025camel}
-E.~Debenedetti, I.~Shumailov, T.~Fan, J.~Hayes, N.~Carlini, D.~Fabian, C.~Kern, C.~Shi, A.~Terzis, and F.~Tram{\`e}r, ``Defeating prompt injections by design ({CaMeL}),'' \emph{arXiv preprint arXiv:2503.18813}, Mar. 2025.
+E.~Debenedetti, I.~Shumailov, T.~Fan, J.~Hayes, N.~Carlini, D.~Fabian, C.~Kern, C.~Shi, A.~Terzis, and F.~Tram{\`e}r, ``Defeating prompt injections by design ({CaMeL}),'' in \emph{Proc. IEEE Conference on Secure and Trustworthy Machine Learning (SaTML) (arXiv:2503.18813)}, 2026.
 
 \bibitem{spencer1999flask}
 R.~Spencer, S.~Smalley, P.~Loscocco, M.~Hibler, D.~Andersen, and J.~Lepreau, ``The {Flask} security architecture: System support for diverse security policies,'' in \emph{Proc. USENIX Security Symposium}, 1999, pp. 123--139.
